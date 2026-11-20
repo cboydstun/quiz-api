@@ -43,6 +43,14 @@ pnpm --filter @quiz/graphql test      # backend tests only
 Next.js 16 removed `next lint`, and `next build` no longer lints. Turbopack is
 the default bundler for `dev` and `build`.
 
+**CI is local; there is no GitHub Actions.** `pnpm ci:local` (`scripts/ci.sh`)
+runs install with the frozen lockfile, the GraphQL codegen and drizzle drift checks,
+typecheck + lint + test, and the build. `.githooks/pre-push` runs it on every push
+to `main`; `pnpm install` wires the hook through `prepare`. Branch pushes only make
+Vercel previews and are not gated. Ship to `main` through sluicy
+(`sluicy submit --branch <b> --ride`; settings in `.sluicy.toml`). Never add a
+`.github/workflows` file.
+
 ## The frontend/backend contract
 
 The frontend's 23 GraphQL operations were written first and are treated as
