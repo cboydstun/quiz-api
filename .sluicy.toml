@@ -13,10 +13,11 @@ mem_reserve_gb = 8
 red_line = '^\s*✗ (?!\d+ check)'
 
 [deps]
-"pnpm-lock.yaml" = ["bash", "-c", "corepack pnpm install --frozen-lockfile || pnpm install --frozen-lockfile"]
+"pnpm-lock.yaml" = ["bash", "scripts/pnpm-install.sh"]
 
 [init]
 copy_files = [".env.local"]
+install = [{ dir = ".", command = ["bash", "scripts/pnpm-install.sh"] }]
 
 [guard]
 deploy_patterns = ['\bvercel\b[^|;&]*--prod']

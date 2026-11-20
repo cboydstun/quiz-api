@@ -8,16 +8,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-# A queued gate gets a bare PATH. Put this machine's Node 24 (fnm's default, then nvm's, then Homebrew) on it.
-for d in /opt/homebrew/bin /usr/local/bin "$HOME/.nvm/versions/node/$(cat .nvmrc 2> /dev/null)/bin" \
-         "$HOME/.local/share/fnm/aliases/default/bin"; do
-  [ -d "$d" ] && PATH="$d:$PATH"
-done
-export PATH
-# pnpm at the version package.json pins (packageManager), through corepack when it is there.
-if command -v corepack > /dev/null; then
-  pnpm() { COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm "$@"; }
-fi
+# A queued gate gets a bare PATH: find this machine's Node 24 and pnpm.
+. scripts/toolchain.sh
 
 ERRORS=0
 step() {
