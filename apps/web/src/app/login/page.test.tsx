@@ -5,6 +5,7 @@ import { createRecordingClient } from "@/test-utils/apollo";
 import { GraphQLError } from "graphql";
 import { chooseLocale } from "@/lib/i18n/locale";
 import { routerMock, setPathname } from "../../../vitest.setup";
+import { withGoogleState } from "@/lib/google-state";
 import LoginPage from "./page";
 
 const authLogin = vi.fn();
@@ -91,11 +92,42 @@ describe("LoginPage — email/password", () => {
 });
 
 describe("LoginPage — Google OAuth callback", () => {
+  /** Leaves for Google and comes back, as the browser would. */
+  const returnFromGoogle = (code: string) => {
+    const { searchParams } = new URL(withGoogleState("https://google.test/"));
+    window.history.replaceState(
+      {},
+      "",
+      `/login?code=${code}&state=${searchParams.get("state")}`,
+    );
+  };
+
+  it.each(["/login?code=planted", "/login?code=planted&state=guessed"])(
+    "does not sign in from %s, which this tab never asked for",
+    async (address) => {
+      withGoogleState("https://google.test/");
+      window.history.replaceState({}, "", address);
+      const { Provider, countOf } = createRecordingClient(() => ({
+        data: { authenticateWithGoogle: authPayload("USER") },
+      }));
+      render(
+        <Provider>
+          <LoginPage />
+        </Provider>,
+      );
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        /Google authentication failed/i,
+      );
+      expect(countOf("AuthenticateWithGoogle")).toBe(0);
+      expect(authLogin).not.toHaveBeenCalled();
+    },
+  );
+
   it("exchanges the ?code= parameter exactly once", async () => {
     // A Google auth code is single-use. The callback effect depended on a
     // callback that was rebuilt every render, so it re-fired on each render and
     // re-exchanged the same code.
-    window.history.replaceState({}, "", "/login?code=one-time-code");
+    returnFromGoogle("one-time-code");
 
     const { Provider, countOf, operations } = createRecordingClient(() => ({
       data: { authenticateWithGoogle: authPayload("USER") },
@@ -120,7 +152,7 @@ describe("LoginPage — Google OAuth callback", () => {
   });
 
   it("reports a failed exchange instead of throwing", async () => {
-    window.history.replaceState({}, "", "/login?code=bad-code");
+    returnFromGoogle("bad-code");
     const { Provider } = createRecordingClient(() => ({
       data: { authenticateWithGoogle: null },
     }));

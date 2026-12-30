@@ -18,6 +18,7 @@ import {
 import { localeOf, returnPath } from "@/lib/i18n/locale";
 import type { Message } from "@/lib/i18n/translate";
 import { useLocale } from "@/lib/i18n/use-locale";
+import { claimGoogleState, withGoogleState } from "@/lib/google-state";
 import { trackEvent } from "@/lib/analytics";
 import type { Role, User } from "@/types";
 
@@ -181,8 +182,12 @@ export default function LoginPage() {
       router.replace(own + window.location.search);
       return;
     }
+    if (!claimGoogleState(window.location.search)) {
+      setError(t("Google authentication failed. Please try again."));
+      return;
+    }
     handleGoogleAuthentication(code);
-  }, [handleGoogleAuthentication, router]);
+  }, [handleGoogleAuthentication, router, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -221,7 +226,7 @@ export default function LoginPage() {
         setError(t("Failed to initiate Google Sign-In. Please try again."));
         return;
       }
-      window.location.href = url;
+      window.location.href = withGoogleState(url);
     } catch (err: unknown) {
       setError(t("Failed to initiate Google Sign-In. Please try again."));
       console.error(err);

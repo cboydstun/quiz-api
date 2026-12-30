@@ -181,6 +181,9 @@ which refuses every older token: registration never verifies an email, so the
 password may belong to someone who claimed the address first. A linked account
 signs in with Google only, and password reset will not give it a password.
 
+The way back from Google is `/login?code=`, and only the tab that left may use it:
+`src/lib/google-state.ts` in the web app adds a one-time `state` and checks it.
+
 Password reset (`src/auth/reset.ts`) stores nothing: the link is signed with a key
 that includes the current password hash, so changing the password kills it. It is
 off, and `/login` hides it, until `RESEND_API_KEY` and `EMAIL_FROM` are set. The

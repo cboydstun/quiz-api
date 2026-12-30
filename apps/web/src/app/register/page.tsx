@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Alert, Button, Panel, TextField } from "@/components/ds";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { returnPath } from "@/lib/i18n/locale";
+import { withGoogleState } from "@/lib/google-state";
 import { trackEvent } from "@/lib/analytics";
 import type { Role } from "@/types";
 import Link from "next/link";
@@ -69,7 +70,7 @@ const RegisterPage = () => {
         setError(t("Failed to initiate Google Sign-In. Please try again."));
         return;
       }
-      window.location.href = url;
+      window.location.href = withGoogleState(url);
     } catch (err) {
       setError(
         errorText(err, "Failed to initiate Google Sign-In. Please try again."),
