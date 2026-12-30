@@ -245,7 +245,8 @@ const MainContent: React.FC<MainContentProps> = ({
 }) => {
   switch (activeTab) {
     case "users":
-      if (usersLoading) return <Spinner label="Loading operators" />;
+      if (usersLoading)
+        return <Spinner within="panel" label="Loading operators" />;
       if (usersError)
         return (
           <Alert tone="abort">
