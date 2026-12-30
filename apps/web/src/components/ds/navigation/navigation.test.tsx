@@ -56,6 +56,16 @@ describe("Navbar", () => {
     expect(link).not.toHaveClass("hidden");
   });
 
+  it("offers the other theme, in the bar and in the menu", async () => {
+    const onThemeClick = vi.fn();
+    render(<Navbar links={LINKS} theme="dark" onThemeClick={onThemeClick} />);
+    await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const switches = screen.getAllByRole("button", { name: "Light Mode" });
+    expect(switches).toHaveLength(2);
+    await userEvent.click(switches[1]!);
+    expect(onThemeClick).toHaveBeenCalledOnce();
+  });
+
   it("offers Sign Out and no Create Account when signed in", () => {
     render(<Navbar links={LINKS} loggedIn onAuthClick={() => {}} />);
     expect(

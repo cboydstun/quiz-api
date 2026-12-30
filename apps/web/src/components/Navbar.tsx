@@ -1,10 +1,16 @@
 // src/components/Navbar.tsx
 
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CombinedGraphQLErrors } from "@apollo/client";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  currentTheme,
+  setTheme,
+  subscribeTheme,
+  type Theme,
+} from "@/lib/theme";
 import { MANAGEMENT_ROLES } from "@/types";
 import {
   Alert,
@@ -31,6 +37,11 @@ const PUBLIC_LINKS: NavLinkSpec[] = [
 export default function Navbar() {
   const [error, setError] = useState<string | null>(null);
   const { user, logout, loading } = useAuth();
+  const theme = useSyncExternalStore<Theme>(
+    subscribeTheme,
+    currentTheme,
+    () => "dark",
+  );
   const router = useRouter();
   const pathname = usePathname();
 
@@ -94,6 +105,8 @@ export default function Navbar() {
       loggedIn={isLoggedIn}
       streakDays={user?.consecutiveLoginDays ?? 0}
       onAuthClick={handleAuthClick}
+      theme={theme}
+      onThemeClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       banner={
         error ? (
           <Alert tone="abort" onDismiss={() => setError(null)}>

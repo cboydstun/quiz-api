@@ -153,6 +153,48 @@
   --perspective-card: 1400px;
 }
 
+/*
+  Light. The same roles with the lightness turned over: `ink` is still the
+  surface ramp and `bone` still the type, so nothing else has to know. The
+  accents are darkened until they pass 4.5:1 as text on every panel, and until
+  ink-950 on signal does as a button. theme.test.ts measures both.
+*/
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-ink-950: #ffffff;
+  --color-ink-900: #f3f2ee;
+  --color-ink-800: #fbfaf8;
+  --color-ink-700: #eae8e3;
+  --color-ink-600: #dedcd5;
+  --color-ink-500: #cdcac1;
+
+  --color-bone-100: #14171a;
+  --color-bone-200: #2e3337;
+  --color-mute-400: #4a5156;
+  --color-mute-500: #5f666b;
+  --color-mute-600: #8b9195;
+
+  --color-line-hairline: rgb(0 0 0 / 0.14);
+  --color-line-strong: rgb(0 0 0 / 0.34);
+
+  --color-signal: #b04400;
+  --color-signal-dim: #8a3500;
+  --color-signal-wash: rgb(176 68 0 / 0.1);
+
+  --color-go: #0b6b3a;
+  --color-go-wash: rgb(11 107 58 / 0.1);
+  --color-caution: #7d5000;
+  --color-caution-wash: rgb(125 80 0 / 0.1);
+  --color-abort: #b81f17;
+  --color-abort-wash: rgb(184 31 23 / 0.1);
+  --color-info: #1d58a3;
+  --color-info-wash: rgb(29 88 163 / 0.1);
+
+  --scrim: rgb(20 23 26 / 0.55);
+  --grid-line: rgb(20 23 26 / 0.05);
+}
+
 /* The mono uppercase micro-label used everywhere a small heading used to be. */
 @utility label-mono {
   font-family: var(--font-mono);
@@ -349,8 +391,7 @@
 }
 
 @utility damage-mark {
-  animation: damage-mark calc(var(--duration-slow) * 6) var(--ease-default)
-    both;
+  animation: damage-mark calc(var(--duration-slow) * 6) var(--ease-default) both;
 }
 
 /* The downlink failing: opacity steps, not a noise filter and not a gradient

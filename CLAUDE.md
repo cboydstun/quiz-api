@@ -338,8 +338,11 @@ own `max-w-*` container and padding**, because the nav is a full-bleed sticky
 opposite of the pre-redesign rule.) Container widths are `max-w-shell` 1400,
 `max-w-wide` 1120, `max-w-mid` 880, `max-w-narrow` 680, `max-w-form` 400.
 
-The theme is **dark only** — there is no `prefers-color-scheme` branch and no
-toggle. Panels butt together on a 1px hairline (`gap-px` over a
+The theme is dark by default. Light is a choice made in the navbar
+(`src/lib/theme.ts`), kept in `localStorage`, and does nothing but swap the
+colour tokens under `[data-theme="light"]` in `global.css`. So never write a
+literal colour or a `dark:` variant: `ink-*` is the surface ramp and `bone`/`mute`
+the type in both. Panels butt together on a 1px hairline (`gap-px` over a
 `bg-line-hairline` grid); the seam is the gutter, not whitespace.
 
 Every route is on the design system. Nothing in `apps/web/src` should match

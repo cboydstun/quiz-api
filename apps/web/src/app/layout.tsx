@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_NAME, siteOrigin } from "../lib/site";
+import { APPLY_THEME } from "../lib/theme";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import ClassroomVisit from "../components/ClassroomVisit";
 import { SavePendingRun } from "../components/SavePendingRun";
@@ -89,8 +90,14 @@ export default function RootLayout({
   const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
   return (
-    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`}>
+    // The theme script below adds an attribute React did not render.
+    <html
+      lang="en"
+      className={`${archivo.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
         {GA_MEASUREMENT_ID && (
           <>
             <Script
