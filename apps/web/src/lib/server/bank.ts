@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { getDb, questions } from "@quiz/db";
-import { cached, withTimeout } from "./cache";
+import { cached, withTimeout, type ReadOptions } from "./cache";
 
 /**
  * Server-side reads for the pages that have to be rendered as HTML rather than
@@ -13,11 +13,9 @@ import { cached, withTimeout } from "./cache";
  * URL to itself — which is exactly the sort of thing that works locally and
  * fails on a preview deployment.
  *
- * Every function is bounded by `withTimeout` and returns an empty result on
- * failure. These back the landing page and the study pages: a database blink
- * should degrade a page to "nothing published yet" rather than 500 it, and an
- * unreachable database must not hang a render — `neon()` retries rather than
- * throwing, which is how an unreachable host becomes a 60-second stall.
+ * Every function is bounded by `withTimeout` and rejects on failure, so an
+ * empty result always means the bank really holds nothing. See `./cache` for
+ * why that distinction matters.
  */
 
 export interface PublishedQuestion {
@@ -29,10 +27,12 @@ export interface PublishedQuestion {
   hint: string | null;
 }
 
-export function listDomains(): Promise<string[]> {
-  return cached("domains", 60_000, () =>
-    withTimeout(
-      async () => {
+export function listDomains(options?: ReadOptions): Promise<string[]> {
+  return cached(
+    "domains",
+    60_000,
+    () =>
+      withTimeout(async () => {
         const rows = await getDb()
           .selectDistinct({ domain: questions.domain })
           .from(questions)
@@ -42,10 +42,8 @@ export function listDomains(): Promise<string[]> {
         return rows
           .map((row) => row.domain)
           .filter((domain): domain is string => domain !== null);
-      },
-      [],
-      "listDomains",
-    ),
+      }, "listDomains"),
+    options,
   );
 }
 
@@ -71,7 +69,6 @@ export function listPublishedQuestions(
           // cannot decide the page is about anything.
           .orderBy(asc(questions.createdAt))
           .limit(limit),
-      [] as PublishedQuestion[],
       `listPublishedQuestions(${domain})`,
     ),
   );
@@ -86,39 +83,31 @@ export function listPublishedQuestions(
  */
 export function countByDomain(): Promise<Record<string, number>> {
   return cached("countByDomain", 60_000, () =>
-    withTimeout(
-      async () => {
-        const rows = await getDb()
-          .select({
-            domain: questions.domain,
-            total: sql<number>`count(*)::int`,
-          })
-          .from(questions)
-          .where(isNotNull(questions.domain))
-          .groupBy(questions.domain);
+    withTimeout(async () => {
+      const rows = await getDb()
+        .select({
+          domain: questions.domain,
+          total: sql<number>`count(*)::int`,
+        })
+        .from(questions)
+        .where(isNotNull(questions.domain))
+        .groupBy(questions.domain);
 
-        return Object.fromEntries(
-          rows.map((row) => [row.domain as string, row.total]),
-        );
-      },
-      {} as Record<string, number>,
-      "countByDomain",
-    ),
+      return Object.fromEntries(
+        rows.map((row) => [row.domain as string, row.total]),
+      );
+    }, "countByDomain"),
   );
 }
 
 export function countQuestions(domain?: string): Promise<number> {
   return cached(`count:${domain ?? "all"}`, 60_000, () =>
-    withTimeout(
-      async () => {
-        const [row] = await getDb()
-          .select({ total: sql<number>`count(*)::int` })
-          .from(questions)
-          .where(domain ? eq(questions.domain, domain) : undefined);
-        return row?.total ?? 0;
-      },
-      0,
-      "countQuestions",
-    ),
+    withTimeout(async () => {
+      const [row] = await getDb()
+        .select({ total: sql<number>`count(*)::int` })
+        .from(questions)
+        .where(domain ? eq(questions.domain, domain) : undefined);
+      return row?.total ?? 0;
+    }, "countQuestions"),
   );
 }

@@ -78,11 +78,9 @@ describe("sitemap.xml", () => {
     }
   });
 
-  it("degrades to the static routes when the bank cannot be read", async () => {
-    listDomains.mockResolvedValue([]);
+  it("fails rather than publish a sitemap missing the study pages", async () => {
+    listDomains.mockRejectedValue(new Error("unavailable"));
 
-    const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toContain("https://example.test/");
-    expect(urls.some((url) => url.includes("/practice/"))).toBe(false);
+    await expect(sitemap()).rejects.toThrow("unavailable");
   });
 });

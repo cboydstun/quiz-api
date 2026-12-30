@@ -9,6 +9,10 @@ import { domainSlug, siteOrigin } from "@/lib/site";
  * Signed-in routes are left out deliberately: /quiz is here because an
  * anonymous visitor can now play a run on it, but /profile and /management
  * render nothing for a crawler and /login is not a destination.
+ *
+ * An unreadable bank fails the request. A crawler retries a failed sitemap and
+ * keeps the previous one; a successful one with the study pages missing tells
+ * it they are gone.
  */
 export const dynamic = "force-dynamic";
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Label, Rule } from "@/components/ds";
 import { countByDomain, listDomains } from "@/lib/server/bank";
+import { orNull } from "@/lib/server/cache";
 import { domainSlug } from "@/lib/site";
 
 /**
@@ -40,7 +41,11 @@ export const metadata: Metadata = {
 
 export default async function PracticeIndexPage() {
   // One GROUP BY rather than a count query per domain.
-  const [domains, counts] = await Promise.all([listDomains(), countByDomain()]);
+  // The counts are only labels, so the index stands without them.
+  const [domains, counts] = await Promise.all([
+    listDomains(),
+    orNull(countByDomain()),
+  ]);
 
   return (
     <div className="mx-auto max-w-wide px-4 py-16 sm:px-8">
@@ -77,10 +82,12 @@ export default async function PracticeIndexPage() {
                 <h2 className="m-0 mt-3 mb-2 text-md font-medium tracking-tight text-bone-100">
                   {domain}
                 </h2>
-                <p className="m-0 text-sm text-mute-500">
-                  {counts[domain] ?? 0}{" "}
-                  {(counts[domain] ?? 0) === 1 ? "question" : "questions"}
-                </p>
+                {counts && (
+                  <p className="m-0 text-sm text-mute-500">
+                    {counts[domain] ?? 0}{" "}
+                    {(counts[domain] ?? 0) === 1 ? "question" : "questions"}
+                  </p>
+                )}
               </Link>
             ))}
           </div>

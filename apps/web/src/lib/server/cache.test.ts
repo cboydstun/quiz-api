@@ -1,95 +1,154 @@
-import { describe, expect, it, vi } from "vitest";
-import { cached, withTimeout } from "./cache";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cached, orNull, ReadUnavailableError, withTimeout } from "./cache";
 
 /**
- * These two functions are what stand between a Neon blink and a hung render.
- * `neon()` retries a failed connection rather than throwing, so an unreachable
- * database does not error — it hangs, past Next's per-page budget. That is what
- * broke the first production build of the practice pages.
+ * These functions stand between a slow database and a wrong answer. A failed
+ * read used to resolve to an empty result, which was then cached — so one
+ * timeout turned pages that exist into 404s for a minute.
  */
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
 describe("withTimeout", () => {
   it("returns the work's result when it finishes in time", async () => {
-    const result = await withTimeout(async () => "done", "fallback", "test");
-    expect(result).toBe("done");
+    expect(await withTimeout(async () => "done", "test")).toBe("done");
   });
 
-  it("falls back rather than hanging when the work never settles", async () => {
-    vi.useFakeTimers();
-    try {
-      const pending = withTimeout(
-        () => new Promise<string>(() => {}), // never resolves, like a retrying driver
-        "fallback",
-        "test",
-        50,
-      );
-      await vi.advanceTimersByTimeAsync(60);
-      expect(await pending).toBe("fallback");
-    } finally {
-      vi.useRealTimers();
-    }
+  it("rejects rather than hanging when the work never settles", async () => {
+    const pending = withTimeout(() => new Promise(() => {}), "test", 50);
+    const outcome =
+      expect(pending).rejects.toBeInstanceOf(ReadUnavailableError);
+    await vi.advanceTimersByTimeAsync(60);
+    await outcome;
   });
 
-  it("falls back when the work throws", async () => {
-    const result = await withTimeout(
-      async () => {
-        throw new Error("connection refused");
-      },
-      "fallback",
-      "test",
-    );
-    expect(result).toBe("fallback");
+  it("rejects with the same error when the work throws, keeping the cause", async () => {
+    const cause = new Error("connection refused");
+    await expect(
+      withTimeout(() => Promise.reject(cause), "test"),
+    ).rejects.toMatchObject({ name: "ReadUnavailableError", cause });
   });
 
-  /**
-   * The timer has to be cleared on the happy path. A pending timeout keeps the
-   * process alive and, in a serverless function, keeps the instance billable.
-   */
+  /** A pending timer keeps a serverless instance alive, and billable. */
   it("clears its timer once the work resolves", async () => {
-    const clear = vi.spyOn(globalThis, "clearTimeout");
-    await withTimeout(async () => "done", "fallback", "test");
-    expect(clear).toHaveBeenCalled();
-    clear.mockRestore();
+    await withTimeout(async () => "done", "test");
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 
 describe("cached", () => {
-  it("runs the work once within the TTL", async () => {
+  it("runs the work once within the TTL and again after it", async () => {
     const work = vi.fn(async () => "value");
-    await cached("k1", 10_000, work);
-    await cached("k1", 10_000, work);
+    await cached("ttl", 1_000, work);
+    await cached("ttl", 1_000, work);
     expect(work).toHaveBeenCalledTimes(1);
-  });
 
-  it("re-runs once the TTL has passed", async () => {
-    const work = vi.fn(async () => "value");
-    await cached("k2", 1, work);
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    await cached("k2", 1, work);
+    vi.advanceTimersByTime(1_001);
+    await cached("ttl", 1_000, work);
     expect(work).toHaveBeenCalledTimes(2);
   });
 
   it("keys entries separately", async () => {
-    const work = vi.fn(async () => "value");
-    await cached("k3", 10_000, work);
-    await cached("k4", 10_000, work);
-    expect(work).toHaveBeenCalledTimes(2);
+    await cached("a", 1_000, async () => "a");
+    expect(await cached("b", 1_000, async () => "b")).toBe("b");
+  });
+
+  it("does not store a failure: the next call within the TTL retries", async () => {
+    const work = vi
+      .fn<() => Promise<string[]>>()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValueOnce(["Regulations"]);
+
+    await expect(cached("retry", 60_000, work)).rejects.toThrow("down");
+    expect(await cached("retry", 60_000, work)).toEqual(["Regulations"]);
+  });
+
+  it("serves the last good value when a refresh fails", async () => {
+    await cached("stale", 1_000, async () => "good");
+    vi.advanceTimersByTime(1_001);
+
+    const failing = () => Promise.reject(new Error("down"));
+    expect(await cached("stale", 1_000, failing)).toBe("good");
   });
 
   /**
-   * It caches the resolved value, not the promise. A read that failed and fell
-   * back to an empty result should be retried on the next request rather than
-   * pinned as the answer for the whole TTL — otherwise one blink empties the
-   * practice pages for a minute.
+   * Without the pause, every request during a hang starts its own read and
+   * waits out the full deadline with a usable answer already in memory.
    */
-  it("does not pin a fallback result for the whole TTL", async () => {
-    let attempt = 0;
-    const work = vi.fn(async () => {
-      attempt += 1;
-      return attempt === 1 ? [] : ["Regulations"];
-    });
+  it("pauses before retrying once a refresh has failed", async () => {
+    const work = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce("good")
+      .mockRejectedValue(new Error("down"));
+    await cached("pause", 1_000, work);
+    vi.advanceTimersByTime(1_001);
 
-    expect(await cached("k5", 1, work)).toEqual([]);
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(await cached("k5", 1, work)).toEqual(["Regulations"]);
+    await cached("pause", 1_000, work);
+    await cached("pause", 1_000, work);
+    expect(work).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(10_001);
+    await cached("pause", 1_000, work);
+    expect(work).toHaveBeenCalledTimes(3);
+  });
+
+  it("re-reads when asked for a fresh value, and stores it", async () => {
+    await cached("fresh", 60_000, async () => "old");
+    const work = async () => "new";
+
+    expect(await cached("fresh", 60_000, work, { fresh: true })).toBe("new");
+    expect(await cached("fresh", 60_000, async () => "unused")).toBe("new");
+  });
+
+  it("never answers a fresh read with an old value", async () => {
+    await cached("strict", 60_000, async () => "old");
+    const failing = () => Promise.reject(new Error("down"));
+
+    await expect(
+      cached("strict", 60_000, failing, { fresh: true }),
+    ).rejects.toThrow("down");
+  });
+
+  it("shares one read between concurrent callers", async () => {
+    const work = vi.fn(async () => "value");
+    await Promise.all([
+      cached("shared", 1_000, work),
+      cached("shared", 1_000, work),
+    ]);
+    expect(work).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("orNull", () => {
+  it("turns an unavailable read into null", async () => {
+    expect(
+      await orNull(Promise.reject(new ReadUnavailableError("test"))),
+    ).toBeNull();
+  });
+
+  it("stops waiting for a slow read, which still completes", async () => {
+    let finish!: (value: string) => void;
+    const read = new Promise<string>((resolve) => (finish = resolve));
+    const pending = orNull(read, 100);
+
+    await vi.advanceTimersByTimeAsync(101);
+    expect(await pending).toBeNull();
+
+    finish("late");
+    expect(await read).toBe("late");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("does not hide any other error", async () => {
+    await expect(orNull(Promise.reject(new Error("bug")))).rejects.toThrow(
+      "bug",
+    );
   });
 });

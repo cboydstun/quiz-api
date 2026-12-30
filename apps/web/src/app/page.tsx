@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { TRAIL_LEGS } from "@quiz/graphql";
 import { buttonClass, Label, Readout, Rule } from "@/components/ds";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { countQuestions, listDomains } from "@/lib/server/bank";
+import { orNull } from "@/lib/server/cache";
 import { countUsers } from "@/lib/server/users";
 import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
 
@@ -20,6 +22,9 @@ import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
  * rendering costs at most one query a minute per instance.
  */
 export const dynamic = "force-dynamic";
+
+/** Shown for a figure that could not be read. "0 items" would be a claim. */
+const UNKNOWN = "—";
 
 /** Below this, the operator count argues against signing up rather than for it. */
 const MIN_OPERATORS_TO_SHOW = 250;
@@ -44,9 +49,9 @@ const CAPABILITIES = [
 
 export default async function Home() {
   const [domains, bankSize, operators] = await Promise.all([
-    listDomains(),
-    countQuestions(),
-    countUsers(),
+    orNull(listDomains()),
+    orNull(countQuestions()),
+    orNull(countUsers()),
   ]);
 
   /**
@@ -68,7 +73,7 @@ export default async function Home() {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <section className="grid-overlay relative border-b border-line-hairline bg-ink-900">
@@ -107,10 +112,14 @@ export default async function Home() {
         {/* The seam is the gutter: panels butt together on a 1px hairline. */}
         <div className="grid grid-cols-2 gap-px border-t border-line-hairline bg-line-hairline lg:grid-cols-4">
           <div className="bg-ink-900">
-            <Readout label="Bank Size" value={bankSize} unit="items" />
+            <Readout
+              label="Bank Size"
+              value={bankSize ?? UNKNOWN}
+              unit={bankSize === null ? undefined : "items"}
+            />
           </div>
           <div className="bg-ink-900">
-            <Readout label="Domains" value={domains.length} />
+            <Readout label="Domains" value={domains?.length ?? UNKNOWN} />
           </div>
           {/*
             The operator count is shown only once it is evidence of anything.
@@ -120,7 +129,7 @@ export default async function Home() {
             what the run costs instead, which is the more persuasive fact.
           */}
           <div className="bg-ink-900">
-            {operators >= MIN_OPERATORS_TO_SHOW ? (
+            {operators !== null && operators >= MIN_OPERATORS_TO_SHOW ? (
               <Readout label="Operators" value={operators} />
             ) : (
               <Readout label="Price" value="Free" tone="go" />
@@ -174,7 +183,7 @@ export default async function Home() {
             {/* A thin bank flies a shorter trail; the number must not lie. */}
             <Readout
               label="Legs"
-              value={Math.min(TRAIL_LEGS, domains.length)}
+              value={Math.min(TRAIL_LEGS, domains?.length ?? TRAIL_LEGS)}
               tone="signal"
             />
             <Link
@@ -187,28 +196,30 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-shell px-4 pb-20 sm:px-8 sm:pb-24">
-        <Rule label="Domains Covered" className="mb-8" />
-        {/*
+      {domains && (
+        <section className="mx-auto max-w-shell px-4 pb-20 sm:px-8 sm:pb-24">
+          <Rule label="Domains Covered" className="mb-8" />
+          {/*
           Each domain links to its own study page. These were flat text, which
           meant the twelve subject names most likely to match a search were on
           the site but led nowhere.
         */}
-        <div className="grid grid-cols-1 gap-px border border-line-hairline bg-line-hairline sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {domains.map((domain, i) => (
-            <Link
-              key={domain}
-              href={`/practice/${domainSlug(domain)}`}
-              className="flex items-baseline gap-4 bg-ink-800 p-5 transition-fast hover:bg-ink-700 focus-signal"
-            >
-              <span className="font-mono text-3xs tracking-mono text-signal">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="text-sm text-mute-400">{domain}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 gap-px border border-line-hairline bg-line-hairline sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {domains.map((domain, i) => (
+              <Link
+                key={domain}
+                href={`/practice/${domainSlug(domain)}`}
+                className="flex items-baseline gap-4 bg-ink-800 p-5 transition-fast hover:bg-ink-700 focus-signal"
+              >
+                <span className="font-mono text-3xs tracking-mono text-signal">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-sm text-mute-400">{domain}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="border-t border-line-hairline bg-ink-800">
         <div className="mx-auto flex max-w-shell flex-wrap items-end justify-between gap-10 px-4 py-16 sm:px-8 sm:py-20">

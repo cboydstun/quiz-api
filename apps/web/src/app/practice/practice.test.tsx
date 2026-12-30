@@ -1,12 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { ReadUnavailableError } from "@/lib/server/cache";
 
 const listDomains = vi.fn();
 const listPublishedQuestions = vi.fn();
 const countByDomain = vi.fn();
 
 vi.mock("@/lib/server/bank", () => ({
-  listDomains: () => listDomains(),
+  listDomains: (options?: { fresh?: boolean }) => listDomains(options),
   listPublishedQuestions: (domain: string, limit?: number) =>
     listPublishedQuestions(domain, limit),
   countByDomain: () => countByDomain(),
@@ -123,9 +124,67 @@ describe("the published practice pages", () => {
   });
 
   /**
-   * The reads behind these pages swallow their errors and return nothing, so
-   * a database blink has to degrade the page rather than 500 it.
+   * The bug this replaced: a slow database read came back as "no domains",
+   * and pages that exist were served to crawlers as 404s.
    */
+  it("fails, and does not 404, when the domain list cannot be read", async () => {
+    listDomains.mockRejectedValue(new Error("unavailable"));
+    const params = Promise.resolve({ domain: "regulations" });
+
+    await expect(PracticeDomainPage({ params })).rejects.toThrow("unavailable");
+    expect(notFound).not.toHaveBeenCalled();
+  });
+
+  /** The 404 is cached with the page, so an old list must not decide it. */
+  it("checks a fresh list before calling a slug unknown", async () => {
+    listDomains.mockImplementation(async (options?: { fresh?: boolean }) =>
+      options?.fresh ? ["Regulations", "Drone law"] : ["Regulations"],
+    );
+
+    render(
+      await PracticeDomainPage({
+        params: Promise.resolve({ domain: "drone-law" }),
+      }),
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Drone law",
+    );
+    expect(notFound).not.toHaveBeenCalled();
+  });
+
+  it("lists the areas without counts when only the counts fail", async () => {
+    countByDomain.mockRejectedValue(new ReadUnavailableError("test"));
+
+    render(await PracticeIndexPage());
+
+    expect(screen.getByText("Regulations")).toBeInTheDocument();
+    expect(screen.queryByText(/\d+ questions?$/)).not.toBeInTheDocument();
+  });
+
+  it("fails rather than cache a page with its questions missing", async () => {
+    listPublishedQuestions.mockRejectedValue(new Error("unavailable"));
+    const params = Promise.resolve({ domain: "regulations" });
+
+    await expect(PracticeDomainPage({ params })).rejects.toThrow("unavailable");
+  });
+
+  it("keeps a closing script tag in a question inside the JSON-LD", async () => {
+    const questionText = "What does </script><b>x</b> do?";
+    listPublishedQuestions.mockResolvedValue([{ ...QUESTION, questionText }]);
+
+    const { container } = render(
+      await PracticeDomainPage({
+        params: Promise.resolve({ domain: "regulations" }),
+      }),
+    );
+    const html = container.querySelector(
+      'script[type="application/ld+json"]',
+    )!.innerHTML;
+
+    expect(html).not.toContain("</script>");
+    expect(JSON.parse(html).hasPart[0].name).toBe(questionText);
+  });
+
   it("says so plainly when a domain has no published questions", async () => {
     listPublishedQuestions.mockResolvedValue([]);
 
@@ -140,7 +199,7 @@ describe("the published practice pages", () => {
     ).toBeInTheDocument();
   });
 
-  it("does not claim knowledge areas it could not read", async () => {
+  it("says so when nothing has been classified", async () => {
     listDomains.mockResolvedValue([]);
 
     render(await PracticeIndexPage());
