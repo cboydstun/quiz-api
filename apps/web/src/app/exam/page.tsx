@@ -46,6 +46,7 @@ import {
 import { GRADE_ANSWERS, SAVE_RUN } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
+import { useScreenTop } from "@/lib/use-screen-top";
 
 const PRACTICE_EXAM: TypedDocumentNode<{
   practiceExam: {
@@ -88,6 +89,8 @@ export default function ExamPage() {
   useEffect(() => {
     if (foreign) clearExam();
   }, [foreign]);
+
+  useScreenTop(exam?.result ? "results" : exam ? null : "briefing");
 
   if (!exam || foreign) return <Briefing />;
   if (exam.result) return <Results exam={exam as GradedExam} />;

@@ -147,11 +147,11 @@ export default function Navbar() {
       banner={
         confirming ? (
           <ConfirmDialog
-            title={t("Change language and lose this run?")}
+            title={t("Change language during this run?")}
             message={t(
               locale === "es"
-                ? "The run in progress is not kept. To read a question in English, use the button under its answers."
-                : "The run in progress is not kept.",
+                ? "Your run will be waiting: press Resume there. To read one question in English, use the button under its answers."
+                : "Your run will be waiting: press Resume there.",
             )}
             confirmLabel={t("Change Language")}
             cancelLabel={t("Cancel")}

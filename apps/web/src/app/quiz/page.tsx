@@ -19,12 +19,21 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Offers } from "@/components/Offers";
 import { RunReview } from "@/components/RunReview";
+import { PageIntro } from "@/components/PageIntro";
+import { QUIZ_INTRO } from "@/lib/quiz-intro";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
+import {
+  clearQuizSession,
+  readQuizSession,
+  saveQuizSession,
+  type QuizSession,
+} from "@/lib/quiz-session";
+import { useScreenTop } from "@/lib/use-screen-top";
 import { isSessionRefused, readToken } from "@/lib/token";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
@@ -143,7 +152,13 @@ function QuizRun() {
   const [showHint, setShowHint] = useState(false);
   const [showQuitConfirmation, setShowQuitConfirmation] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [retrySet, setRetrySet] = useState<QuizQuestion[] | null>(null);
+  /** Questions to use in place of the feed: a retry, or a run taken up again. */
+  const [dealt, setDealt] = useState<Pick<
+    QuizSession,
+    "questions" | "retry" | "domain"
+  > | null>(null);
+  /** A run this tab still has from before. */
+  const [unfinished, setUnfinished] = useState<QuizSession | null>(null);
 
   // No redirect. The landing page offers this run without an account and now
   // it genuinely works without one: an anonymous visitor plays, is graded, and
@@ -162,11 +177,13 @@ function QuizRun() {
     skip: !missedOnly || !currentUser,
   });
   const feed = missedOnly ? missed : sample;
+  const waiting = userLoading || (!dealt && feed.loading) || !ready;
   const served = missedOnly
     ? missed.data?.missedQuestions
     : sample.data?.sampleQuestions;
   // Questions are on screen and not yet handed in.
   const running = difficulty !== null && !quizSubmitted;
+  useScreenTop(running ? null : quizSubmitted ? "results" : "setup");
   useEffect(() => {
     setRunActive(running);
     return () => setRunActive(false);
@@ -177,10 +194,13 @@ function QuizRun() {
 
   // The server already applied the limit and the random order — no slicing
   // here. Slicing a createdAt-ordered bank client-side is exactly what made
-  // every run identical. `retrySet` overrides the feed when the user chooses
+  // every run identical. `dealt` overrides the feed when the user chooses
   // to re-run only what they missed, which needs the same questions rather
   // than a fresh random draw.
-  const questions = useMemo(() => retrySet ?? served ?? [], [retrySet, served]);
+  const questions = useMemo(
+    () => dealt?.questions ?? served ?? [],
+    [dealt, served],
+  );
 
   const resetTimer = useCallback(() => {
     setTimeRemaining(difficulty ? SECONDS_PER_QUESTION[difficulty] : null);
@@ -191,6 +211,56 @@ function QuizRun() {
   const [submitting, setSubmitting] = useState(false);
   /** One per run, so a run sent again after a failure is not counted twice. */
   const runId = useRef<string | null>(null);
+
+  const domain = dealt ? dealt.domain : domainFilter;
+  const userId = currentUser?.id ?? null;
+  useEffect(() => {
+    if (!difficulty || quizSubmitted || waiting || questions.length === 0)
+      return;
+    runId.current ??= crypto.randomUUID();
+    saveQuizSession({
+      runId: runId.current,
+      userId,
+      difficulty,
+      questionCount,
+      questions,
+      // Mistakes under review count as a retry: see ShareScore below.
+      retry: dealt ? dealt.retry : missedOnly,
+      domain,
+      answers: userAnswers,
+      index: currentQuestionIndex,
+    });
+  }, [
+    difficulty,
+    quizSubmitted,
+    waiting,
+    questions,
+    userId,
+    questionCount,
+    dealt,
+    missedOnly,
+    domain,
+    userAnswers,
+    currentQuestionIndex,
+  ]);
+
+  // Offered on the setup screen rather than taken up unasked: a timed run
+  // would start its clock before anybody was looking.
+  useEffect(() => {
+    if (!difficulty && !userLoading) setUnfinished(readQuizSession(userId));
+  }, [difficulty, userLoading, userId]);
+
+  const handleResume = () => {
+    const session = unfinished;
+    if (!session) return;
+    runId.current = session.runId;
+    setDealt(session);
+    setQuestionCount(session.questionCount as QuestionCount);
+    setUserAnswers(session.answers);
+    setCurrentQuestionIndex(session.index);
+    setTimeRemaining(SECONDS_PER_QUESTION[session.difficulty]);
+    setDifficulty(session.difficulty);
+  };
 
   const handleSubmitQuiz = useCallback(async () => {
     if (inFlight.current) return;
@@ -219,9 +289,10 @@ function QuizRun() {
       const breakdown = graded.data?.gradeAnswers;
       if (!breakdown) throw graded.error;
       runId.current = null;
+      clearQuizSession();
       // Held in this tab in case they sign up. Not for a retry: its answers
       // had just been on screen, so the run it came from is the one to keep.
-      if (!signedIn && !retrySet)
+      if (!signedIn && !dealt?.retry)
         storePendingRun({ kind: "quiz", answers }, currentUser?.id ?? null);
 
       const score = breakdown.filter((entry) => entry.isCorrect).length;
@@ -243,12 +314,14 @@ function QuizRun() {
         runId.current &&
         err instanceof Error &&
         isSessionRefused(err.message)
-      )
+      ) {
         storePendingRun(
           { kind: "quiz", answers },
           currentUser.id,
           runId.current,
         );
+        clearQuizSession();
+      }
       setNotice(
         errorText(err, "There was an error submitting your run. Try again."),
       );
@@ -263,7 +336,7 @@ function QuizRun() {
     gradeAnswers,
     currentUser,
     difficulty,
-    retrySet,
+    dealt,
     errorText,
   ]);
 
@@ -302,7 +375,7 @@ function QuizRun() {
   const isTimedRound =
     difficulty !== null && SECONDS_PER_QUESTION[difficulty] !== null;
   useEffect(() => {
-    if (!isTimedRound || quizSubmitted) return;
+    if (!isTimedRound || quizSubmitted || waiting) return;
 
     const timer = setInterval(() => {
       setTimeRemaining((prevTime) =>
@@ -311,7 +384,7 @@ function QuizRun() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isTimedRound, currentQuestionIndex, quizSubmitted]);
+  }, [isTimedRound, currentQuestionIndex, quizSubmitted, waiting]);
 
   // Time up: advance regardless of whether the question was answered. The ref
   // latch keeps a single zero-crossing from advancing more than once.
@@ -326,7 +399,8 @@ function QuizRun() {
     advanceQuestion();
   }, [timeRemaining, quizSubmitted, advanceQuestion]);
 
-  if (userLoading || feed.loading || !ready)
+  // Choosing a run needs none of it, so the choice is not kept waiting.
+  if (waiting && (missedOnly || difficulty))
     return <Spinner label={t("Loading bank")} />;
 
   if (missedOnly && !currentUser)
@@ -343,7 +417,7 @@ function QuizRun() {
       </MissedNotice>
     );
 
-  if (feed.error)
+  if (feed.error && !waiting && !dealt)
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <Alert tone="abort">
@@ -370,7 +444,7 @@ function QuizRun() {
 
   // An empty bank used to render `null`: a blank white page with no
   // explanation, on the app's main route.
-  if (questions.length === 0)
+  if (questions.length === 0 && !waiting)
     return (
       <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
         <Alert tone="caution" kicker={t("EMPTY")}>
@@ -434,7 +508,7 @@ function QuizRun() {
     });
     if (missed.length === 0) return;
 
-    setRetrySet(missed);
+    setDealt({ questions: missed, retry: true, domain });
     setCurrentQuestionIndex(0);
     setUserAnswers({});
     setQuizSubmitted(false);
@@ -459,7 +533,10 @@ function QuizRun() {
     setTimeRemaining(null);
     setShowHint(false);
     setNotice(null);
-    setRetrySet(null);
+    setDealt(null);
+    // Else the next run would be taken for this one, and not recorded.
+    runId.current = null;
+    clearQuizSession();
     // The variables have not changed, so nothing would refetch on its own and
     // "New Run" would deal the same hand again.
     feed
@@ -482,19 +559,21 @@ function QuizRun() {
       level: "EASY",
       tone: "go",
       clock: t("No clock"),
-      detail: t("Full scenario prompt. Hint available on request."),
+      detail: t(
+        "Open book: the source passage is shown with each question. Hint available on request.",
+      ),
     },
     {
       level: "MEDIUM",
       tone: "caution",
       clock: t("60s / item"),
-      detail: t("Prompt shown. Hint available on request."),
+      detail: t("Question and answers only. Hint available on request."),
     },
     {
       level: "HARD",
       tone: "abort",
       clock: t("30s / item"),
-      detail: t("Question and answers only. No hint, no prompt."),
+      detail: t("Question and answers only. No hint."),
     },
   ];
 
@@ -502,12 +581,27 @@ function QuizRun() {
 
   const renderRunConfiguration = () => (
     <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
-      <Label tag="///" className="mb-6">
-        {t("Run Configuration")}
-      </Label>
-      <h1 className="m-0 mb-10 text-2xl font-medium tracking-tight text-bone-100">
-        {t(missedOnly ? "Review your mistakes" : "Configure evaluation run")}
-      </h1>
+      <PageIntro
+        {...QUIZ_INTRO}
+        {...(missedOnly && {
+          title: "Review your mistakes",
+          body: "The questions you got wrong the last time you answered them.",
+        })}
+      />
+
+      {unfinished && (
+        <Alert tone="info" className="mb-8">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {t("You have a run in progress: item {n} of {total}.", {
+              n: unfinished.index + 1,
+              total: unfinished.questions.length,
+            })}
+            <Button size="sm" onClick={handleResume}>
+              {t("Resume")}
+            </Button>
+          </span>
+        </Alert>
+      )}
 
       <Panel
         label={t("Item Count")}
@@ -611,7 +705,7 @@ function QuizRun() {
           {/* Not for a retry: its answers were on this screen a minute ago, so
               the score would claim more than it shows. Reviewing mistakes is
               the same case. */}
-          {difficulty && !retrySet && !missedOnly && (
+          {difficulty && !dealt?.retry && !missedOnly && (
             <ShareScore
               className="border-b border-line-hairline"
               card={{
@@ -619,7 +713,7 @@ function QuizRun() {
                 correct: score,
                 total,
                 difficulty,
-                ...shareDomain(domainFilter),
+                ...shareDomain(domain),
               }}
             />
           )}
@@ -642,7 +736,7 @@ function QuizRun() {
               </Label>
               <p className="m-0 mb-5 max-w-[52ch] text-sm leading-normal text-mute-400">
                 {t(
-                  retrySet
+                  dealt?.retry
                     ? "A retry is not saved, but the run it came from can be."
                     : "This run was graded but not saved.",
                 )}{" "}
@@ -722,7 +816,7 @@ function QuizRun() {
             {t("{name} · {difficulty} run · {count} items", {
               name: currentUser?.username ?? t("Guest"),
               difficulty: difficulty ? t(difficulty) : "",
-              count: questionCount === "infinite" ? t("all") : questionCount,
+              count: questions.length,
             })}
             {missedOnly
               ? ` · ${t("Mistakes")}`
@@ -755,7 +849,8 @@ function QuizRun() {
           total={questions.length}
           points={question.points}
           timeRemaining={timeRemaining}
-          prompt={difficulty !== "HARD" ? bankText(question.prompt) : undefined}
+          // Open book only: over a third of these passages state the answer.
+          prompt={difficulty === "EASY" ? bankText(question.prompt) : undefined}
           questionText={bankText(question.questionText)}
           answers={question.answers}
           answerText={bankText}

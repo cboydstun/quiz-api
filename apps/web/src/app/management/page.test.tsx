@@ -61,3 +61,42 @@ it("tells the admin why the server refused", async () => {
     await screen.findByText(/must be one of the answers/),
   ).toBeInTheDocument();
 });
+
+it("names who and what before changing a role or deleting", async () => {
+  const sent: string[] = [];
+  const zara = {
+    __typename: "User",
+    id: "9",
+    username: "zara",
+    email: "zara@example.com",
+    role: "USER",
+  };
+  renderPage((operation) => {
+    sent.push(operation);
+    if (operation === "AllUsers") return { data: { users: [zara] } };
+    if (operation === "ChangeUserRole")
+      return { data: { changeUserRole: { ...zara, role: "EDITOR" } } };
+    return { data: { questions: [] } };
+  });
+  const type = userEvent.setup();
+  await type.click(await screen.findByRole("button", { name: /Operators/ }));
+  const role = await screen.findByLabelText("Role for zara");
+
+  await type.selectOptions(role, "ADMIN");
+  expect(screen.getByRole("dialog")).toHaveTextContent(
+    "zara (zara@example.com) will become ADMIN",
+  );
+  await type.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(role).toHaveValue("USER");
+  expect(sent).not.toContain("ChangeUserRole");
+
+  await type.selectOptions(role, "EDITOR");
+  await type.click(screen.getByRole("button", { name: "Change role" }));
+  await screen.findByText("User role updated");
+  expect(sent).toContain("ChangeUserRole");
+
+  await type.click(screen.getByRole("button", { name: "Delete" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent(
+    "zara (zara@example.com) will be deleted, with their score",
+  );
+});

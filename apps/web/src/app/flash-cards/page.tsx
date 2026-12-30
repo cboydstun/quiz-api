@@ -7,6 +7,12 @@ import { useRouter } from "next/navigation";
 import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
+import {
+  lastDeckDomain,
+  readDeck,
+  saveDeck,
+  type Deck,
+} from "@/lib/deck-session";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import {
   Alert,
@@ -105,6 +111,7 @@ interface GetQuestionVars {
 }
 
 const ALL = "All";
+const NOTHING: string[] = [];
 
 /**
  * The answer face, in the bank's own English. "All of the above" is expanded
@@ -135,13 +142,10 @@ function shuffle(ids: readonly string[]): string[] {
 }
 
 export default function FlashCardsPage() {
-  const [domain, setDomain] = useState<string>(ALL);
-  const [queue, setQueue] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [dealt, setDeck] = useState<Deck | null>(null);
   const [cards, setCards] = useState<Record<string, FlashCard>>({});
   const [failed, setFailed] = useState<Record<string, true>>({});
-  const [known, setKnown] = useState<string[]>([]);
-  const [again, setAgain] = useState<string[]>([]);
-  const [seen, setSeen] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
   const { user, loading: authLoading, error: authError, retry } = useAuth();
@@ -149,6 +153,19 @@ export default function FlashCardsPage() {
   const { ready, bankText, original, toggleOriginal } = useBankText();
   const router = useRouter();
   const client = useApolloClient();
+
+  const userId = user?.id;
+  const lastDomain = useMemo(
+    () => (userId ? lastDeckDomain(userId) : null),
+    [userId],
+  );
+  const domain = picked ?? lastDomain ?? ALL;
+  // The deck of the topic just left stays in state until the new one is dealt.
+  const deck = dealt?.domain === domain ? dealt : null;
+  const queue = deck?.queue ?? NOTHING;
+  const known = deck?.known ?? NOTHING;
+  const again = deck?.again ?? NOTHING;
+  const seen = deck?.seen ?? 0;
 
   const {
     loading: idsLoading,
@@ -172,16 +189,42 @@ export default function FlashCardsPage() {
     [idsData],
   );
 
-  const restart = useCallback(() => {
-    setQueue(shuffle(questionIds));
-    setKnown([]);
-    setAgain([]);
-    setSeen(0);
+  const restart = () => {
+    setDeck({
+      domain,
+      queue: shuffle(questionIds),
+      known: [],
+      again: [],
+      seen: 0,
+    });
     setIsFlipped(false);
-  }, [questionIds]);
+  };
 
-  // A new id set — a different domain, or the first load — restarts the deck.
-  useEffect(restart, [restart]);
+  // Another topic, or the first load: the deck where it was left, or a new one.
+  useEffect(() => {
+    if (!userId || !idsData?.questions) return;
+    setDeck(
+      readDeck(userId, domain, questionIds) ?? {
+        domain,
+        queue: shuffle(questionIds),
+        known: [],
+        again: [],
+        seen: 0,
+      },
+    );
+    setIsFlipped(false);
+  }, [userId, domain, idsData, questionIds]);
+
+  useEffect(() => {
+    if (userId && deck) saveDeck(userId, deck);
+  }, [userId, deck]);
+
+  // A verdict is given at the foot of a card, which on a phone may leave the
+  // top of the next one above the screen.
+  const cardTop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (seen > 0) cardTop.current?.scrollIntoView?.({ block: "nearest" });
+  }, [seen]);
 
   const currentId = queue[0];
   const card = currentId ? cards[currentId] : undefined;
@@ -222,13 +265,14 @@ export default function FlashCardsPage() {
   };
   /** Not a verdict: nothing was read, so nothing is recorded. */
   const skipCard = (id: string) =>
-    setQueue((q) => [...q.filter((other) => other !== id), id]);
+    setDeck(
+      (d) => d && { ...d, queue: [...d.queue.filter((q) => q !== id), id] },
+    );
 
   const advance = useCallback(
     (verdict: "known" | "again") => {
       // Nothing to judge until the card is on screen.
       if (!currentId || !card) return;
-      setSeen((s) => s + 1);
       setIsFlipped(false);
 
       // Fire and forget: a review that fails to record should not stall the
@@ -237,13 +281,20 @@ export default function FlashCardsPage() {
         variables: { questionId: currentId, known: verdict === "known" },
       }).catch((err) => console.error("Error recording review:", err));
 
-      if (verdict === "known") {
-        setKnown((k) => (k.includes(currentId) ? k : [...k, currentId]));
-        setQueue((q) => q.filter((id) => id !== currentId));
-      } else {
-        setAgain((a) => (a.includes(currentId) ? a : [...a, currentId]));
-        setQueue((q) => [...q.filter((id) => id !== currentId), currentId]);
-      }
+      const add = (list: string[]) =>
+        list.includes(currentId) ? list : [...list, currentId];
+      setDeck((d) => {
+        if (!d) return d;
+        const rest = d.queue.filter((id) => id !== currentId);
+        return verdict === "known"
+          ? { ...d, seen: d.seen + 1, queue: rest, known: add(d.known) }
+          : {
+              ...d,
+              seen: d.seen + 1,
+              queue: [...rest, currentId],
+              again: add(d.again),
+            };
+      });
     },
     [currentId, card, recordReview],
   );
@@ -303,7 +354,7 @@ export default function FlashCardsPage() {
             label={t("Topic")}
             className="w-full sm:w-[280px]"
             value={domain}
-            onChange={(e) => setDomain(e.target.value)}
+            onChange={(e) => setPicked(e.target.value)}
           >
             <option value={ALL}>{t("All")}</option>
             {domains.map((d) => (
@@ -402,20 +453,22 @@ export default function FlashCardsPage() {
         <>
           {/* Keyed, so that the next card never turns over on its way in and
               shows its answer. */}
-          <FlipCard
-            key={`${card.id}:${seen}`}
-            front={bankText(card.questionText)}
-            back={cardBack(card).map((line) =>
-              line === "No answer recorded" ? t(line) : bankText(line),
-            )}
-            note={card.explanation ? bankText(card.explanation) : undefined}
-            meta={card.domain ? name(card.domain) : undefined}
-            index={mastered + 1}
-            total={total}
-            stack={queue.length - 1}
-            flipped={isFlipped}
-            onFlip={() => setIsFlipped((f) => !f)}
-          />
+          <div ref={cardTop} className="scroll-mt-24">
+            <FlipCard
+              key={`${card.id}:${seen}`}
+              front={bankText(card.questionText)}
+              back={cardBack(card).map((line) =>
+                line === "No answer recorded" ? t(line) : bankText(line),
+              )}
+              note={card.explanation ? bankText(card.explanation) : undefined}
+              meta={card.domain ? name(card.domain) : undefined}
+              index={mastered + 1}
+              total={total}
+              stack={queue.length - 1}
+              flipped={isFlipped}
+              onFlip={() => setIsFlipped((f) => !f)}
+            />
+          </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-2">

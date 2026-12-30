@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Spinner } from "@/components/ds";
+import { PageIntro } from "@/components/PageIntro";
+import { QUIZ_INTRO } from "@/lib/quiz-intro";
 import { spanishMetadata } from "@/lib/i18n/metadata";
 
 const title = "Práctica Part 107 en español";
@@ -16,7 +17,7 @@ export default function SpanishQuizLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<Spinner label="Cargando preguntas" />}>
+    <Suspense fallback={<PageIntro {...QUIZ_INTRO} loading="Loading bank" />}>
       {children}
     </Suspense>
   );

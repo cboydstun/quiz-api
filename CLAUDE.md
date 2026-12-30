@@ -244,6 +244,11 @@ Keep it per tab: on a shared computer `localStorage` would give one student's ru
 to the next. `saveRun` is one statement and safe to repeat, because response ids
 are derived from the run, the account and the question.
 
+A quiz in progress is in `sessionStorage` too (`src/lib/quiz-session.ts`), with its
+run id, and `/quiz` offers to resume it. It is cleared once graded: grading sends
+the right answers. Flash-card decks are kept the same way, one a topic
+(`src/lib/deck-session.ts`).
+
 `/exam` is a full-length practice exam. Its length, clock, pass mark and topic
 mix come from the FAA test provider's bulletin and live in
 `packages/graphql/src/exam.ts`; the older percentages in the FAA's Airman

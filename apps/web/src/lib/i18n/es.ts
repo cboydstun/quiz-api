@@ -71,11 +71,14 @@ export const ES = {
     "Hubo un error con el servicio de autenticación. Inténtelo más tarde.",
   "An unexpected error occurred. Please try again.":
     "Ocurrió un error inesperado. Inténtelo de nuevo.",
-  "Change language and lose this run?":
-    "¿Cambiar de idioma y perder esta práctica?",
-  "The run in progress is not kept. To read a question in English, use the button under its answers.":
-    "La práctica en curso no se conserva. Para leer una pregunta en inglés, use el botón debajo de sus respuestas.",
-  "The run in progress is not kept.": "La práctica en curso no se conserva.",
+  "Change language during this run?": "¿Cambiar de idioma durante la práctica?",
+  "Your run will be waiting: press Resume there. To read one question in English, use the button under its answers.":
+    "Su práctica lo esperará: presione Continuar en la otra página. Para leer una sola pregunta en inglés, use el botón debajo de sus respuestas.",
+  "Your run will be waiting: press Resume there.":
+    "Su práctica lo esperará: presione Continuar en la otra página.",
+  "You have a run in progress: item {n} of {total}.":
+    "Tiene una práctica en curso: pregunta {n} de {total}.",
+  Resume: "Continuar",
   "Change Language": "Cambiar idioma",
   "RUN SAVED": "GUARDADA",
   "The run you finished before signing in could not be saved yet.":
@@ -112,7 +115,11 @@ export const ES = {
   "Loading bank": "Cargando preguntas",
   "Run Configuration": "Configuración",
   "Review your mistakes": "Repase sus errores",
-  "Configure evaluation run": "Configure su práctica",
+  "Part 107 practice test": "Práctica de la Parte 107",
+  "Questions drawn at random from the full bank, graded at the end, with every answer explained. No account needed.":
+    "Preguntas al azar de todo el banco, calificadas al final y con cada respuesta explicada. Sin crear una cuenta.",
+  "The questions you got wrong the last time you answered them.":
+    "Las preguntas que falló la última vez que las respondió.",
   "Item Count": "Cantidad",
   ALL: "TODAS",
   All: "Todas",
@@ -123,12 +130,12 @@ export const ES = {
   "No clock": "Sin reloj",
   "60s / item": "60 s por pregunta",
   "30s / item": "30 s por pregunta",
-  "Full scenario prompt. Hint available on request.":
-    "Con el contexto completo. Pista disponible si la pide.",
-  "Prompt shown. Hint available on request.":
-    "Con contexto. Pista disponible si la pide.",
-  "Question and answers only. No hint, no prompt.":
-    "Solo la pregunta y las respuestas. Sin pista ni contexto.",
+  "Open book: the source passage is shown with each question. Hint available on request.":
+    "A libro abierto: cada pregunta muestra el texto de la fuente. Puede pedir una pista.",
+  "Question and answers only. Hint available on request.":
+    "Solo la pregunta y las respuestas. Puede pedir una pista.",
+  "Question and answers only. No hint.":
+    "Solo la pregunta y las respuestas. Sin pista.",
   "Sign in to review the questions you have missed.":
     "Inicie sesión para repasar las preguntas que ha fallado.",
   "Nothing to review. Every question you have answered, you got right the last time.":

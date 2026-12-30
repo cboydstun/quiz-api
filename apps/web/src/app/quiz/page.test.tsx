@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  cleanup,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
@@ -504,6 +505,141 @@ describe("QuizPage", () => {
     expect(new Set(ids).size).toBe(1);
   });
 
+  it.each([
+    ["EASY", true],
+    ["MEDIUM", false],
+    ["HARD", false],
+  ])("shows the source passage on %s: %s", async (level, shown) => {
+    const user = userEvent.setup();
+    renderQuiz();
+    await user.click(await screen.findByRole("button", { name: level }));
+    await screen.findByText("Which class needs ATC authorization?");
+    expect(screen.queryByText("Airspace basics") !== null).toBe(shown);
+  });
+
+  it("puts the keyboard on each new question, and ties its answers to it", async () => {
+    const user = userEvent.setup();
+    renderQuiz();
+    await startEasyQuiz(user);
+    const asked = () => document.activeElement?.textContent;
+    const first = asked();
+    expect(first).toContain("?");
+    await user.click(screen.getAllByRole("radio")[0]!);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(asked()).toContain("?");
+    expect(asked()).not.toBe(first);
+    const { textContent } = document.getElementById(
+      screen.getByRole("radiogroup").getAttribute("aria-labelledby")!,
+    )!;
+    expect(asked()).toContain(textContent);
+  });
+
+  it("starts the results, and the next setup, at the top", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderQuiz();
+    await answerBoth(user);
+    expect(scrollTo).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    expect(
+      await screen.findByRole("heading", { name: "Run Complete" }),
+    ).toHaveFocus();
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+
+    await user.click(screen.getByRole("button", { name: "New Run" }));
+    expect(
+      screen.getByRole("heading", { name: "Part 107 practice test" }),
+    ).toHaveFocus();
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  describe("a run left in progress", () => {
+    const leaveAtTwo = async (options?: { signedIn?: boolean }) => {
+      const user = userEvent.setup();
+      renderQuiz(gradeStrictly, options);
+      await startEasyQuiz(user);
+      await user.click(screen.getByLabelText("Class B"));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      cleanup();
+      return user;
+    };
+
+    it("is taken up where it was, and recorded once", async () => {
+      const user = await leaveAtTwo();
+      const recorder = renderQuiz();
+      expect(await screen.findByText(/item 2 of 2/)).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Resume" }));
+      await user.click(await screen.findByLabelText("Fog"));
+      await user.click(screen.getByRole("button", { name: "Submit Run" }));
+      // Only q1, answered before the page went away, is marked as right.
+      expect(await screen.findByText("1 / 2")).toBeVisible();
+      const sent = recorder.operations.filter(
+        (op) => op.operationName === "SaveRun",
+      );
+      expect(sent).toHaveLength(1);
+      expect(sent[0]!.variables.input).toMatchObject({
+        answers: [
+          { questionId: "q1", selectedAnswer: "Class B" },
+          { questionId: "q2", selectedAnswer: "Fog" },
+        ],
+      });
+
+      cleanup();
+      renderQuiz();
+      await screen.findByRole("button", { name: "EASY" });
+      expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+    });
+
+    it("is not shown to somebody else", async () => {
+      await leaveAtTwo({ signedIn: true });
+      renderQuiz(gradeStrictly, { signedIn: false });
+      await screen.findByRole("button", { name: "EASY" });
+      await waitFor(() =>
+        expect(screen.queryByRole("status")).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+    });
+
+    it("still counts as signed out for somebody who may yet sign up", async () => {
+      const user = await leaveAtTwo({ signedIn: false });
+      renderQuiz(gradeStrictly, { signedIn: false });
+      await user.click(await screen.findByRole("button", { name: "Resume" }));
+      await user.click(await screen.findByLabelText("Fog"));
+      await user.click(screen.getByRole("button", { name: "Submit Run" }));
+      await screen.findByText("1 / 2");
+      expect(readPendingRuns()).toHaveLength(1);
+    });
+  });
+
+  it("gives a new run a new id after one that failed was quit", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    const recorder = renderQuiz(gradeStrictly, {
+      save: () => (attempts++ === 0 ? { data: { saveRun: null } } : saved()),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText(/there was an error submitting your run/i);
+    await user.click(screen.getByRole("button", { name: "Abort" }));
+    await user.click(screen.getByRole("button", { name: "Abort Run" }));
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText("1 / 2");
+    const ids = recorder.operations
+      .filter((op) => op.operationName === "SaveRun")
+      .map((op) => (op.variables.input as { runId: string }).runId);
+    expect(new Set(ids).size).toBe(2);
+  });
+
+  it("offers the run before the questions are in, and waits for them after", async () => {
+    renderQuiz();
+    // Nothing has been answered yet: no await before this.
+    fireEvent.click(screen.getByRole("button", { name: "HARD" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Loading bank");
+    await screen.findByText("Which class needs ATC authorization?");
+    expect(screen.getByText("T\u221230s")).toBeVisible();
+  });
+
   it("advances an unanswered question when the HARD timer expires", async () => {
     // shouldAdvanceTime keeps real time moving so Apollo's promises and RTL's
     // waitFor still settle while the 30s countdown is fast-forwarded.
@@ -635,7 +771,7 @@ describe("reviewing past mistakes", () => {
         <QuizPage />
       </Provider>,
     );
-    expect(await screen.findByText("Configure evaluation run")).toBeVisible();
+    expect(await screen.findByText("Part 107 practice test")).toBeVisible();
     expect(screen.queryByLabelText("Class B")).toBeNull();
   });
 
