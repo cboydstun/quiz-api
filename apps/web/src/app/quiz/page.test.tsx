@@ -533,6 +533,25 @@ describe("QuizPage", () => {
     expect(asked()).toContain(textContent);
   });
 
+  it("starts the results, and the next setup, at the top", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderQuiz();
+    await answerBoth(user);
+    expect(scrollTo).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    expect(
+      await screen.findByRole("heading", { name: "Run Complete" }),
+    ).toHaveFocus();
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+
+    await user.click(screen.getByRole("button", { name: "New Run" }));
+    expect(
+      screen.getByRole("heading", { name: "Part 107 practice test" }),
+    ).toHaveFocus();
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
   it("offers the run before the questions are in, and waits for them after", async () => {
     renderQuiz();
     // Nothing has been answered yet: no await before this.

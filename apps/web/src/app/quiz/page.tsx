@@ -27,6 +27,7 @@ import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
+import { useScreenTop } from "@/lib/use-screen-top";
 import { isSessionRefused, readToken } from "@/lib/token";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
@@ -170,6 +171,7 @@ function QuizRun() {
     : sample.data?.sampleQuestions;
   // Questions are on screen and not yet handed in.
   const running = difficulty !== null && !quizSubmitted;
+  useScreenTop(running ? null : quizSubmitted ? "results" : "setup");
   useEffect(() => {
     setRunActive(running);
     return () => setRunActive(false);
