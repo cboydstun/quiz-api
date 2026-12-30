@@ -79,10 +79,12 @@ export function QuestionCard({
             </span>
           )}
         </div>
+        {/* A prompt ends in its source, on its own line: a web address wider
+            than a phone. */}
         {prompt && (
           <p
             lang={lang}
-            className="m-0 mb-4 max-w-[70ch] text-sm leading-normal text-mute-500"
+            className="m-0 mb-4 max-w-[70ch] text-sm leading-normal wrap-anywhere whitespace-pre-line text-mute-500"
           >
             {prompt}
           </p>

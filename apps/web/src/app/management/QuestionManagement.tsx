@@ -175,7 +175,7 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
     if (field === "domain") {
       return (
         question.domain ?? (
-          <span className="font-mono text-3xs uppercase tracking-label text-mute-600">
+          <span className="font-mono text-3xs uppercase tracking-label text-mute-500">
             Unassigned
           </span>
         )
