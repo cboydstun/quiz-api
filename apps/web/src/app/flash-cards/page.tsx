@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
-import { useRouter } from "next/navigation";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
@@ -28,13 +27,19 @@ import {
   Status,
 } from "@/components/ds";
 
-const GET_QUESTION_IDS: TypedDocumentNode<
-  GetQuestionIdsResult,
-  GetQuestionIdsVars
+/** The whole deck at once, so that a verdict is never followed by a wait. */
+const GET_FLASH_CARDS: TypedDocumentNode<
+  { flashCards: FlashCard[] | null },
+  { domain: string | null }
 > = gql`
-  query GetQuestionIds($domain: String) {
-    questions(domain: $domain) {
+  query GetFlashCards($domain: String) {
+    flashCards(domain: $domain) {
       id
+      questionText
+      answers
+      correctAnswer
+      explanation
+      domain
     }
   }
 `;
@@ -42,20 +47,6 @@ const GET_QUESTION_IDS: TypedDocumentNode<
 const GET_QUESTION_DOMAINS: TypedDocumentNode<GetQuestionDomainsResult> = gql`
   query GetQuestionDomains {
     questionDomains
-  }
-`;
-
-const GET_QUESTION: TypedDocumentNode<GetQuestionResult, GetQuestionVars> = gql`
-  query GetQuestion($id: ID!) {
-    question(id: $id) {
-      id
-      prompt
-      questionText
-      answers
-      correctAnswer
-      explanation
-      domain
-    }
   }
 `;
 
@@ -84,7 +75,6 @@ interface RecordReviewVars {
 
 interface FlashCard {
   id: string;
-  prompt: string;
   questionText: string;
   answers: string[];
   correctAnswer: string | null;
@@ -92,26 +82,14 @@ interface FlashCard {
   domain: string | null;
 }
 
-interface GetQuestionIdsResult {
-  questions: { id: string }[] | null;
-}
-interface GetQuestionIdsVars {
-  domain?: string | null;
-}
-
 interface GetQuestionDomainsResult {
   questionDomains: string[] | null;
 }
 
-interface GetQuestionResult {
-  question: FlashCard | null;
-}
-interface GetQuestionVars {
-  id: string;
-}
-
 const ALL = "All";
 const NOTHING: string[] = [];
+/** Whose deck it is when nobody is signed in. No account id looks like this. */
+const NOBODY = "signed-out";
 
 /**
  * The answer face, in the bank's own English. "All of the above" is expanded
@@ -144,20 +122,17 @@ function shuffle(ids: readonly string[]): string[] {
 export default function FlashCardsPage() {
   const [picked, setPicked] = useState<string | null>(null);
   const [dealt, setDeck] = useState<Deck | null>(null);
-  const [cards, setCards] = useState<Record<string, FlashCard>>({});
-  const [failed, setFailed] = useState<Record<string, true>>({});
   const [isFlipped, setIsFlipped] = useState(false);
 
   const { user, loading: authLoading, error: authError, retry } = useAuth();
   const { t, name, path, errorText } = useLocale();
   const { ready, bankText, original, toggleOriginal } = useBankText();
-  const router = useRouter();
-  const client = useApolloClient();
 
-  const userId = user?.id;
+  // Undefined until it is known, so that nobody is dealt another's deck.
+  const owner = user?.id ?? (authLoading || authError ? undefined : NOBODY);
   const lastDomain = useMemo(
-    () => (userId ? lastDeckDomain(userId) : null),
-    [userId],
+    () => (owner ? lastDeckDomain(owner) : null),
+    [owner],
   );
   const domain = picked ?? lastDomain ?? ALL;
   // The deck of the topic just left stays in state until the new one is dealt.
@@ -168,26 +143,24 @@ export default function FlashCardsPage() {
   const seen = deck?.seen ?? 0;
 
   const {
-    loading: idsLoading,
-    error: idsError,
-    data: idsData,
-  } = useQuery(GET_QUESTION_IDS, {
+    loading: cardsLoading,
+    error: cardsError,
+    data: cardsData,
+    refetch,
+  } = useQuery(GET_FLASH_CARDS, {
     variables: { domain: domain === ALL ? null : domain },
-    skip: !user,
+    // The topic to open on is not known before the owner is.
+    skip: !owner,
   });
   const { data: domainsData } = useQuery(GET_QUESTION_DOMAINS);
   const [recordReview] = useMutation(RECORD_REVIEW);
+  const signedIn = !!user;
 
-  useEffect(() => {
-    if (!authLoading && !user && !authError) {
-      router.push(path("/login"));
-    }
-  }, [user, authLoading, authError, router, path]);
-
-  const questionIds = useMemo(
-    () => idsData?.questions?.map((q) => q.id) ?? [],
-    [idsData],
+  const cards = useMemo(
+    () => new Map(cardsData?.flashCards?.map((card) => [card.id, card])),
+    [cardsData],
   );
+  const questionIds = useMemo(() => [...cards.keys()], [cards]);
 
   const restart = () => {
     setDeck({
@@ -202,9 +175,9 @@ export default function FlashCardsPage() {
 
   // Another topic, or the first load: the deck where it was left, or a new one.
   useEffect(() => {
-    if (!userId || !idsData?.questions) return;
+    if (!owner || !cardsData?.flashCards) return;
     setDeck(
-      readDeck(userId, domain, questionIds) ?? {
+      readDeck(owner, domain, questionIds) ?? {
         domain,
         queue: shuffle(questionIds),
         known: [],
@@ -213,11 +186,11 @@ export default function FlashCardsPage() {
       },
     );
     setIsFlipped(false);
-  }, [userId, domain, idsData, questionIds]);
+  }, [owner, domain, cardsData, questionIds]);
 
   useEffect(() => {
-    if (userId && deck) saveDeck(userId, deck);
-  }, [userId, deck]);
+    if (owner && deck) saveDeck(owner, deck);
+  }, [owner, deck]);
 
   // A verdict is given at the foot of a card, which on a phone may leave the
   // top of the next one above the screen.
@@ -227,47 +200,7 @@ export default function FlashCardsPage() {
   }, [seen]);
 
   const currentId = queue[0];
-  const card = currentId ? cards[currentId] : undefined;
-
-  // One request a card, kept by id so that a requeued card is never fetched
-  // again. The next one is fetched too, so that a verdict does not end in a
-  // spinner.
-  const asked = useRef(new Set<string>());
-  const fetchCard = useCallback(
-    async (id: string) => {
-      if (asked.current.has(id)) return;
-      asked.current.add(id);
-      try {
-        const { data, error } = await client.query({
-          query: GET_QUESTION,
-          variables: { id },
-        });
-        const question = data?.question;
-        if (!question) throw error ?? new Error("No such question");
-        setCards((prev) => ({ ...prev, [id]: question }));
-      } catch (err) {
-        console.error("Error fetching question:", err);
-        asked.current.delete(id);
-        setFailed((prev) => ({ ...prev, [id]: true }));
-      }
-    },
-    [client],
-  );
-  const nextId = queue[1];
-  useEffect(() => {
-    if (currentId) void fetchCard(currentId);
-    if (nextId) void fetchCard(nextId);
-  }, [currentId, nextId, fetchCard]);
-
-  const retryCard = (id: string) => {
-    setFailed(({ [id]: _, ...rest }) => rest);
-    void fetchCard(id);
-  };
-  /** Not a verdict: nothing was read, so nothing is recorded. */
-  const skipCard = (id: string) =>
-    setDeck(
-      (d) => d && { ...d, queue: [...d.queue.filter((q) => q !== id), id] },
-    );
+  const card = currentId ? cards.get(currentId) : undefined;
 
   const advance = useCallback(
     (verdict: "known" | "again") => {
@@ -277,9 +210,10 @@ export default function FlashCardsPage() {
 
       // Fire and forget: a review that fails to record should not stall the
       // deck, and there is nothing useful to tell the user about it.
-      recordReview({
-        variables: { questionId: currentId, known: verdict === "known" },
-      }).catch((err) => console.error("Error recording review:", err));
+      if (signedIn)
+        recordReview({
+          variables: { questionId: currentId, known: verdict === "known" },
+        }).catch((err) => console.error("Error recording review:", err));
 
       const add = (list: string[]) =>
         list.includes(currentId) ? list : [...list, currentId];
@@ -296,7 +230,7 @@ export default function FlashCardsPage() {
             };
       });
     },
-    [currentId, card, recordReview],
+    [currentId, card, signedIn, recordReview],
   );
 
   useEffect(() => {
@@ -328,8 +262,7 @@ export default function FlashCardsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [advance]);
 
-  if (authLoading || !ready) return <Spinner label={t("Loading deck")} />;
-  if (!user) return authError ? <AccountUnavailable onRetry={retry} /> : null;
+  if (!user && authError) return <AccountUnavailable onRetry={retry} />;
 
   const total = questionIds.length;
   const mastered = known.length;
@@ -347,6 +280,11 @@ export default function FlashCardsPage() {
           <h1 className="m-0 text-2xl font-medium tracking-tight text-bone-100">
             {t("Flash Cards")}
           </h1>
+          <p className="m-0 mt-3 max-w-[52ch] text-sm leading-normal text-mute-400">
+            {t(
+              "Answer in your head, turn the card over, then say whether you knew it. The ones you missed come back.",
+            )}
+          </p>
         </div>
         {domains.length > 0 && (
           <Select
@@ -373,14 +311,21 @@ export default function FlashCardsPage() {
         />
       </div>
 
-      {idsError ? (
+      {cardsError ? (
         <Alert tone="abort">
-          {errorText(
-            idsError,
-            "The deck could not be loaded. Try again shortly.",
-          )}
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {errorText(
+              cardsError,
+              "The deck could not be loaded. Try again shortly.",
+            )}
+            <Button size="sm" onClick={() => void refetch()}>
+              {t("Try Again")}
+            </Button>
+          </span>
         </Alert>
-      ) : !idsLoading && total === 0 ? (
+      ) : !owner || cardsLoading || !ready ? (
+        <Spinner within="panel" label={t("Loading deck")} />
+      ) : total === 0 ? (
         <Panel label={t("Empty Deck")} tag="///" meta={domainName} padding="lg">
           <p className="m-0 text-sm text-mute-500">
             {t("No questions in this domain yet.")}
@@ -400,7 +345,9 @@ export default function FlashCardsPage() {
               </h2>
               <p className="m-0 text-sm text-mute-500">
                 {t(
-                  "{seen} reviews, {again} cards needed another pass. Recorded in your accuracy by topic.",
+                  signedIn
+                    ? "{seen} reviews, {again} cards needed another pass. Recorded in your accuracy by topic."
+                    : "{seen} reviews, {again} cards needed another pass.",
                   { seen, again: again.length },
                 )}
               </p>
@@ -429,26 +376,8 @@ export default function FlashCardsPage() {
             </div>
           </div>
         </Panel>
-      ) : currentId && !card && failed[currentId] ? (
-        <Alert tone="abort">
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {t("This card could not be loaded.")}
-            <Button size="sm" onClick={() => retryCard(currentId)}>
-              {t("Try Again")}
-            </Button>
-            {queue.length > 1 && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => skipCard(currentId)}
-              >
-                {t("Skip")}
-              </Button>
-            )}
-          </span>
-        </Alert>
       ) : !card ? (
-        <Spinner within="panel" label={t("Loading card")} />
+        <Spinner within="panel" label={t("Loading deck")} />
       ) : (
         <>
           {/* Keyed, so that the next card never turns over on its way in and
@@ -527,6 +456,16 @@ export default function FlashCardsPage() {
           <Readout label={t("Progress")} value={pct} unit="%" tone="signal" />
         </div>
       </div>
+
+      {!signedIn && owner && (
+        <p className="m-0 mt-6 text-sm leading-normal text-mute-400">
+          {t("These reviews are not saved.")}{" "}
+          <Link href={path("/register")} className="text-signal underline">
+            {t("Create Account")}
+          </Link>{" "}
+          {t("to build your accuracy by topic.")}
+        </p>
+      )}
 
       {/* A phone has none of these. */}
       <div className="max-sm:hidden">

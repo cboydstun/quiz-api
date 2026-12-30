@@ -78,8 +78,12 @@ export const ES = {
     "Su práctica lo esperará: presione Continuar en la otra página.",
   "You have a run in progress: item {n} of {total}. Starting another replaces it.":
     "Tiene una práctica en curso: pregunta {n} de {total}. Si empieza otra, la reemplaza.",
-  "This answer is already recorded. Submit again to see your score.":
-    "Esta respuesta ya está registrada. Envíe otra vez para ver su resultado.",
+  "This answer has already been sent. Submit again to see your score.":
+    "Esta respuesta ya se envió. Envíe de nuevo para ver su resultado.",
+  "The answers you have already sent may stay on your record.":
+    "Las respuestas que ya envió pueden quedar en su historial.",
+  "No reply from the server. The account may already be deleted: reload the page to check.":
+    "El servidor no respondió. Es posible que la cuenta ya se haya eliminado: recargue la página para comprobarlo.",
   Resume: "Continuar",
   "Change Language": "Cambiar idioma",
   "RUN SAVED": "GUARDADA",
@@ -408,10 +412,14 @@ export const ES = {
 
   // Flash cards
   "Loading deck": "Cargando tarjetas",
-  "Loading card": "Cargando tarjeta",
   "The deck could not be loaded. Try again shortly.":
     "No se pudieron cargar las tarjetas. Inténtelo en un momento.",
-  "This card could not be loaded.": "No se pudo cargar esta tarjeta.",
+  "Answer in your head, turn the card over, then say whether you knew it. The ones you missed come back.":
+    "Responda mentalmente, voltee la tarjeta y diga si la sabía. Las que falló vuelven a salir.",
+  "These reviews are not saved.": "Estos repasos no se guardan.",
+  "to build your accuracy by topic.": "para ver su precisión por tema.",
+  "{seen} reviews, {again} cards needed another pass.":
+    "Repasos: {seen}. Tarjetas que necesitó repetir: {again}.",
   "Recall Drill": "Repaso de memoria",
   Topic: "Tema",
   Mastered: "Aprendidas",

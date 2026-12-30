@@ -728,7 +728,7 @@ describe("QuizPage", () => {
       await submit(user);
       await screen.findByText(/there was an error submitting your run/i);
       await user.click(screen.getByLabelText("Sunshine"));
-      expect(screen.getByText(/already recorded/i)).toBeVisible();
+      expect(screen.getByText(/already been sent/i)).toBeVisible();
       expect(screen.getByLabelText("Fog")).toBeChecked();
 
       const { runId } = kept()!;
@@ -739,6 +739,34 @@ describe("QuizPage", () => {
       expect(recorder.countOf("SaveRun")).toBe(1);
       expect(readPendingRuns()[0]).toMatchObject({ runId });
     });
+  });
+
+  it("locks what was sent when no reply came, and says it may be kept", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    renderQuiz(gradeStrictly, {
+      save: () => (attempts++ === 0 ? new Error("Failed to fetch") : saved()),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText(/there was an error submitting your run/i);
+    await user.click(screen.getByLabelText("Sunshine"));
+    expect(screen.getByText(/already been sent/i)).toBeVisible();
+    expect(screen.getByLabelText("Fog")).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Abort" }));
+    expect(screen.getByText(/may stay on your record/i)).toBeVisible();
+  });
+
+  it("leaves the answers open when the server refused them", async () => {
+    const user = userEvent.setup();
+    renderQuiz(gradeStrictly, {
+      save: () => ({ data: null, errors: [new GraphQLError("Too many")] }),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText("Too many");
+    await user.click(screen.getByLabelText("Sunshine"));
+    expect(screen.getByLabelText("Sunshine")).toBeChecked();
   });
 
   it("gives a new run a new id after one that failed was quit", async () => {

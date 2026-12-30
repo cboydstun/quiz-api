@@ -416,6 +416,11 @@ export type Query = {
    * and hitting the wall at the end is the whole acquisition path.
    */
   dailyTrail: DailyTrail;
+  /**
+   * The flash-card deck: every question, or every one in a domain. Public, since
+   * it carries nothing publishedQuestions does not.
+   */
+  flashCards: Array<PublishedQuestion>;
   getGoogleAuthUrl: GoogleAuthUrl;
   getLeaderboard: LeaderboardResponse;
   me?: Maybe<User>;
@@ -480,6 +485,11 @@ export type Query = {
   userCount: Scalars['Int']['output'];
   /** limit defaults to 200 and is capped at 200; offset pages through the rest. */
   users: Array<User>;
+};
+
+
+export type QueryFlashCardsArgs = {
+  domain?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -1009,6 +1019,7 @@ export type PublishedQuestionResolvers<ContextType = GraphQLContext, ParentType 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
   blogPosts?: Resolver<Array<ResolversTypes['BlogPost']>, ParentType, ContextType>;
   dailyTrail?: Resolver<ResolversTypes['DailyTrail'], ParentType, ContextType>;
+  flashCards?: Resolver<Array<ResolversTypes['PublishedQuestion']>, ParentType, ContextType, Partial<QueryFlashCardsArgs>>;
   getGoogleAuthUrl?: Resolver<ResolversTypes['GoogleAuthUrl'], ParentType, ContextType>;
   getLeaderboard?: Resolver<ResolversTypes['LeaderboardResponse'], ParentType, ContextType, Partial<QueryGetLeaderboardArgs>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;

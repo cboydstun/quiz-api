@@ -15,7 +15,11 @@ import {
   Modal,
 } from "@/components/ds";
 import Link from "next/link";
-import { gql, type TypedDocumentNode } from "@apollo/client";
+import {
+  CombinedGraphQLErrors,
+  gql,
+  type TypedDocumentNode,
+} from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Offers } from "@/components/Offers";
 import { RunReview } from "@/components/RunReview";
@@ -295,17 +299,20 @@ function QuizRun() {
       ([questionId, selectedAnswer]) => ({ questionId, selectedAnswer }),
     );
 
+    let saving = false;
     try {
       // Recorded before it is graded: grading sends the right answers.
       // Their session may have run out in another tab since the page loaded.
       const signedIn = Boolean(currentUser && readToken());
       if (signedIn && answers.length > 0) {
         runId.current ??= crypto.randomUUID();
+        saving = true;
         const saved = await saveRun({
           variables: { input: { runId: runId.current, answers, trail: null } },
         });
         // errorPolicy is "all", so a refusal resolves with the data null.
         if (!saved.data?.saveRun) throw saved.error;
+        saving = false;
         setRecorded(userAnswers);
       }
       const graded = await gradeAnswers({ variables: { answers } });
@@ -349,6 +356,9 @@ function QuizRun() {
       if (!signedIn) trackEvent("quiz_signup_prompt");
     } catch (err) {
       console.error("Error submitting quiz:", err);
+      // No answer from the server: it may have recorded these, and it keeps the
+      // first it was sent. Anything else graded would not match the record.
+      if (saving && !CombinedGraphQLErrors.is(err)) setRecorded(userAnswers);
       // They are on their way to /login, and this page goes with its answers.
       if (
         currentUser &&
@@ -536,7 +546,7 @@ function QuizRun() {
     if (submitting) return;
     if (recorded[questionId]) {
       setNotice(
-        t("This answer is already recorded. Submit again to see your score."),
+        t("This answer has already been sent. Submit again to see your score."),
       );
       return;
     }
@@ -1000,7 +1010,11 @@ function QuizRun() {
             </>
           }
         >
-          {t("Progress for this run will not be recorded.")}
+          {t(
+            Object.keys(recorded).length > 0
+              ? "The answers you have already sent may stay on your record."
+              : "Progress for this run will not be recorded.",
+          )}
         </Modal>
       </div>
     );

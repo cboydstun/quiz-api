@@ -208,6 +208,28 @@ describe("the anonymous run", () => {
       );
     });
 
+    it("deals the whole bank, or one domain, as flash cards", async () => {
+      type Cards = {
+        flashCards: { correctAnswer: string; domain: string | null }[];
+      };
+      const deal = (domain?: string) =>
+        h.execute<Cards>(
+          `query F($domain: String) {
+            flashCards(domain: $domain) { correctAnswer domain }
+          }`,
+          { variables: { domain } },
+        );
+      const all = await deal();
+      expect(all.errors).toEqual([]);
+      const count = await h.execute<{ questionCount: number }>(
+        "{ questionCount }",
+      );
+      expect(all.data!.flashCards).toHaveLength(count.data!.questionCount);
+      const some = (await deal("Regulations")).data!.flashCards;
+      expect(some.length).toBeGreaterThan(0);
+      expect(some.every((card) => card.domain === "Regulations")).toBe(true);
+    });
+
     it("returns nothing for a domain that does not exist", async () => {
       const res = await h.execute<{ publishedQuestions: unknown[] }>(
         PUBLISHED,
