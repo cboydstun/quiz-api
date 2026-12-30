@@ -170,8 +170,14 @@ MongoDB.
 Google sign-in matches on the Google id first and the email second. Linking to
 an existing account clears its password and sets `users.tokens_valid_from`,
 which refuses every older token: registration never verifies an email, so the
-password may belong to someone who claimed the address first. There is no
-password reset, so a linked account signs in with Google only.
+password may belong to someone who claimed the address first. A linked account
+signs in with Google only, and password reset will not give it a password.
+
+Password reset (`src/auth/reset.ts`) stores nothing: the link is signed with a key
+that includes the current password hash, so changing the password kills it. It is
+off, and `/login` hides it, until `RESEND_API_KEY` and `EMAIL_FROM` are set. The
+reply never says whether an address has an account. The token travels in the URL
+fragment, and `/reset-password` removes it before analytics loads.
 
 `register` honours an explicit `role` only when an existing ADMIN/SUPER_ADMIN
 is the caller. The old backend trusted `input.role` from anonymous callers,
