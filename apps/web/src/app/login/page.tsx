@@ -164,12 +164,15 @@ export default function LoginPage() {
     ],
   );
 
-  const [remember, setRemember] = useState(true);
-  // Ticked to begin with, whatever an earlier visit to this page left behind.
-  // Not on the way back from Google, which is when it counts.
+  // The box decides, not what an earlier visit to this page left behind: it may
+  // have been unticked before this code ran. Except on the way back from
+  // Google, when the choice made before leaving counts.
+  const rememberBox = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (!readGoogleReturn()) rememberDevice(true);
-    setRemember(remembersDevice());
+    const box = rememberBox.current;
+    if (!box) return;
+    if (readGoogleReturn()) box.checked = remembersDevice();
+    else rememberDevice(box.checked);
   }, []);
 
   useEffect(() => {
@@ -292,11 +295,9 @@ export default function LoginPage() {
                 id="remember-me"
                 name="remember-me"
                 label={t("Remember this device")}
-                checked={remember}
-                onChange={(e) => {
-                  setRemember(e.target.checked);
-                  rememberDevice(e.target.checked);
-                }}
+                ref={rememberBox}
+                defaultChecked
+                onChange={(e) => rememberDevice(e.target.checked)}
               />
               {reset?.passwordResetAvailable && (
                 <Link

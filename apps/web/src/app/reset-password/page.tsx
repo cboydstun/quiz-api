@@ -28,16 +28,19 @@ export default function ResetPasswordPage() {
     readResetToken,
     () => null,
   );
-  const [password, setPassword] = useState("");
-  const [again, setAgain] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [reset, { loading }] = useMutation(RESET_PASSWORD);
   const { user, logout } = useAuth();
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!token) return;
+    // Read from the form, as on /login: state would wipe what was typed while
+    // the page was loading.
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get("new-password") ?? "");
+    const again = String(form.get("repeat-password") ?? "");
     if (password !== again) {
       setError("The two passwords are not the same.");
       return;
@@ -104,8 +107,6 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 minLength={8}
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
               />
               <TextField
                 id="repeat-password"
@@ -114,8 +115,6 @@ export default function ResetPasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 required
-                value={again}
-                onChange={(e) => setAgain(e.target.value)}
               />
               <Button
                 type="submit"
