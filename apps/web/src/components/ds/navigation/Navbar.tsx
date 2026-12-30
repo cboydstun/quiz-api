@@ -83,8 +83,7 @@ function NavLink({
 
 /**
  * Sticky 64px bar. The link row collapses behind the menu control where it
- * would not fit, with CSS rather than a matchMedia listener: below `xl` signed
- * out, and below 1360px signed in, when there are up to three more links.
+ * would not fit, with CSS rather than a matchMedia listener: below 1360px.
  *
  * The auth button is also a row in that menu, for phones too narrow to hold it
  * in the bar: Sign In below 360px, the wider Sign Out below `sm`. The two
@@ -108,9 +107,6 @@ export function Navbar({
   const authLabel = t(loggedIn ? "Sign Out" : "Sign In");
   const themeLabel = t(theme === "dark" ? "Light Mode" : "Dark Mode");
   const ThemeIcon = theme === "dark" ? SunIcon : MoonIcon;
-  // Whole class names: Tailwind only emits the ones it can read in the source.
-  const row = loggedIn ? "min-[1360px]:flex" : "xl:flex";
-  const menu = loggedIn ? "min-[1360px]:hidden" : "xl:hidden";
 
   return (
     <nav
@@ -126,12 +122,7 @@ export function Navbar({
           <Logo />
         </Link>
 
-        <div
-          className={cn(
-            "hidden min-w-0 flex-1 items-center justify-center gap-6",
-            row,
-          )}
-        >
+        <div className="hidden min-w-0 flex-1 items-center justify-center gap-6 min-[1360px]:flex">
           {links.map((l) => (
             <NavLink key={l.href} {...l} active={activeHref === l.href} />
           ))}
@@ -180,9 +171,9 @@ export function Navbar({
               className={buttonClass({
                 variant: "ghost",
                 size: "sm",
-                // Not `hidden xl:inline-flex`: the button's own `inline-flex`
+                // Not `hidden min-[1360px]:inline-flex`: the button's own `inline-flex`
                 // comes later in the stylesheet and would win.
-                className: "max-xl:hidden",
+                className: "max-[1360px]:hidden",
               })}
             >
               {t("Create Account")}
@@ -202,8 +193,7 @@ export function Navbar({
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             className={cn(
-              "inline-flex size-[34px] cursor-pointer items-center justify-center border text-bone-100 transition-fast",
-              menu,
+              "inline-flex size-[34px] cursor-pointer items-center justify-center border text-bone-100 transition-fast min-[1360px]:hidden",
               open
                 ? "border-line-strong bg-ink-600"
                 : "border-line-hairline bg-transparent",
@@ -219,7 +209,7 @@ export function Navbar({
       </div>
 
       {open && (
-        <div className={cn("border-t border-line-hairline bg-ink-800", menu)}>
+        <div className="border-t border-line-hairline bg-ink-800 min-[1360px]:hidden">
           {links.map((l) => (
             <NavLink
               key={l.href}
