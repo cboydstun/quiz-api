@@ -643,4 +643,14 @@ export const ES = {
     "Ese no es el correo electrónico de esta cuenta",
   "This account wrote questions in the bank. An admin has to delete those first":
     "Esta cuenta escribió preguntas del banco. Un administrador debe eliminarlas primero",
+  "Exam Estimate": "Estimación del examen",
+  "One more question before there is an estimate. It needs as many in each area as the real exam asks.":
+    "Falta una pregunta para tener una estimación. Hacen falta tantas en cada área como las que tiene el examen real.",
+  "{n} more questions before there is an estimate. It needs as many in each area as the real exam asks.":
+    "Faltan {n} preguntas para tener una estimación. Hacen falta tantas en cada área como las que tiene el examen real.",
+  "The exam takes {n}% to pass.": "El examen se aprueba con {n} %.",
+  "From your latest answer to each question, weighted like the real exam. Answers within a day of seeing the same question are left out. It is not a prediction: the FAA's questions are different.":
+    "Según su última respuesta a cada pregunta, con el peso de cada área en el examen real. No cuentan las respuestas dadas menos de un día después de ver la misma pregunta. No es una predicción: las preguntas de la FAA son otras.",
+  "{n} of {total} answered": "{n} de {total} respondidas",
+  "{n} exam questions": "Preguntas en el examen: {n}",
 } as const satisfies Record<string, string>;

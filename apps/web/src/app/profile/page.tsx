@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/use-locale";
 import type { Role } from "@/types";
 import { DeleteAccount } from "./DeleteAccount";
+import { ExamEstimate } from "./ExamEstimate";
 import {
   Alert,
   Button,
@@ -360,6 +361,8 @@ export default function ProfilePage() {
           }}
         />
       )}
+
+      {profileUser.questionsAnswered > 0 && <ExamEstimate />}
 
       <div className="grid gap-px border border-line-hairline bg-line-hairline lg:grid-cols-[1.2fr_1fr]">
         <div className="bg-ink-800 p-8">

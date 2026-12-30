@@ -85,6 +85,23 @@ export type DomainAccuracy = {
 };
 
 /**
+ * A question published as reference content on /practice/[domain]. Carries the
+ * answer and the explanation because the whole purpose is to be readable — and
+ * indexable — without an account. Separate from RunQuestion so that serving a
+ * study page can never be confused with serving an unattempted run.
+ */
+export type ExamAreaRecord = {
+  __typename?: 'ExamAreaRecord';
+  /** Different questions the viewer has answered in it. */
+  answered: Scalars['Int']['output'];
+  area: Scalars['String']['output'];
+  /** Of those, how many they got right the last time that counts. */
+  correct: Scalars['Int']['output'];
+  /** Questions the exam asks in this area. */
+  items: Scalars['Int']['output'];
+};
+
+/**
  * A question in a practice exam. No prompt or hint: the real test has neither,
  * and most prompts recite the rule being asked about.
  */
@@ -333,12 +350,6 @@ export type PracticeExam = {
   standIns: Scalars['Int']['output'];
 };
 
-/**
- * A question published as reference content on /practice/[domain]. Carries the
- * answer and the explanation because the whole purpose is to be readable — and
- * indexable — without an account. Separate from RunQuestion so that serving a
- * study page can never be confused with serving an unattempted run.
- */
 export type PublishedQuestion = {
   __typename?: 'PublishedQuestion';
   answers: Array<Scalars['String']['output']>;
@@ -361,6 +372,11 @@ export type Query = {
    * and hitting the wall at the end is the whole acquisition path.
    */
   dailyTrail: DailyTrail;
+  /**
+   * How the viewer has done on each area of the exam, for an estimate of their
+   * score. Signed-in only. See src/exam-estimate.ts for what counts.
+   */
+  examEstimate: Array<ExamAreaRecord>;
   /**
    * The flash-card deck: every question, or every one in a domain. Public, since
    * it carries nothing publishedQuestions does not.
@@ -783,6 +799,7 @@ export type ResolversTypes = ResolversObject<{
   CreateUserInput: CreateUserInput;
   DailyTrail: ResolverTypeWrapper<DailyTrail>;
   DomainAccuracy: ResolverTypeWrapper<DomainAccuracy>;
+  ExamAreaRecord: ResolverTypeWrapper<ExamAreaRecord>;
   ExamQuestion: ResolverTypeWrapper<ExamQuestion>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   GoogleAuthUrl: ResolverTypeWrapper<GoogleAuthUrl>;
@@ -822,6 +839,7 @@ export type ResolversParentTypes = ResolversObject<{
   CreateUserInput: CreateUserInput;
   DailyTrail: DailyTrail;
   DomainAccuracy: DomainAccuracy;
+  ExamAreaRecord: ExamAreaRecord;
   ExamQuestion: ExamQuestion;
   Float: Scalars['Float']['output'];
   GoogleAuthUrl: GoogleAuthUrl;
@@ -866,6 +884,13 @@ export type DomainAccuracyResolvers<ContextType = GraphQLContext, ParentType ext
   answered?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   correct?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   domain?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type ExamAreaRecordResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamAreaRecord'] = ResolversParentTypes['ExamAreaRecord']> = ResolversObject<{
+  answered?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  area?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  correct?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  items?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 }>;
 
 export type ExamQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamQuestion'] = ResolversParentTypes['ExamQuestion']> = ResolversObject<{
@@ -945,6 +970,7 @@ export type PublishedQuestionResolvers<ContextType = GraphQLContext, ParentType 
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
   dailyTrail?: Resolver<ResolversTypes['DailyTrail'], ParentType, ContextType>;
+  examEstimate?: Resolver<Array<ResolversTypes['ExamAreaRecord']>, ParentType, ContextType>;
   flashCards?: Resolver<Array<ResolversTypes['PublishedQuestion']>, ParentType, ContextType, Partial<QueryFlashCardsArgs>>;
   getGoogleAuthUrl?: Resolver<ResolversTypes['GoogleAuthUrl'], ParentType, ContextType>;
   getLeaderboard?: Resolver<ResolversTypes['LeaderboardResponse'], ParentType, ContextType, Partial<QueryGetLeaderboardArgs>>;
@@ -1059,6 +1085,7 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   AuthPayload?: AuthPayloadResolvers<ContextType>;
   DailyTrail?: DailyTrailResolvers<ContextType>;
   DomainAccuracy?: DomainAccuracyResolvers<ContextType>;
+  ExamAreaRecord?: ExamAreaRecordResolvers<ContextType>;
   ExamQuestion?: ExamQuestionResolvers<ContextType>;
   GoogleAuthUrl?: GoogleAuthUrlResolvers<ContextType>;
   GradedAnswer?: GradedAnswerResolvers<ContextType>;

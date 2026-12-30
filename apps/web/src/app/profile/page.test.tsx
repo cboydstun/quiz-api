@@ -371,3 +371,54 @@ describe("ProfilePage — deleting the account", () => {
     expect(countOf("DeleteMyAccount")).toBe(0);
   });
 });
+
+describe("ProfilePage — exam estimate", () => {
+  const areas = (...rows: [string, number, number, number][]) => ({
+    GetExamEstimate: {
+      data: {
+        examEstimate: rows.map(([area, items, answered, correct]) => ({
+          __typename: "ExamAreaRecord",
+          area,
+          items,
+          answered,
+          correct,
+        })),
+      },
+    },
+  });
+
+  it("weights each area as the exam does, and rounds down", async () => {
+    // 29 x 100% + 12 x 50% + 15 x 40% + 3 x 0% + 1 x 90% = 41.9 of 60.
+    withProfile(
+      [],
+      areas(
+        ["Regulations", 29, 100, 100],
+        ["Airspace", 12, 20, 10],
+        ["Weather", 3, 5, 0],
+        ["Loading and performance", 1, 10, 9],
+        ["Operations", 15, 20, 8],
+      ),
+    );
+    expect(await screen.findByText("69%")).toBeVisible();
+    expect(screen.getByText("The exam takes 70% to pass.")).toBeVisible();
+    expect(screen.getByText("40%")).toBeVisible();
+  });
+
+  it("gives no figure until each area has enough answers", async () => {
+    withProfile(
+      [],
+      areas(["Regulations", 29, 300, 300], ["Airspace", 12, 8, 8]),
+    );
+    expect(await screen.findByText(/^4 more questions/)).toBeVisible();
+    expect(screen.getByText("8 of 12 answered")).toBeVisible();
+    expect(screen.queryByText(/to pass/)).toBeNull();
+  });
+
+  it("is left out when it cannot be loaded", async () => {
+    withProfile([], {
+      GetExamEstimate: { data: null, errors: [new GraphQLError("no")] },
+    });
+    await screen.findByText("Accuracy by Domain");
+    expect(screen.queryByText("Exam Estimate")).toBeNull();
+  });
+});
