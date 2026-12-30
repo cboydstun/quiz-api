@@ -66,7 +66,7 @@ describe("share links", () => {
     ["more correct than asked", "quiz-11-10-hard"],
     ["an empty run", "quiz-0-0-hard"],
     ["a run past the ceiling", `quiz-1-${RUN_MAX + 1}-hard`],
-    ["an unknown difficulty", `quiz-8-${RUN_MAX + 1}-brutal`],
+    ["an unknown difficulty", "quiz-8-10-brutal"],
     ["a negative score", "quiz--1-10-hard"],
     ["text that is not a slug", "quiz-8-10-hard-<b>hi</b>"],
     ["an overlong slug", `quiz-8-10-hard-${"a".repeat(61)}`],
