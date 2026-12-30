@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { rememberClassroomVisit } from "@/lib/classroom";
 
-/** Records a Google Classroom landing for the rest of the browser session. */
+/** Records a Google Classroom landing, so later pages and tabs know of it. */
 export default function ClassroomVisit() {
   useEffect(rememberClassroomVisit, []);
   return null;

@@ -26,7 +26,7 @@ const SECTIONS = [
       "If you create an account: your email address, the username you choose, and a bcrypt hash of your password. If you sign in with Google, we receive your email address, your name, and your Google account identifier instead — we never see your Google password.",
       "As you use the site: which questions you answered, what you selected, whether it was correct, and when. These are what produce your score, your accuracy by domain, and your streak.",
       "Analytics: Google Analytics and Vercel Analytics record page views and a small number of product events (starting a run, completing a run, sharing a score, following an affiliate link, signing up, signing in). These carry no question content and no personal identifiers beyond what those services collect by default.",
-      "If you arrive from Google Classroom, your browser remembers that until you close the tab, so that affiliate links stay hidden. That note never leaves your browser.",
+      "If you arrive from Google Classroom, your browser remembers that for 24 hours, so that affiliate links stay hidden. That note never leaves your browser.",
     ],
   },
   {

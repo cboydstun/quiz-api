@@ -5,13 +5,17 @@ const referrer = (value: string) =>
   vi.spyOn(document, "referrer", "get").mockReturnValue(value);
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
-  sessionStorage.clear();
+  localStorage.clear();
 });
 
 describe("isClassroomVisit", () => {
-  it("recognises Google Classroom", () => {
-    referrer("https://classroom.google.com/c/123");
+  it.each([
+    "https://classroom.google.com/c/123",
+    "android-app://com.google.android.apps.classroom/",
+  ])("recognises Google Classroom at %j", (value) => {
+    referrer(value);
     expect(isClassroomVisit()).toBe(true);
   });
 
@@ -33,10 +37,30 @@ describe("isClassroomVisit", () => {
     expect(isClassroomVisit()).toBe(true);
   });
 
+  it("knows in a second tab, whose referrer is this site", () => {
+    const spy = referrer("https://classroom.google.com/");
+    rememberClassroomVisit();
+    // A tab opened with a middle click starts with an empty sessionStorage.
+    sessionStorage.clear();
+    spy.mockReturnValue("https://www.dronepilotquiz.com/practice");
+    expect(isClassroomVisit()).toBe(true);
+  });
+
+  it("forgets after a day", () => {
+    vi.useFakeTimers();
+    const spy = referrer("https://classroom.google.com/");
+    rememberClassroomVisit();
+    spy.mockReturnValue("");
+    vi.advanceTimersByTime(24 * 60 * 60 * 1000 - 1);
+    expect(isClassroomVisit()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(isClassroomVisit()).toBe(false);
+  });
+
   it("records nothing for an ordinary visit", () => {
     referrer("https://www.reddit.com/");
     rememberClassroomVisit();
-    expect(sessionStorage).toHaveLength(0);
+    expect(localStorage).toHaveLength(0);
   });
 
   it("does not throw when storage is blocked", () => {

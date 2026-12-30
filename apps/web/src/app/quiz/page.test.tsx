@@ -411,6 +411,7 @@ describe("QuizPage", () => {
     // 1 / 2 is under the 70% line, so the offer is a course.
     await screen.findByText("1 / 2");
     expect(screen.getByRole("link", { name: /course co/i })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy Link" })).toBeVisible();
     expect(
       screen.queryByRole("link", { name: /drone co/i }),
     ).not.toBeInTheDocument();

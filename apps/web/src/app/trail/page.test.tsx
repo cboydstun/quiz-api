@@ -415,6 +415,7 @@ describe("TrailPage", () => {
     expect(
       await screen.findByRole("link", { name: /drone co/i }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy Link" })).toBeVisible();
   });
 
   it("records a signed-in run so the day is spent", async () => {
