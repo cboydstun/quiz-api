@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/i18n/locale";
 import { linkPreview } from "@/lib/i18n/metadata";
 
 const DESCRIPTION =
@@ -11,7 +12,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "The Trail — Daily Part 107 Run",
   description: DESCRIPTION,
-  alternates: { canonical: "/trail" },
+  alternates: alternatesFor("/trail", "en"),
   ...linkPreview({
     title: "The Trail — Daily Part 107 Run",
     description: DESCRIPTION,

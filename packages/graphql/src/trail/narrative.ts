@@ -6,6 +6,9 @@
  * the story is part of the same one. Pure, like route.ts: the date is an
  * argument and nothing here reads a clock or a database.
  *
+ * `apps/web/src/content/trail.es.json` holds the Spanish, keyed by these exact
+ * lines, and a test there fails when one has no translation.
+ *
  * The voice is the design system's: flat, technical, operational. A quiz is a
  * run and a user is an operator, so a leg is a crossing and the client is
  * always waiting.
@@ -76,7 +79,7 @@ export const MISSIONS: string[][] = [
  * a miss cost; narrating that too would mean writing four versions of every
  * line for a sentence nobody re-reads.
  */
-const BEATS: Record<string, string[][]> = {
+export const BEATS: Record<string, string[][]> = {
   CHECKPOINT: [
     [
       "Deputy at the trailhead wants to see your certificate.",
@@ -204,7 +207,7 @@ const BEATS: Record<string, string[][]> = {
  * unrecognised domain rather than dropping it, so this has to exist or a
  * hand-typed domain in /management would take the narrative down with it.
  */
-const UNCHARTED: string[] = [
+export const UNCHARTED: string[] = [
   "Unmapped sector. No brief for this one.",
   "Fly it the way you were trained.",
 ];

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonClass, Label, Panel, Readout, Status } from "@/components/ds";
 import { Offers } from "@/components/Offers";
 import { ShareScore } from "@/components/ShareScore";
+import { useLocale } from "@/lib/i18n/use-locale";
 import type { TrailState } from "../engine";
 import type { DebriefEntry, TrailLeg } from "../types";
 
@@ -11,6 +12,7 @@ export interface DebriefProps {
   entries: DebriefEntry[];
   trailDate: string;
   signedIn: boolean;
+  bankText: (text: string) => string;
 }
 
 /** The scoreboard, and the only screen that teaches. */
@@ -20,25 +22,27 @@ export function Debrief({
   entries,
   trailDate,
   signedIn,
+  bankText,
 }: DebriefProps) {
+  const { t, path } = useLocale();
   const arrived = run.status === "ARRIVED";
 
   const readouts = [
     {
-      label: "Reached",
+      label: t("Reached"),
       value: `${run.legIndex + 1} / ${legs.length}`,
       tone: arrived ? ("go" as const) : ("abort" as const),
     },
-    { label: "Correct", value: `${run.correct} / ${run.answered}` },
-    { label: "Battery", value: run.battery, unit: "%" },
-    { label: "Airframe", value: run.airframe, unit: "%" },
+    { label: t("Correct"), value: `${run.correct} / ${run.answered}` },
+    { label: t("Battery"), value: run.battery, unit: "%" },
+    { label: t("Airframe"), value: run.airframe, unit: "%" },
   ];
 
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
-      <h1 className="sr-only">Daily trail debrief</h1>
+      <h1 className="sr-only">{t("Daily trail debrief")}</h1>
       <Panel
-        label={arrived ? "Arrived" : "Down"}
+        label={t(arrived ? "Arrived" : "Down")}
         tag="///"
         meta={trailDate}
         padding="none"
@@ -98,22 +102,22 @@ export function Debrief({
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="flex-1 text-sm text-mute-400">
-                  {entry.questionText}
+                  {bankText(entry.questionText)}
                 </span>
                 <Status tone={entry.isCorrect ? "go" : "abort"}>
-                  {entry.isCorrect ? "Correct" : "Missed"}
+                  {t(entry.isCorrect ? "Correct" : "Missed")}
                 </Status>
               </div>
 
               {!entry.isCorrect && entry.correctAnswer && (
                 <div className="mt-3 flex flex-col gap-1 border-t border-line-hairline pt-3 pl-9">
                   <div className="text-sm text-bone-100">
-                    <span className="label-mono text-go">Answer</span>{" "}
-                    {entry.correctAnswer}
+                    <span className="label-mono text-go">{t("Answer")}</span>{" "}
+                    {bankText(entry.correctAnswer)}
                   </div>
                   {entry.explanation && (
                     <p className="m-0 mt-1 max-w-[68ch] text-sm leading-normal text-mute-400">
-                      {entry.explanation}
+                      {bankText(entry.explanation)}
                     </p>
                   )}
                 </div>
@@ -130,25 +134,25 @@ export function Debrief({
         {!signedIn && (
           <div className="border-t border-line-hairline bg-ink-700 px-5 py-6">
             <Label tag="///" className="mb-3">
-              Not Recorded
+              {t("Not Recorded")}
             </Label>
             <p className="m-0 mb-5 max-w-[52ch] text-sm leading-normal text-mute-400">
-              This run was graded but not saved. Create an account or sign in
-              from this tab to add it to your record, track accuracy by
-              knowledge area, and appear in the standings.
+              {t(
+                "This run was graded but not saved. Create an account or sign in from this tab to add it to your record, track accuracy by knowledge area, and appear in the standings.",
+              )}
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/register"
+                href={path("/register")}
                 className={buttonClass({ variant: "signal", size: "md" })}
               >
-                Create Free Account
+                {t("Create Free Account")}
               </Link>
               <Link
-                href="/login"
+                href={path("/login")}
                 className={buttonClass({ variant: "outline", size: "md" })}
               >
-                Sign In
+                {t("Sign In")}
               </Link>
             </div>
           </div>
@@ -156,17 +160,17 @@ export function Debrief({
 
         <div className="flex flex-wrap gap-2 border-t border-line-hairline px-5 py-4">
           <Link
-            href="/quiz"
+            href={path("/quiz")}
             className={buttonClass({ variant: "outline", size: "md" })}
           >
-            Take an Untimed Run
+            {t("Take an Untimed Run")}
           </Link>
           {signedIn && (
             <Link
-              href="/profile"
+              href={path("/profile")}
               className={buttonClass({ variant: "ghost", size: "md" })}
             >
-              View Record
+              {t("View Record")}
             </Link>
           )}
         </div>
