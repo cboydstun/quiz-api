@@ -109,8 +109,11 @@ introspect the db object.
 
 `neon-http` has **no transactions**. Anything that must be atomic has to be a
 single SQL statement — see `submitAnswer` in `packages/graphql/src/resolvers/responses.ts`,
-which is one CTE precisely because the quiz page fires every answer at once
-through `Promise.all` and read-modify-write counters would lose writes.
+which is one CTE precisely because several can run at once for one user and
+read-modify-write counters would lose writes. A quiz run is one `saveRun`, sent
+with an id made once per run, so a second press or a retry records nothing twice.
+Keep it that way: `submitAnswer` always inserts. A flash-card review is stored
+with an empty `selected_answer`, which is what keeps it off the windowed boards.
 
 `questions.domain` is nullable and nothing backfilled it — the bank predates
 the column and no value is guessed for the rows that came over from MongoDB.

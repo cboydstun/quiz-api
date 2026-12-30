@@ -237,9 +237,8 @@ export const responseResolvers: Resolvers = {
      * touch `score` — points come from runs, and a card you flipped until you
      * knew it is not evidence of answering it cold.
      *
-     * `selected_answer` carries the correct answer for a known card and an
-     * empty string otherwise. Nothing reads that column for a review; the
-     * verdict is `is_correct`.
+     * `selected_answer` is empty, which is how the windowed leaderboards tell a
+     * card from an answer. The verdict is `is_correct`.
      */
     recordReview: async (_parent, { questionId, known }, context) => {
       const viewer = await requireAuth(context);
@@ -259,7 +258,7 @@ export const responseResolvers: Resolvers = {
           values (
             ${viewer.id}::uuid,
             ${question.id}::uuid,
-            ${known ? question.correctAnswer : ""},
+            ${""},
             ${known}
           )
           returning 1
