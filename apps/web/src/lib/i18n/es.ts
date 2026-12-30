@@ -71,11 +71,14 @@ export const ES = {
     "Hubo un error con el servicio de autenticación. Inténtelo más tarde.",
   "An unexpected error occurred. Please try again.":
     "Ocurrió un error inesperado. Inténtelo de nuevo.",
-  "Change language and lose this run?":
-    "¿Cambiar de idioma y perder esta práctica?",
-  "The run in progress is not kept. To read a question in English, use the button under its answers.":
-    "La práctica en curso no se conserva. Para leer una pregunta en inglés, use el botón debajo de sus respuestas.",
-  "The run in progress is not kept.": "La práctica en curso no se conserva.",
+  "Change language during this run?": "¿Cambiar de idioma durante la práctica?",
+  "Your run will be waiting: press Resume there. To read one question in English, use the button under its answers.":
+    "Su práctica lo esperará: presione Continuar en la otra página. Para leer una sola pregunta en inglés, use el botón debajo de sus respuestas.",
+  "Your run will be waiting: press Resume there.":
+    "Su práctica lo esperará: presione Continuar en la otra página.",
+  "You have a run in progress: item {n} of {total}.":
+    "Tiene una práctica en curso: pregunta {n} de {total}.",
+  Resume: "Continuar",
   "Change Language": "Cambiar idioma",
   "RUN SAVED": "GUARDADA",
   "The run you finished before signing in could not be saved yet.":

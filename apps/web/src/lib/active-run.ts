@@ -1,6 +1,6 @@
 /**
- * Whether a quiz run is under way. It lives only in the page, so changing
- * language mid-run would throw it away; the language link asks first.
+ * Whether a quiz run is under way. Changing language stops
+ * it, clock and all, until it is taken up again; the language link asks first.
  */
 let active = false;
 
