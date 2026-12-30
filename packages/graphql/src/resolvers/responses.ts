@@ -1,3 +1,4 @@
+import { MAX_RUN_SIZE } from "../run-size";
 import { eq, inArray, sql } from "drizzle-orm";
 import { questions } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
@@ -6,9 +7,6 @@ import { PUBLIC_RULE, SAVE_RUN_RULE, SUBMIT_RULE } from "../rate-limit";
 import { badInput, notFound } from "../errors";
 import { advanceStreak } from "../streak";
 import { assertPlausibleRun, assertRecordableDate } from "./trail";
-
-/** Matches the largest run the configuration screen offers. */
-const MAX_GRADED_RUN = 200;
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -100,8 +98,8 @@ export const responseResolvers: Resolvers = {
 
       const { runId, answers, trail } = input;
       if (!UUID.test(runId)) throw badInput("runId must be a UUID");
-      if (answers.length > MAX_GRADED_RUN) {
-        throw badInput(`A run cannot exceed ${MAX_GRADED_RUN} answers`);
+      if (answers.length > MAX_RUN_SIZE) {
+        throw badInput(`A run cannot exceed ${MAX_RUN_SIZE} answers`);
       }
       if (trail) {
         assertRecordableDate(trail.trailDate, new Date());
@@ -281,8 +279,8 @@ export const responseResolvers: Resolvers = {
       if (answers.length === 0) return [];
       await requireWithinRateLimit(context, "grade", PUBLIC_RULE);
 
-      if (answers.length > MAX_GRADED_RUN) {
-        throw badInput(`A run cannot exceed ${MAX_GRADED_RUN} answers`);
+      if (answers.length > MAX_RUN_SIZE) {
+        throw badInput(`A run cannot exceed ${MAX_RUN_SIZE} answers`);
       }
 
       const ids = [...new Set(answers.map((answer) => answer.questionId))];

@@ -37,6 +37,12 @@ export type ShareCard =
 
 export type ShareDifficulty = "EASY" | "MEDIUM" | "HARD";
 
+/**
+ * What "All" asks for: the server's `MAX_RUN_SIZE`, repeated because importing
+ * it would bring the whole API into the page. `share.test.ts` compares them.
+ */
+export const RUN_MAX = 500;
+
 const QUIZ =
   /^quiz-(\d{1,3})-(\d{1,3})-(easy|medium|hard)(?:-([a-z0-9]+(?:-[a-z0-9]+)*))?$/;
 const EXAM = /^exam-(\d{1,2})-(\d{1,2})$/;
@@ -44,7 +50,6 @@ const TRAIL =
   /^trail-(\d{4}-\d{2}-\d{2})-(\d)-(\d)-(\d{1,2})-(\d{1,2})-(arrived|down)$/;
 const RECORD = /^record-(\d{1,7})-(\d{1,7})-(\d{1,7})$/;
 
-const MAX_QUIZ_ITEMS = 200;
 const MAX_EXAM_ITEMS = 60;
 const MAX_LEGS = 8;
 const MAX_SLUG_LENGTH = 60;
@@ -79,7 +84,7 @@ export function parseShare(value: string): ShareCard | null {
     const correct = Number(quiz[1]);
     const total = Number(quiz[2]);
     const slug = quiz[4];
-    if (total < 1 || total > MAX_QUIZ_ITEMS || correct > total) return null;
+    if (total < 1 || total > RUN_MAX || correct > total) return null;
     if (slug && slug.length > MAX_SLUG_LENGTH) return null;
     return {
       kind: "quiz",
