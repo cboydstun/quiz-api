@@ -11,6 +11,14 @@ cd "$(dirname "$0")/.."
 # A queued gate gets a bare PATH: find this machine's Node 24 and pnpm.
 . scripts/toolchain.sh
 
+# The version Vercel builds with. A pass on another major proves little: Node 26 is what broke deploys.
+want="$(cat .nvmrc)"
+have="$(node -p 'process.versions.node.split(".")[0]' 2> /dev/null || echo none)"
+if [ "$have" != "$want" ]; then
+  echo "✗ Node $want is required, found $have"
+  exit 1
+fi
+
 ERRORS=0
 step() {
   local name="$1"

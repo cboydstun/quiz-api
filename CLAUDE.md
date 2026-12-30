@@ -48,8 +48,11 @@ runs install with the frozen lockfile, the GraphQL codegen and drizzle drift che
 typecheck + lint + test, and the build. `.githooks/pre-push` runs it on every push
 to `main`; `pnpm install` wires the hook through `prepare`. Branch pushes only make
 Vercel previews and are not gated. Ship to `main` through sluicy
-(`sluicy submit --branch <b> --ride`; settings in `.sluicy.toml`). Never add a
-`.github/workflows` file.
+(`sluicy submit --branch <b> --ride`; settings in `.sluicy.toml`), which is also
+the production deploy. **Never merge a pull request on GitHub**, Dependabot's
+included: the hook only sees a `git push` from a clone where `pnpm install` has
+run, so a merge button ships with nothing checked but Vercel's build. Never add
+a `.github/workflows` file.
 
 ## The frontend/backend contract
 
