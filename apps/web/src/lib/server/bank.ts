@@ -50,9 +50,8 @@ export function listDomains(options?: ReadOptions): Promise<string[]> {
 
 export function listPublishedQuestions(
   domain: string,
-  limit = 25,
 ): Promise<PublishedQuestion[]> {
-  return cached(`questions:${domain}:${limit}`, 60_000, () =>
+  return cached(`questions:${domain}`, 60_000, () =>
     withTimeout(async () => {
       const rows = await getDb()
         .select({
@@ -66,9 +65,9 @@ export function listPublishedQuestions(
         .from(questions)
         .where(eq(questions.domain, domain))
         // Stable order: a crawler that sees a different page every visit
-        // cannot decide the page is about anything.
-        .orderBy(asc(questions.createdAt))
-        .limit(limit);
+        // cannot decide the page is about anything. The id settles ties, which
+        // questions added together have: a page break could fall inside them.
+        .orderBy(asc(questions.createdAt), asc(questions.id));
 
       // The stored order often has the right answer first.
       return rows.map((row) => ({
