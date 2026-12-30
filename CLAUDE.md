@@ -249,7 +249,7 @@ by the date, and the unique index on `trail_runs` is what enforces the rule.
 
 ### Spanish
 
-`/es`, with the quiz, exam, practice, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, practice, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 

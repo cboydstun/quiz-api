@@ -376,6 +376,27 @@ export const ES = {
   "Last Login": "Último acceso",
   "N/A": "Sin datos",
 
+  // Standings
+  "Loading standings": "Cargando posiciones",
+  "Standings could not be loaded. Try again shortly.":
+    "No se pudieron cargar las posiciones. Inténtelo en un momento.",
+  "No standings recorded yet.": "Todavía no hay posiciones.",
+  Leaderboard: "Tabla de posiciones",
+  "All Time": "Histórico",
+  Month: "Mes",
+  Week: "Semana",
+  Today: "Hoy",
+  "Your Position": "Su posición",
+  "Your Score": "Su puntaje",
+  "Top Operators": "Mejores operadores",
+  "{period} · {n} shown": "{period} · {n} en pantalla",
+  Pos: "Pos.",
+  "No operators ranked yet.": "Todavía no hay operadores clasificados.",
+  "Nobody has answered anything in this window yet.":
+    "Nadie ha respondido nada en este periodo todavía.",
+  "Load More": "Ver más",
+  "End of Standings": "Fin de la tabla",
+
   // What the server answers, word for word
   "Username or email already exists":
     "Ese nombre de usuario o correo electrónico ya está en uso",
