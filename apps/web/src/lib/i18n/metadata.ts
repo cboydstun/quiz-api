@@ -1,11 +1,46 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "@/lib/site";
-import { alternatesFor, localePath } from "./locale";
+import { alternatesFor, localePath, type Locale } from "./locale";
 
 /**
- * Metadata for a Spanish page. Next replaces the root layout's `openGraph` and
- * `twitter` whole rather than merging them, so everything they held is here.
+ * How a page looks when its link is shared. Every page that sets either half
+ * has to come through here: Next replaces the root layout's `openGraph` and
+ * `twitter` whole rather than merging them, so a page that sets only a title
+ * loses the picture and keeps the home page's title on X.
  */
+export function linkPreview({
+  title,
+  description,
+  url,
+  type = "website",
+  locale = "en",
+}: {
+  title: string;
+  description: string;
+  url: string;
+  type?: "website" | "article";
+  locale?: Locale;
+}): Pick<Metadata, "openGraph" | "twitter"> {
+  return {
+    openGraph: {
+      type,
+      siteName: SITE_NAME,
+      locale: locale === "es" ? "es_US" : "en_US",
+      title,
+      description,
+      url,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/opengraph-image"],
+    },
+  };
+}
+
+/** Metadata for a Spanish page. */
 export function spanishMetadata(
   path: string,
   title: string,
@@ -15,20 +50,11 @@ export function spanishMetadata(
     title,
     description,
     alternates: alternatesFor(path, "es"),
-    openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      locale: "es_US",
+    ...linkPreview({
       title,
       description,
       url: localePath(path, "es"),
-      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/opengraph-image"],
-    },
+      locale: "es",
+    }),
   };
 }

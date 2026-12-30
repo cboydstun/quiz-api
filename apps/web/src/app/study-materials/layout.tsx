@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { alternatesFor } from "@/lib/i18n/locale";
 
 /**
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
   description:
     "The FAA remote pilot study guide and the twelve airman certification knowledge areas the Part 107 exam covers.",
   alternates: alternatesFor("/study-materials", "en"),
-  openGraph: {
+  ...linkPreview({
     title: "Part 107 Study Materials",
     description:
       "The FAA remote pilot study guide and the twelve airman certification knowledge areas the Part 107 exam covers.",
     url: "/study-materials",
-  },
+  }),
 };
 
 export default function StudyMaterialsLayout({

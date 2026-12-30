@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { alternatesFor } from "@/lib/i18n/locale";
 
 /**
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
   description:
     "Work through the Part 107 question bank as flash cards, filtered by knowledge area.",
   alternates: alternatesFor("/flash-cards", "en"),
-  openGraph: {
+  ...linkPreview({
     title: "Flash Cards",
     description:
       "Work through the Part 107 question bank as flash cards, filtered by knowledge area.",
     url: "/flash-cards",
-  },
+  }),
 };
 
 export default function FlashCardsLayout({

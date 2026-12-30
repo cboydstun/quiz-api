@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { Suspense } from "react";
 import { alternatesFor } from "@/lib/i18n/locale";
 import { Spinner } from "@/components/ds";
@@ -13,12 +14,12 @@ export const metadata: Metadata = {
   description:
     "Take a free Part 107 practice test. Ten timed questions drawn at random from the full bank, graded instantly with every answer explained. No account required.",
   alternates: alternatesFor("/quiz", "en"),
-  openGraph: {
+  ...linkPreview({
     title: "Part 107 Practice Test",
     description:
       "Take a free Part 107 practice test. Ten timed questions drawn at random from the full bank, graded instantly with every answer explained. No account required.",
     url: "/quiz",
-  },
+  }),
 };
 
 /**
