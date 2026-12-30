@@ -119,6 +119,27 @@ describe("SavePendingRun", () => {
     expect(inputs[1]!.runId).toBe(inputs[0]!.runId);
   });
 
+  it("does not show one person's result to the next", async () => {
+    storePendingRun({ kind: "quiz", answers });
+    const { rerender } = setup();
+    await screen.findByText(/1 correct, 5 points/i);
+
+    user = null;
+    rerender();
+    user = { id: "2" };
+    rerender();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  /** The quiz page decides who is signed in with a query of its own. */
+  it("saves a run stored after somebody is already signed in", async () => {
+    const { inputs } = setup();
+    act(() => storePendingRun({ kind: "quiz", answers }));
+
+    expect(await screen.findByText(/1 correct, 5 points/i)).toBeVisible();
+    expect(inputs).toHaveLength(1);
+  });
+
   it("gives up on a run the server refuses", async () => {
     storePendingRun({ kind: "trail", answers, trail });
     setup(() => ({

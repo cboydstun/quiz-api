@@ -14,6 +14,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
 import {
   clearPendingRun,
+  PENDING_RUN_EVENT,
   readPendingRuns,
   type RunAnswer,
 } from "@/lib/pending-run";
@@ -40,6 +41,8 @@ interface SaveRunVars {
 }
 
 interface Outcome {
+  /** Whose it is. Nobody else is shown it. */
+  userId: string;
   saved: number;
   correct: number;
   points: number;
@@ -63,10 +66,11 @@ export function SavePendingRun() {
 
   const save = useCallback(async () => {
     const runs = readPendingRuns();
-    if (busy.current || runs.length === 0) return;
+    if (!userId || busy.current || runs.length === 0) return;
     busy.current = true;
 
     const next: Outcome = {
+      userId,
       saved: 0,
       correct: 0,
       points: 0,
@@ -114,13 +118,18 @@ export function SavePendingRun() {
 
     busy.current = false;
     setOutcome(next);
-  }, [saveRun]);
+  }, [saveRun, userId]);
 
   useEffect(() => {
-    if (userId) void save();
-  }, [userId, save]);
+    const onStored = () => void save();
+    onStored();
+    // The quiz and trail pages ask for themselves who is signed in. If that
+    // fails they hold a run for somebody who already is.
+    window.addEventListener(PENDING_RUN_EVENT, onStored);
+    return () => window.removeEventListener(PENDING_RUN_EVENT, onStored);
+  }, [save]);
 
-  if (!userId || !outcome) return null;
+  if (!outcome || outcome.userId !== userId) return null;
   const { saved, correct, points, failed, refused } = outcome;
   const dismiss = () => setOutcome(null);
 

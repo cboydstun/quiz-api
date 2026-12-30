@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { gql } from "@apollo/client";
 import { type MockedResponse } from "@apollo/client/testing";
 import { MockedProvider } from "@apollo/client/testing/react";
+import { readPendingRuns, storePendingRun } from "@/lib/pending-run";
 import { AuthProvider, useAuth } from "./AuthContext";
 
 // Must match the document in AuthContext field for field, or MockedProvider
@@ -90,6 +91,20 @@ describe("AuthProvider", () => {
     await waitFor(() =>
       expect(screen.getByTestId("user")).toHaveTextContent("anonymous"),
     );
+  });
+
+  it("drops an unsaved run on logout, so the next person is not given it", async () => {
+    localStorage.setItem("token", "jwt-123");
+    storePendingRun({
+      kind: "quiz",
+      answers: [{ questionId: "q1", selectedAnswer: "Fog" }],
+    });
+    renderWithAuth([meMock]);
+    await screen.findByText("amelia");
+    expect(readPendingRuns()).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("button", { name: /log out/i }));
+    expect(readPendingRuns()).toEqual([]);
   });
 
   it("throws when used outside the provider", () => {

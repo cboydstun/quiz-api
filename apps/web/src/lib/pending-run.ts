@@ -25,6 +25,8 @@ export type PendingRun = FinishedRun & {
 
 const KINDS = ["quiz", "trail"] as const;
 const keyFor = (kind: FinishedRun["kind"]) => `pending-run:${kind}`;
+/** Fired on window when a run is stored. */
+export const PENDING_RUN_EVENT = "pending-run";
 const KEEP_MS = 24 * 60 * 60 * 1000;
 
 export function storePendingRun(run: FinishedRun): void {
@@ -37,6 +39,7 @@ export function storePendingRun(run: FinishedRun): void {
       finishedAt: Date.now(),
     };
     sessionStorage.setItem(keyFor(run.kind), JSON.stringify(pending));
+    window.dispatchEvent(new Event(PENDING_RUN_EVENT));
   } catch {
     // Storage is blocked or full. The run is graded either way.
   }
@@ -86,4 +89,8 @@ export function clearPendingRun(runId: string): void {
       // Sending it again saves nothing more, so a leftover does no harm.
     }
   }
+}
+
+export function clearAllPendingRuns(): void {
+  for (const run of readPendingRuns()) clearPendingRun(run.runId);
 }

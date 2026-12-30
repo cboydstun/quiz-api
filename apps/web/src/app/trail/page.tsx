@@ -6,7 +6,11 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { Alert, Spinner } from "@/components/ds";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
-import { storePendingRun, type RunAnswer } from "@/lib/pending-run";
+import {
+  readPendingRuns,
+  storePendingRun,
+  type RunAnswer,
+} from "@/lib/pending-run";
 import type { User } from "@/types";
 import {
   answerQuestion,
@@ -208,6 +212,16 @@ export default function TrailPage() {
       window.localStorage.removeItem(flownKey(trail.date));
     }
   }, [trail, currentUser]);
+
+  /**
+   * A run flown before signing in may still be on its way to the server, where
+   * `myTrailRun` cannot see it yet. Read once on arrival: anything saved before
+   * that is in `myTrailRun`.
+   */
+  const [heldRun] = useState(() => {
+    const held = readPendingRuns().find((run) => run.kind === "trail");
+    return held?.kind === "trail" ? held.trail : null;
+  });
 
   const leg = state ? currentLeg(state, legs) : undefined;
   const question = leg?.questions[state?.questionIndex ?? 0];
@@ -453,7 +467,10 @@ export default function TrailPage() {
       </div>
     );
 
-  const alreadyFlown = runData?.myTrailRun ?? anonFlown;
+  const alreadyFlown =
+    runData?.myTrailRun ??
+    anonFlown ??
+    (heldRun?.trailDate === trail.date ? heldRun : null);
 
   /*
    * Which screen is showing. The door and the scoreboard are full pages; the

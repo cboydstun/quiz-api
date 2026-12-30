@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useApolloClient, useQuery } from "@apollo/client/react";
+import { clearAllPendingRuns } from "@/lib/pending-run";
 import type { User } from "@/types";
 
 interface AuthContextType {
@@ -90,6 +91,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const logout = useCallback(() => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("token");
+      // One that failed to save belongs to whoever is leaving.
+      clearAllPendingRuns();
     }
     setToken(null);
     setUser(null);
