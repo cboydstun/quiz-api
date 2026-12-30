@@ -181,6 +181,11 @@ export type Mutation = {
    */
   recordTrailRun: TrailRun;
   register: AuthPayload;
+  /**
+   * Saves a run finished while signed out to the caller's account, all of it or
+   * none of it. It counts as if each answer had gone through submitAnswer.
+   */
+  saveRun: SaveRunResult;
   submitAnswer: SubmitAnswerResponse;
   updateLoginStreak: User;
   updatePassword: UpdatePasswordResponse;
@@ -239,6 +244,11 @@ export type MutationRecordTrailRunArgs = {
 
 export type MutationRegisterArgs = {
   input: CreateUserInput;
+};
+
+
+export type MutationSaveRunArgs = {
+  input: SaveRunInput;
 };
 
 
@@ -467,6 +477,32 @@ export type RunQuestion = {
   questionText: Scalars['String']['output'];
 };
 
+/**
+ * A run finished while signed out, handed over once there is an account to put
+ * it on. The answers are graded again here: the browser's score is not sent.
+ */
+export type SaveRunInput = {
+  answers: Array<AnswerInput>;
+  /**
+   * A UUID the browser gave the run when it finished. Sending the same one again
+   * saves nothing more, so a retry after a lost response is safe.
+   */
+  runId: Scalars['ID']['input'];
+  /** Set for a trail run, which also spends that day. Null for a quiz run. */
+  trail?: InputMaybe<RecordTrailRunInput>;
+};
+
+export type SaveRunResult = {
+  __typename?: 'SaveRunResult';
+  correct: Scalars['Int']['output'];
+  points: Scalars['Int']['output'];
+  /**
+   * False when there was nothing to add: this run is already saved, or that
+   * day's trail is already on the account.
+   */
+  saved: Scalars['Boolean']['output'];
+};
+
 export type SubmitAnswerResponse = {
   __typename?: 'SubmitAnswerResponse';
   /**
@@ -674,6 +710,8 @@ export type ResolversTypes = ResolversObject<{
   RecordTrailRunInput: RecordTrailRunInput;
   Role: Role;
   RunQuestion: ResolverTypeWrapper<RunQuestion>;
+  SaveRunInput: SaveRunInput;
+  SaveRunResult: ResolverTypeWrapper<SaveRunResult>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   SubmitAnswerResponse: ResolverTypeWrapper<SubmitAnswerResponse>;
   TrailLeg: ResolverTypeWrapper<TrailLeg>;
@@ -707,6 +745,8 @@ export type ResolversParentTypes = ResolversObject<{
   QuestionAuthor: UserModel;
   RecordTrailRunInput: RecordTrailRunInput;
   RunQuestion: RunQuestion;
+  SaveRunInput: SaveRunInput;
+  SaveRunResult: SaveRunResult;
   String: Scalars['String']['output'];
   SubmitAnswerResponse: SubmitAnswerResponse;
   TrailLeg: TrailLeg;
@@ -773,6 +813,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   recordReview?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationRecordReviewArgs, 'known' | 'questionId'>>;
   recordTrailRun?: Resolver<ResolversTypes['TrailRun'], ParentType, ContextType, RequireFields<MutationRecordTrailRunArgs, 'input'>>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
+  saveRun?: Resolver<ResolversTypes['SaveRunResult'], ParentType, ContextType, RequireFields<MutationSaveRunArgs, 'input'>>;
   submitAnswer?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationSubmitAnswerArgs, 'questionId' | 'selectedAnswer'>>;
   updateLoginStreak?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateLoginStreakArgs, 'userId'>>;
   updatePassword?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationUpdatePasswordArgs, 'currentPassword' | 'newPassword'>>;
@@ -835,6 +876,12 @@ export type RunQuestionResolvers<ContextType = GraphQLContext, ParentType extend
   points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   prompt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   questionText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type SaveRunResultResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SaveRunResult'] = ResolversParentTypes['SaveRunResult']> = ResolversObject<{
+  correct?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  saved?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 }>;
 
 export type SubmitAnswerResponseResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SubmitAnswerResponse'] = ResolversParentTypes['SubmitAnswerResponse']> = ResolversObject<{
@@ -904,6 +951,7 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   Question?: QuestionResolvers<ContextType>;
   QuestionAuthor?: QuestionAuthorResolvers<ContextType>;
   RunQuestion?: RunQuestionResolvers<ContextType>;
+  SaveRunResult?: SaveRunResultResolvers<ContextType>;
   SubmitAnswerResponse?: SubmitAnswerResponseResolvers<ContextType>;
   TrailLeg?: TrailLegResolvers<ContextType>;
   TrailRun?: TrailRunResolvers<ContextType>;

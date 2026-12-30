@@ -132,9 +132,9 @@ export function Debrief({
               Not Recorded
             </Label>
             <p className="m-0 mb-5 max-w-[52ch] text-sm leading-normal text-mute-400">
-              This run was graded but not saved. Create an account to keep your
-              trail results, track accuracy by knowledge area, and appear in the
-              standings.
+              This run was graded but not saved. Create an account or sign in
+              from this tab to add it to your record, track accuracy by
+              knowledge area, and appear in the standings.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link

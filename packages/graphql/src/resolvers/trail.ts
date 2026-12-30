@@ -20,7 +20,7 @@ const MS_PER_DAY = 86_400_000;
  * previous day is accepted. Anything older is a client with a stale tab or a
  * caller making things up; either way it must not burn a slot.
  */
-function assertRecordableDate(trailDate: string, now: Date): void {
+export function assertRecordableDate(trailDate: string, now: Date): void {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(trailDate)) {
     throw badInput("trailDate must be a YYYY-MM-DD date");
   }
@@ -33,7 +33,7 @@ function assertRecordableDate(trailDate: string, now: Date): void {
   }
 }
 
-function assertPlausibleRun(input: {
+export function assertPlausibleRun(input: {
   legsReached: number;
   batteryLeft: number;
   airframeLeft: number;

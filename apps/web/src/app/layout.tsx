@@ -7,6 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_NAME, siteOrigin } from "../lib/site";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import ClassroomVisit from "../components/ClassroomVisit";
+import { SavePendingRun } from "../components/SavePendingRun";
 import GoogleAnalytics from "../components/GoogleAnalytics";
 import { ApolloWrapper } from "../components/ApolloWrapper";
 
@@ -119,6 +120,7 @@ export default function RootLayout({
       <body className="flex flex-col min-h-screen bg-ink-900 text-bone-100">
         <ApolloWrapper>
           <Navbar />
+          <SavePendingRun />
           <GoogleAnalytics />
           <ClassroomVisit />
           {/*

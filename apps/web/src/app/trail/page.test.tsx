@@ -11,6 +11,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
 import { setReducedMotion } from "../../../vitest.setup";
+import { readPendingRuns } from "@/lib/pending-run";
 import TrailPage from "./page";
 import { TRAIL_RULES } from "./engine";
 
@@ -203,6 +204,7 @@ const flyToTheEnd = async (user: User, second = "Class B") => {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
   // These tests are about the flow, not the reveal. Reduced motion makes every
   // transmission render whole on first paint; Teletype.test.tsx owns the typing
   // itself.
@@ -458,6 +460,30 @@ describe("TrailPage", () => {
 
     await screen.findByRole("link", { name: "Create Free Account" });
     expect(window.localStorage.getItem(`trail:flown:${TRAIL_DATE}`)).not.toBeNull();
+  });
+
+  it("holds a signed-out run for whoever signs up, and only that", async () => {
+    const user = userEvent.setup();
+    renderTrail({ signedIn: false });
+    await flyToTheEnd(user, "Class G");
+    await screen.findByRole("link", { name: "Create Free Account" });
+
+    expect(readPendingRuns()).toMatchObject([
+      {
+        kind: "trail",
+        answers: [
+          { questionId: "q1", selectedAnswer: "Fog" },
+          { questionId: "q2", selectedAnswer: "Class G" },
+        ],
+        trail: { trailDate: TRAIL_DATE, correct: 1, total: 2 },
+      },
+    ]);
+
+    cleanup();
+    window.sessionStorage.clear();
+    renderTrail();
+    await flyToTheEnd(user);
+    expect(readPendingRuns()).toEqual([]);
   });
 
   it("refuses a second attempt once the day is flown", async () => {

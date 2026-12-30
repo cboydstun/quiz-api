@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { Alert, Spinner } from "@/components/ds";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
+import { storePendingRun, type RunAnswer } from "@/lib/pending-run";
 import type { User } from "@/types";
 import {
   answerQuestion,
@@ -17,11 +18,7 @@ import {
 } from "./engine";
 import { useFlightClock } from "./useFlightClock";
 import { useReducedMotion } from "./useReducedMotion";
-import type {
-  DailyTrail,
-  DebriefEntry,
-  TrailRunRecord,
-} from "./types";
+import type { DailyTrail, DebriefEntry, TrailRunRecord } from "./types";
 import { Briefing } from "./screens/Briefing";
 import { Debrief } from "./screens/Debrief";
 import { Spent } from "./screens/Spent";
@@ -182,6 +179,8 @@ export default function TrailPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<DebriefEntry | null>(null);
   const [debrief, setDebrief] = useState<DebriefEntry[]>([]);
+  /** What a signed-out operator chose, for saving if they sign up. */
+  const chosenRef = useRef<RunAnswer[]>([]);
   const [grading, setGrading] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -269,6 +268,11 @@ export default function TrailPage() {
           flownKey(trail.date),
           JSON.stringify(outcome),
         );
+        storePendingRun({
+          kind: "trail",
+          answers: chosenRef.current,
+          trail: outcome,
+        });
         trackEvent("quiz_signup_prompt");
         return;
       }
@@ -283,9 +287,7 @@ export default function TrailPage() {
         console.error("Error recording trail run:", err);
         // The run itself still stands — every answer was already recorded by
         // submitAnswer. Only the day's outcome row failed.
-        setNotice(
-          messageFrom(err, "The run finished but could not be filed."),
-        );
+        setNotice(messageFrom(err, "The run finished but could not be filed."));
       }
     },
     [trail, currentUser, outcomeFor, recordTrailRun, refetchMyRun],
@@ -325,6 +327,10 @@ export default function TrailPage() {
             const [first] = result.data?.gradeAnswers ?? [];
             if (!first) throw result.error;
             graded = first;
+            chosenRef.current.push({
+              questionId: question.id,
+              selectedAnswer: answer,
+            });
           }
         }
 
@@ -409,6 +415,7 @@ export default function TrailPage() {
   const begin = () => {
     setState(startRun(legs));
     setDebrief([]);
+    chosenRef.current = [];
     setVerdict(null);
     setSelected(null);
     setNotice(null);

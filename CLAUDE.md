@@ -218,6 +218,12 @@ is null renders nowhere, and `/gear` is a 404 until one is live. Never show one
 during a question, and keep them hidden from Google Classroom visits
 (`src/lib/classroom.ts`): those are students, possibly minors.
 
+A run finished signed out waits in `sessionStorage` (`src/lib/pending-run.ts`)
+and `SavePendingRun`, in the layout, sends it to `saveRun` once someone signs in.
+Keep it per tab: on a shared computer `localStorage` would give one student's run
+to the next. `saveRun` is one statement and safe to repeat, because response ids
+are derived from the run, the account and the question.
+
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule.
 

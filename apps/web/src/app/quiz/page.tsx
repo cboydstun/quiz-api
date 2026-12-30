@@ -21,6 +21,7 @@ import { Offers } from "@/components/Offers";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
+import { storePendingRun } from "@/lib/pending-run";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
 
@@ -231,10 +232,13 @@ export default function QuizPage() {
           explanation: result.data?.submitAnswer?.explanation ?? null,
         }));
       } else {
-        // Signed out: one round trip, graded and thrown away.
+        // Signed out: one round trip, graded but not recorded.
         const result = await gradeAnswers({ variables: { answers } });
         if (!result.data?.gradeAnswers) throw result.error;
         breakdown = result.data.gradeAnswers;
+        // Held in this tab in case they sign up. Not for a retry: its answers
+        // had just been on screen, so the run it came from is the one to keep.
+        if (!retrySet) storePendingRun({ kind: "quiz", answers });
       }
 
       const score = breakdown.filter((entry) => entry.isCorrect).length;
@@ -261,6 +265,7 @@ export default function QuizPage() {
     gradeAnswers,
     currentUser,
     difficulty,
+    retrySet,
   ]);
 
   // Moves to the next question (or submits) without requiring an answer.
@@ -656,9 +661,11 @@ export default function QuizPage() {
                 Not Recorded
               </Label>
               <p className="m-0 mb-5 max-w-[52ch] text-sm leading-normal text-mute-400">
-                This run was graded but not saved. Create an account to keep
-                your score, track accuracy by domain, and appear in the
-                standings.
+                {retrySet
+                  ? "A retry is not saved, but the run it came from can be."
+                  : "This run was graded but not saved."}{" "}
+                Create an account or sign in from this tab to add it to your
+                record, track accuracy by domain, and appear in the standings.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
