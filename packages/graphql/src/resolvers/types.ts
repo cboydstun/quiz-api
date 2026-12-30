@@ -1,3 +1,4 @@
+import { currentStreak } from "../streak";
 import { users, type UserRow } from "@quiz/db";
 import type { GraphQLContext } from "../context";
 import type { QuestionModel } from "../models";
@@ -14,6 +15,8 @@ import type { Resolvers } from "../generated/types";
 export const typeResolvers: Resolvers = {
   User: {
     username: (user) => displayName(user),
+    consecutiveLoginDays: (user, _args, context) =>
+      currentStreak(user, context.timeZone),
     lastLoginDate: (user) => toIso(user.lastLoginDate),
     createdAt: (user) => user.createdAt.toISOString(),
     updatedAt: (user) => user.updatedAt.toISOString(),
