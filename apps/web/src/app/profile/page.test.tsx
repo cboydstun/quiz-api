@@ -348,6 +348,18 @@ describe("ProfilePage — deleting the account", () => {
     expect(operations.at(-1)?.variables).toEqual({ confirmation: "example" });
   });
 
+  it("does not call it a failure when no reply came", async () => {
+    const user = userEvent.setup();
+    withProfile([], { DeleteMyAccount: new Error("Failed to fetch") });
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Account" }),
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    await user.type(dialog.getByLabelText(/your password/i), "example");
+    await user.click(dialog.getByRole("button", { name: "Delete Account" }));
+    expect(await dialog.findByText(/may already be deleted/)).toBeVisible();
+  });
+
   it("sends nothing when cancelled", async () => {
     const user = userEvent.setup();
     const { countOf } = withProfile();

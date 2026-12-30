@@ -114,8 +114,9 @@ export const userResolvers: Resolvers = {
     },
 
     /**
-     * The owner's way out, so nobody has to be asked. A signed-in session is
-     * not enough: it may be a borrowed or forgotten one, and this is for good.
+     * The owner's way out, so nobody has to be asked. The password keeps out
+     * somebody at a borrowed screen. A Google account has none, so its address
+     * is only a guard against accidents: the profile shows it.
      */
     deleteMyAccount: async (_parent, { confirmation }, context) => {
       const viewer = await requireAuth(context);

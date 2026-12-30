@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { gql, type TypedDocumentNode } from "@apollo/client";
+import {
+  CombinedGraphQLErrors,
+  gql,
+  type TypedDocumentNode,
+} from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { Alert, Button, Modal, TextField } from "@/components/ds";
 import { useAuth } from "@/contexts/AuthContext";
@@ -44,7 +48,12 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
       leaveTo(path("/"));
     } catch (err) {
       setRefusal(
-        errorText(err, "The account could not be deleted. Try again."),
+        errorText(
+          err,
+          CombinedGraphQLErrors.is(err)
+            ? "The account could not be deleted. Try again."
+            : "No reply from the server. The account may already be deleted: reload the page to check.",
+        ),
       );
     }
   };
