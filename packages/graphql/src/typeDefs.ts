@@ -156,6 +156,8 @@ export const typeDefs = /* GraphQL */ `
     points: Int!
     "The FAA content area it counts towards."
     area: String!
+    "The bank's own topic, which is narrower: an area can cover seven."
+    domain: String
   }
 
   type PracticeExam {

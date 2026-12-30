@@ -253,6 +253,8 @@ export const ES = {
   Pass: "Aprobado",
   Fail: "Reprobado",
   "By Topic": "Por tema",
+  "Study Next": "Qué estudiar ahora",
+  "{n} missed": "Falladas: {n}",
   "This exam was graded but not saved. Create an account or sign in from this tab to add it to your record.":
     "Este examen se calificó, pero no se guardó. Cree una cuenta o inicie sesión desde esta pestaña para añadirlo a su historial.",
   "New Exam": "Nuevo examen",

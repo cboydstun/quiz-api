@@ -61,4 +61,5 @@ export interface QuizQuestion {
   answers: string[];
   hint?: string;
   points: number;
+  domain?: string | null;
 }

@@ -224,6 +224,7 @@ export const questionResolvers: Resolvers = {
               questionText: questions.questionText,
               answers: questions.answers,
               points: questions.points,
+              domain: questions.domain,
             })
             .from(questions)
             .where(
