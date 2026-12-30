@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonClass, Label, Panel, Readout, Status } from "@/components/ds";
+import { ShareScore } from "@/components/ShareScore";
 import type { TrailState } from "../engine";
 import type { DebriefEntry, TrailLeg } from "../types";
 
@@ -66,6 +67,19 @@ export function Debrief({
             </div>
           ))}
         </div>
+
+        <ShareScore
+          className="border-b border-line-hairline"
+          card={{
+            kind: "trail",
+            date: trailDate,
+            legsReached: run.legIndex + 1,
+            legs: legs.length,
+            correct: run.correct,
+            total: run.answered,
+            completed: arrived,
+          }}
+        />
 
         {/* The review. Only the misses carry a correction — repeating a right
             answer back is noise. */}

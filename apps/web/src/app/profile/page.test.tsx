@@ -154,6 +154,34 @@ describe("ProfilePage — access", () => {
   });
 });
 
+describe("ProfilePage — sharing", () => {
+  it("shares the lifetime record without the username", async () => {
+    withProfile([]);
+
+    const post = await screen.findByRole("link", { name: "Post to X" });
+    const params = new URL(post.getAttribute("href")!).searchParams;
+    expect(params.get("url")).toMatch(/\/share\/record-3720-812-640$/);
+    expect(post.getAttribute("href")).not.toContain("operator");
+  });
+
+  it("offers nothing to share before a question is answered", async () => {
+    renderPage(({ operationName }) =>
+      operationName === "GetUserProfile"
+        ? {
+            data: {
+              me: { ...profile([]), questionsAnswered: 0, questionsCorrect: 0 },
+            },
+          }
+        : { data: null },
+    );
+
+    await screen.findByText("operator");
+    expect(
+      screen.queryByRole("link", { name: "Post to X" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("ProfilePage — behaviour", () => {
   it("records the login streak exactly once", async () => {
     // The ref latch exists because the effect used to re-fire on every render,

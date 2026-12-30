@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonClass, Panel, Readout } from "@/components/ds";
+import { ShareScore } from "@/components/ShareScore";
 import type { TrailRunRecord } from "../types";
 
 export interface SpentProps {
@@ -30,6 +31,18 @@ export function Spent({ run, legCount }: SpentProps) {
             <Readout label="Battery" value={run.batteryLeft} unit="%" />
           </div>
         </div>
+        <ShareScore
+          className="border-b border-line-hairline"
+          card={{
+            kind: "trail",
+            date: run.trailDate,
+            legsReached: run.legsReached,
+            legs: legCount,
+            correct: run.correct,
+            total: run.total,
+            completed: run.completed,
+          }}
+        />
         <div className="px-5 py-6">
           <p className="m-0 max-w-[52ch] text-sm leading-normal text-mute-400">
             One trail a day. The next route is plotted at 00:00 UTC.
