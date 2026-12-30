@@ -486,19 +486,21 @@ function QuizRun() {
       level: "EASY",
       tone: "go",
       clock: t("No clock"),
-      detail: t("Full scenario prompt. Hint available on request."),
+      detail: t(
+        "Open book: the source passage is shown with each question. Hint available on request.",
+      ),
     },
     {
       level: "MEDIUM",
       tone: "caution",
       clock: t("60s / item"),
-      detail: t("Prompt shown. Hint available on request."),
+      detail: t("Question and answers only. Hint available on request."),
     },
     {
       level: "HARD",
       tone: "abort",
       clock: t("30s / item"),
-      detail: t("Question and answers only. No hint, no prompt."),
+      detail: t("Question and answers only. No hint."),
     },
   ];
 
@@ -760,7 +762,8 @@ function QuizRun() {
           total={questions.length}
           points={question.points}
           timeRemaining={timeRemaining}
-          prompt={difficulty !== "HARD" ? bankText(question.prompt) : undefined}
+          // Open book only: over a third of these passages state the answer.
+          prompt={difficulty === "EASY" ? bankText(question.prompt) : undefined}
           questionText={bankText(question.questionText)}
           answers={question.answers}
           answerText={bankText}

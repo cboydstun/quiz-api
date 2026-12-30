@@ -127,12 +127,12 @@ export const ES = {
   "No clock": "Sin reloj",
   "60s / item": "60 s por pregunta",
   "30s / item": "30 s por pregunta",
-  "Full scenario prompt. Hint available on request.":
-    "Con el contexto completo. Pista disponible si la pide.",
-  "Prompt shown. Hint available on request.":
-    "Con contexto. Pista disponible si la pide.",
-  "Question and answers only. No hint, no prompt.":
-    "Solo la pregunta y las respuestas. Sin pista ni contexto.",
+  "Open book: the source passage is shown with each question. Hint available on request.":
+    "A libro abierto: cada pregunta muestra el texto de la fuente. Puede pedir una pista.",
+  "Question and answers only. Hint available on request.":
+    "Solo la pregunta y las respuestas. Puede pedir una pista.",
+  "Question and answers only. No hint.":
+    "Solo la pregunta y las respuestas. Sin pista.",
   "Sign in to review the questions you have missed.":
     "Inicie sesión para repasar las preguntas que ha fallado.",
   "Nothing to review. Every question you have answered, you got right the last time.":
