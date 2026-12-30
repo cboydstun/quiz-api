@@ -78,7 +78,7 @@ export function ExamEstimate() {
             </p>
             <p className="m-0 max-w-[52ch] text-sm leading-normal text-mute-400">
               {t(
-                "From your latest answer to each question, weighted like the real exam. Answers within a day of seeing the same question are left out. It is not a prediction: the FAA's questions are different.",
+                "From your latest answer to each question, weighted like the real exam. Answers within a day of seeing the same question are left out. Open-book runs count, and can make it read high. It is not a prediction: the FAA's questions are different.",
               )}
             </p>
           </>
