@@ -53,7 +53,7 @@ const SECTIONS = [
     body: [
       "Google (Analytics and, if you use it, sign-in), Vercel (hosting and analytics), and Neon (database) process data on our behalf. Nobody else.",
       "If you follow an affiliate link, you leave this site. The merchant, and any affiliate network it uses, can see that you came from here and may set its own cookies to credit us for a purchase. We send them nothing about your account or your answers.",
-      "The leaderboard is public. It shows your username, your score, and your email address with most of it masked (for example a***a@example.com). If you signed up through Google and never chose a username, you appear as an operator number instead — your email is never used as a display name.",
+      "The leaderboard is public. It shows your username and your score, and never your email address. If you signed up through Google and never chose a username, you appear as an operator number instead.",
     ],
   },
   {
