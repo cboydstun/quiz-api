@@ -40,11 +40,11 @@ export function RunReview({
                   : "border-l-abort"
             }`}
           >
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-x-4 gap-y-2 max-sm:flex-wrap">
               <span className="font-mono text-3xs tracking-mono text-mute-500">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="flex-1 text-sm text-mute-400">
+              <span className="flex-1 text-sm text-mute-400 max-sm:basis-[75%]">
                 {bankText(question.questionText)}
               </span>
               <Status tone={!answered ? "neutral" : ok ? "go" : "abort"}>
@@ -55,7 +55,7 @@ export function RunReview({
             {/* Only where there is something to learn: a correct answer needs
                 no correction, and repeating it is noise. */}
             {entry && !ok && (
-              <div className="mt-3 flex flex-col gap-1 border-t border-line-hairline pt-3 pl-9">
+              <div className="mt-3 flex flex-col gap-1 border-t border-line-hairline pt-3 sm:pl-9">
                 {pick && (
                   <div className="text-sm text-mute-500">
                     <span className="label-mono text-abort">{t("Chose")}</span>{" "}

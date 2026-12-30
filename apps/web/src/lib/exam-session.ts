@@ -14,6 +14,8 @@ export interface ExamQuestion {
   points: number;
   /** The FAA content area it counts towards. */
   area: string;
+  /** Its topic in the bank. Missing from an exam begun before this was sent. */
+  domain?: string | null;
 }
 
 export interface ExamSession {

@@ -253,6 +253,8 @@ export const ES = {
   Pass: "Aprobado",
   Fail: "Reprobado",
   "By Topic": "Por tema",
+  "Study Next": "Qué estudiar ahora",
+  "{n} missed": "Falladas: {n}",
   "This exam was graded but not saved. Create an account or sign in from this tab to add it to your record.":
     "Este examen se calificó, pero no se guardó. Cree una cuenta o inicie sesión desde esta pestaña para añadirlo a su historial.",
   "New Exam": "Nuevo examen",
@@ -366,6 +368,7 @@ export const ES = {
   Lifetime: "Total",
   Answered: "Respondidas",
   Streak: "Racha",
+  day: "día",
   days: "días",
   "Accuracy by Domain": "Precisión por tema",
   "No answers yet. Finish a run and your accuracy in each topic appears here.":
@@ -618,6 +621,13 @@ export const ES = {
   "Username is already taken": "Ese nombre de usuario ya está en uso",
   "Enter a valid email address": "Escriba un correo electrónico válido",
   "Current password is incorrect": "La contraseña actual no es correcta",
+  "Username must be at most 30 characters long":
+    "El nombre de usuario puede tener 30 caracteres como máximo",
+  "Username cannot contain @. It is shown to everyone in the standings":
+    "El nombre de usuario no puede contener @. Todos lo ven en la clasificación",
+  "Username contains a character that cannot be used":
+    "El nombre de usuario contiene un carácter no permitido",
+  "Shown to everyone in the standings": "Todos lo ven en la clasificación",
   "Username must be at least 3 characters long":
     "El nombre de usuario debe tener al menos 3 caracteres",
   "Password must be at least 8 characters long":
@@ -636,4 +646,14 @@ export const ES = {
     "Ese no es el correo electrónico de esta cuenta",
   "This account wrote questions in the bank. An admin has to delete those first":
     "Esta cuenta escribió preguntas del banco. Un administrador debe eliminarlas primero",
+  "Exam Estimate": "Estimación del examen",
+  "One more question before there is an estimate. It needs as many in each area as the real exam asks.":
+    "Falta una pregunta para tener una estimación. Hacen falta tantas en cada área como las que tiene el examen real.",
+  "{n} more questions before there is an estimate. It needs as many in each area as the real exam asks.":
+    "Faltan {n} preguntas para tener una estimación. Hacen falta tantas en cada área como las que tiene el examen real.",
+  "The exam takes {n}% to pass.": "El examen se aprueba con {n} %.",
+  "From your latest answer to each question, weighted like the real exam. Answers within a day of seeing the same question are left out. It is not a prediction: the FAA's questions are different.":
+    "Según su última respuesta a cada pregunta, con el peso de cada área en el examen real. No cuentan las respuestas dadas menos de un día después de ver la misma pregunta. No es una predicción: las preguntas de la FAA son otras.",
+  "{n} of {total} answered": "{n} de {total} respondidas",
+  "{n} on the exam": "{n} en el examen",
 } as const satisfies Record<string, string>;

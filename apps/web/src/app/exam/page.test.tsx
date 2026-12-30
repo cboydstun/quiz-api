@@ -27,6 +27,7 @@ const questions = ["one", "two", "three"].map((name, i) => ({
   answers: ["wrong", "right"],
   points: 1,
   area: i === 2 ? "Weather" : "Regulations",
+  domain: i === 2 ? "Weather sources" : "Night operations",
 }));
 
 /** What another tab, or this one, last signed in as. */

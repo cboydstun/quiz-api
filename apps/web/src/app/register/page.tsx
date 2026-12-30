@@ -148,7 +148,9 @@ const RegisterPage = () => {
               label={t("Callsign")}
               type="text"
               required
+              maxLength={30}
               placeholder={t("Username")}
+              hint={t("Shown to everyone in the standings")}
             />
             <TextField
               id="email-address"

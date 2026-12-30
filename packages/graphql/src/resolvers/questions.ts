@@ -10,6 +10,7 @@ import {
   QUESTION_EDITOR_ROLES,
 } from "../auth/guards";
 import { dealAnswers } from "../answer-order";
+import { examRecord } from "../exam-estimate";
 import { drawExam, EXAM_MINUTES, EXAM_PASS_PERCENT } from "../exam";
 import { PUBLIC_RULE } from "../rate-limit";
 import { badInput, notFound } from "../errors";
@@ -223,6 +224,7 @@ export const questionResolvers: Resolvers = {
               questionText: questions.questionText,
               answers: questions.answers,
               points: questions.points,
+              domain: questions.domain,
             })
             .from(questions)
             .where(
@@ -247,6 +249,11 @@ export const questionResolvers: Resolvers = {
           area: areaOf.get(row.id)!,
         })),
       };
+    },
+
+    examEstimate: async (_parent, _args, context) => {
+      const viewer = await requireAuth(context);
+      return examRecord(context.db, viewer.id);
     },
 
     /**

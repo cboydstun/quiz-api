@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/use-locale";
 import type { Role } from "@/types";
 import { DeleteAccount } from "./DeleteAccount";
+import { ExamEstimate } from "./ExamEstimate";
 import {
   Alert,
   Button,
@@ -342,7 +343,7 @@ export default function ProfilePage() {
             <Readout
               label={t("Streak")}
               value={profileUser.consecutiveLoginDays ?? 0}
-              unit={t("days")}
+              unit={t(profileUser.consecutiveLoginDays === 1 ? "day" : "days")}
               tone="signal"
             />
           </div>
@@ -360,6 +361,8 @@ export default function ProfilePage() {
           }}
         />
       )}
+
+      {profileUser.questionsAnswered > 0 && <ExamEstimate />}
 
       <div className="grid gap-px border border-line-hairline bg-line-hairline lg:grid-cols-[1.2fr_1fr]">
         <div className="bg-ink-800 p-8">
@@ -434,6 +437,8 @@ export default function ProfilePage() {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              maxLength={30}
+              hint={t("Shown to everyone in the standings")}
             />
             <Button type="submit" variant="outline" size="sm" fullWidth>
               {t("Update Username")}

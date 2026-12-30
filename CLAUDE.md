@@ -255,7 +255,9 @@ mix come from the FAA test provider's bulletin and live in
 `packages/graphql/src/exam.ts`; the older percentages in the FAA's Airman
 Certification Standards are out of date. An exam in progress is in
 `sessionStorage` (`src/lib/exam-session.ts`). `practiceExam` serves no prompt,
-because most prompts recite the rule being asked about.
+because most prompts recite the rule being asked about. `examEstimate`
+(`exam-estimate.ts`) skips an answer given within a day of seeing the question, so a
+retry never raises it.
 
 Never serve `questions.answers` in stored order to someone answering: half the
 bank is stored with the right answer first. `dealAnswers`

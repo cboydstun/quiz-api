@@ -136,6 +136,18 @@ describe("getLeaderboard", () => {
     expect(JSON.stringify(res.data)).not.toContain("distinctive-local-part");
   });
 
+  it("never shows an email address somebody took as their name", async () => {
+    const user = await h.createUser({ username: "me@example.com", score: 2 });
+    const res = await h.execute<Result>(LEADERBOARD, {
+      token: h.tokenFor(user),
+      variables: { limit: 100 },
+    });
+    expect(res.data!.getLeaderboard.currentUserEntry!.user.username).toMatch(
+      /^Operator /,
+    );
+    expect(JSON.stringify(res.data)).not.toContain("me@example.com");
+  });
+
   /**
    * The stand-in is derived from the user's id rather than their position.
    * A rank-derived name would rename the same operator whenever anyone else

@@ -177,6 +177,8 @@ export const typeDefs = /* GraphQL */ `
     points: Int!
     "The FAA content area it counts towards."
     area: String!
+    "The bank's own topic, which is narrower: an area can cover seven."
+    domain: String
   }
 
   type PracticeExam {
@@ -196,6 +198,16 @@ export const typeDefs = /* GraphQL */ `
   indexable — without an account. Separate from RunQuestion so that serving a
   study page can never be confused with serving an unattempted run.
   """
+  type ExamAreaRecord {
+    area: String!
+    "Questions the exam asks in this area."
+    items: Int!
+    "Different questions the viewer has answered in it."
+    answered: Int!
+    "Of those, how many they got right the last time that counts."
+    correct: Int!
+  }
+
   type PublishedQuestion {
     id: ID!
     questionText: String!
@@ -441,6 +453,11 @@ export const typeDefs = /* GraphQL */ `
     Public, like sampleQuestions. Grade it with gradeAnswers.
     """
     practiceExam: PracticeExam!
+    """
+    How the viewer has done on each area of the exam, for an estimate of their
+    score. Signed-in only. See src/exam-estimate.ts for what counts.
+    """
+    examEstimate: [ExamAreaRecord!]!
     """
     Questions published as study content for one domain, with answers and
     explanations. Public and stable in order — these back server-rendered pages
