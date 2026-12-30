@@ -248,4 +248,66 @@ describe("QuestionManagement with gaps in the bank", () => {
     await userEvent.type(screen.getByLabelText("Search questions"), "null");
     expect(screen.getByText("No questions match.")).toBeVisible();
   });
+
+  it("notes what is worth another look, and lists only those on request", async () => {
+    const user = userEvent.setup();
+    const sound = {
+      hint: "Think of the busiest airports.",
+      explanation: "It surrounds them.",
+      domain: "Airspace",
+    };
+    renderTable({
+      questionsData: {
+        questions: [
+          { ...questions[0]!, ...sound },
+          { ...questions[1]!, ...sound, hint: "It is fog." },
+        ],
+      },
+    });
+    expect(screen.getAllByText("Hint gives the answer")).toHaveLength(1);
+
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Only questions worth another look",
+      }),
+    );
+    expect(screen.getByText("Yankee question")).toBeInTheDocument();
+    expect(screen.queryByText("Zulu question")).not.toBeInTheDocument();
+  });
+
+  it("keeps the note in step with the edit, and the row until it is saved", async () => {
+    const user = userEvent.setup();
+    const question = makeQuestion({
+      hint: "The answer is fog.",
+      answers: ["Fog", "Haze"],
+      correctAnswer: "Fog",
+      explanation: "Because.",
+      domain: "Weather",
+    });
+    function Editing() {
+      const [editing, setEditing] = useState<Question | null>(question);
+      return (
+        <QuestionManagement
+          user={editor}
+          questionsData={{ questions: [question] }}
+          handleCreateQuestion={noop}
+          handleUpdateQuestion={noop}
+          handleDeleteQuestion={noop}
+          editingQuestion={editing}
+          setEditingQuestion={setEditing}
+        />
+      );
+    }
+    render(<Editing />);
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Only questions worth another look",
+      }),
+    );
+    const hint = screen.getByRole("textbox", { name: "hint" });
+    await user.clear(hint);
+    await user.type(hint, "Look down.");
+    expect(screen.queryByText("Hint gives the answer")).not.toBeInTheDocument();
+    expect(hint).toHaveValue("Look down.");
+  });
 });
