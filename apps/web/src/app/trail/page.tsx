@@ -11,6 +11,11 @@ import {
   storePendingRun,
   type RunAnswer,
 } from "@/lib/pending-run";
+import {
+  clearTrailSession,
+  readTrailSession,
+  saveTrailSession,
+} from "@/lib/trail-session";
 import type { User } from "@/types";
 import {
   answerQuestion,
@@ -287,6 +292,7 @@ export default function TrailPage() {
           answers: chosenRef.current,
           trail: outcome,
         });
+        clearTrailSession();
         trackEvent("quiz_signup_prompt");
         return;
       }
@@ -296,16 +302,70 @@ export default function TrailPage() {
         // errorPolicy is "all": a rejected mutation resolves with data null
         // rather than throwing, so the error has to be read off the result.
         if (!result.data?.recordTrailRun && result.error) throw result.error;
+        clearTrailSession();
         await refetchMyRun();
       } catch (err) {
         console.error("Error recording trail run:", err);
         // The run itself still stands — every answer was already recorded by
-        // submitAnswer. Only the day's outcome row failed.
+        // submitAnswer. Only the day's outcome row failed, and the kept run
+        // sends it again on the next visit.
         setNotice(messageFrom(err, "The run finished but could not be filed."));
       }
     },
     [trail, currentUser, outcomeFor, recordTrailRun, refetchMyRun],
   );
+
+  const keep = useCallback(
+    (run: TrailState, entries: DebriefEntry[]) => {
+      if (!trail) return;
+      saveTrailSession({
+        date: trail.date,
+        userId: currentUser?.id ?? null,
+        run,
+        debrief: entries,
+        chosen: chosenRef.current,
+      });
+    },
+    [trail, currentUser],
+  );
+
+  /**
+   * Picks up a run a refresh interrupted. It comes back on the leg's crossing
+   * rather than on the question, so the clock waits for them. One that ended
+   * and is still kept never reached the server, so it is filed again.
+   */
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || !trail || userLoading || runLoading) return;
+    arrived.current = true;
+    const kept = readTrailSession(trail.date, currentUser?.id ?? null);
+    if (!kept) return;
+    if (runData?.myTrailRun) {
+      clearTrailSession();
+      return;
+    }
+    const { run } = kept;
+    if (!currentLeg(run, legs)?.questions[run.questionIndex]) return;
+    chosenRef.current = kept.chosen;
+    setState(run);
+    setDebrief(kept.debrief);
+    clock.setPosition(routePosition(run, legs));
+    if (run.status === "FLYING") {
+      setCrossing(run.legIndex);
+    } else {
+      setEndingSeen(true);
+      void finish(run);
+    }
+  }, [
+    trail,
+    legs,
+    userLoading,
+    runLoading,
+    currentUser,
+    runData,
+    clock,
+    finish,
+  ]);
 
   /**
    * Grades one answer and applies what it cost.
@@ -363,8 +423,10 @@ export default function TrailPage() {
         };
 
         const next = answerQuestion(state, legs, isCorrect);
+        const entries = [...debrief, entry];
+        keep(next, entries);
         setState(next);
-        setDebrief((prev) => [...prev, entry]);
+        setDebrief(entries);
         setVerdict(entry);
         setSelected(null);
         setShowHint(false);
@@ -406,6 +468,8 @@ export default function TrailPage() {
       legs,
       finish,
       clock,
+      debrief,
+      keep,
     ],
   );
 
@@ -427,9 +491,11 @@ export default function TrailPage() {
   };
 
   const begin = () => {
-    setState(startRun(legs));
+    const run = startRun(legs);
+    setState(run);
     setDebrief([]);
     chosenRef.current = [];
+    keep(run, []);
     setVerdict(null);
     setSelected(null);
     setNotice(null);

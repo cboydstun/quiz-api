@@ -253,7 +253,9 @@ bank is stored with the right answer first. `dealAnswers`
 (`packages/graphql/src/answer-order.ts`) shuffles them.
 
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
-by the date, and the unique index on `trail_runs` is what enforces the rule.
+by the date, and the unique index on `trail_runs` is what enforces the rule. A run
+in progress is kept in `sessionStorage` (`src/lib/trail-session.ts`), because each
+answer is recorded as it is given.
 
 ### Spanish
 
