@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { fireEvent, act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
 import { readPendingRuns } from "@/lib/pending-run";
 import bankFile from "@/content/bank.es.json";
+import type { GradedEntry } from "@/lib/grading";
 import QuizPage from "./page";
 
 const bankEs: Record<string, string> = bankFile;
@@ -61,54 +62,66 @@ const ANSWER_KEY: Record<string, { correct: string; explanation: string }> = {
 };
 
 /** Grades q1's "Class B" as correct and everything else as incorrect. */
-const gradeStrictly = (variables: Record<string, unknown>) => {
+const gradeStrictly = (
+  variables: Record<string, unknown>,
+): Omit<GradedEntry, "questionId"> => {
   const key = ANSWER_KEY[variables.questionId as string];
   return {
-    data: {
-      submitAnswer: {
-        __typename: "SubmitAnswerResponse",
-        success: true,
-        isCorrect:
-          variables.questionId === "q1" &&
-          variables.selectedAnswer === "Class B",
-        correctAnswer: key?.correct ?? "",
-        explanation: key?.explanation ?? null,
-      },
-    },
+    isCorrect:
+      variables.questionId === "q1" && variables.selectedAnswer === "Class B",
+    correctAnswer: key?.correct ?? "",
+    explanation: key?.explanation ?? null,
   };
 };
 
-/** Grades every answer against the same key gradeStrictly uses. */
-const gradeBatch = (variables: Record<string, unknown>) => ({
+const allCorrect = () => ({
+  isCorrect: true,
+  correctAnswer: "whatever",
+  explanation: null,
+});
+
+/** Grades a whole run, one answer at a time, with `grade`. */
+const gradeBatch = (
+  variables: Record<string, unknown>,
+  grade: typeof gradeStrictly = gradeStrictly,
+) => ({
   data: {
     gradeAnswers: (
       variables.answers as { questionId: string; selectedAnswer: string }[]
     ).map((answer) => ({
       __typename: "GradedAnswer",
       questionId: answer.questionId,
-      isCorrect:
-        answer.questionId === "q1" && answer.selectedAnswer === "Class B",
-      correctAnswer: ANSWER_KEY[answer.questionId]?.correct ?? "",
-      explanation: ANSWER_KEY[answer.questionId]?.explanation ?? null,
+      ...grade(answer),
     })),
   },
 });
 
+const saved = () => ({
+  data: {
+    saveRun: {
+      __typename: "SaveRunResult",
+      saved: true,
+      correct: 1,
+      points: 5,
+    },
+  },
+});
+
 const renderQuiz = (
-  submitResponder: (
-    variables: Record<string, unknown>,
-  ) => unknown = gradeStrictly,
-  { signedIn = true }: { signedIn?: boolean } = {},
+  grade: typeof gradeStrictly = gradeStrictly,
+  {
+    signedIn = true,
+    save = saved,
+  }: { signedIn?: boolean; save?: () => unknown } = {},
 ) => {
   const recorder = createRecordingClient((op) => {
     if (op.operationName === "GetCurrentUser")
       return { data: { me: signedIn ? me : null } };
     if (op.operationName === "SampleQuestions")
       return { data: { sampleQuestions: questions } };
-    if (op.operationName === "SubmitAnswer")
-      return submitResponder(op.variables) as never;
+    if (op.operationName === "SaveRun") return save() as never;
     if (op.operationName === "GradeAnswers")
-      return gradeBatch(op.variables) as never;
+      return gradeBatch(op.variables, grade) as never;
     return { data: null };
   });
   render(
@@ -143,7 +156,7 @@ describe("QuizPage", () => {
     await user.click(screen.getByRole("button", { name: "Submit Run" }));
 
     expect(await screen.findByText("1 / 2")).toBeVisible();
-    expect(recorder.countOf("SubmitAnswer")).toBe(2);
+    expect(recorder.countOf("SaveRun")).toBe(1);
   });
 
   it("blocks Next until an answer is chosen, and says so inline", async () => {
@@ -158,11 +171,9 @@ describe("QuizPage", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
 
-  it("survives a null submitAnswer payload without throwing", async () => {
-    // errorPolicy "all" can return data.submitAnswer === null. The old code did
-    // data.submitAnswer.isCorrect and blew up mid-submission.
+  it("says a run was not recorded when the reply is empty", async () => {
     const user = userEvent.setup();
-    renderQuiz(() => ({ data: { submitAnswer: null } }));
+    renderQuiz(gradeStrictly, { save: () => ({ data: { saveRun: null } }) });
     await startEasyQuiz(user);
 
     await user.click(screen.getByLabelText("Class B"));
@@ -171,7 +182,9 @@ describe("QuizPage", () => {
     await user.click(screen.getByLabelText("Fog"));
     await user.click(screen.getByRole("button", { name: "Submit Run" }));
 
-    expect(await screen.findByText("0 / 2")).toBeVisible();
+    expect(
+      await screen.findByText(/there was an error submitting your run/i),
+    ).toBeVisible();
   });
 
   it("skips to the next question without requiring an answer", async () => {
@@ -204,7 +217,7 @@ describe("QuizPage", () => {
     expect(await screen.findByText("1 / 2")).toBeVisible();
     // Graded, never recorded.
     expect(recorder.countOf("GradeAnswers")).toBe(1);
-    expect(recorder.countOf("SubmitAnswer")).toBe(0);
+    expect(recorder.countOf("SaveRun")).toBe(0);
     // Held for whoever signs up from this tab.
     expect(readPendingRuns()).toMatchObject([
       {
@@ -289,10 +302,12 @@ describe("QuizPage", () => {
    */
   it("reports a failed submission instead of scoring it zero", async () => {
     const user = userEvent.setup();
-    renderQuiz(() => ({
-      data: { submitAnswer: null },
-      errors: [new GraphQLError("Question not found")],
-    }));
+    renderQuiz(gradeStrictly, {
+      save: () => ({
+        data: { saveRun: null },
+        errors: [new GraphQLError("Question not found")],
+      }),
+    });
     await startEasyQuiz(user);
 
     await user.click(screen.getByLabelText("Class B"));
@@ -397,17 +412,7 @@ describe("QuizPage", () => {
 
   it("does not offer a retry when nothing was missed", async () => {
     const user = userEvent.setup();
-    renderQuiz(() => ({
-      data: {
-        submitAnswer: {
-          __typename: "SubmitAnswerResponse",
-          success: true,
-          isCorrect: true,
-          correctAnswer: "whatever",
-          explanation: null,
-        },
-      },
-    }));
+    renderQuiz(allCorrect);
     await startEasyQuiz(user);
 
     await user.click(screen.getByLabelText("Class B"));
@@ -418,6 +423,44 @@ describe("QuizPage", () => {
 
     await screen.findByText("2 / 2");
     expect(screen.queryByText(/retry/i)).not.toBeInTheDocument();
+  });
+
+  const answerBoth = async (user: ReturnType<typeof userEvent.setup>) => {
+    await startEasyQuiz(user);
+    await user.click(screen.getByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(await screen.findByLabelText("Fog"));
+  };
+
+  it("records a run once however often Submit is pressed", async () => {
+    const user = userEvent.setup();
+    const recorder = renderQuiz();
+    await answerBoth(user);
+    // No gap, so the second press lands before any reply.
+    const submit = screen.getByRole("button", { name: "Submit Run" });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await screen.findByText("1 / 2");
+    expect(recorder.countOf("SaveRun")).toBe(1);
+  });
+
+  it("sends a failed run again under the same id", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    const recorder = renderQuiz(gradeStrictly, {
+      save: () => (attempts++ === 0 ? { data: { saveRun: null } } : saved()),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText(/there was an error submitting your run/i);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText("1 / 2");
+
+    const ids = recorder.operations
+      .filter((op) => op.operationName === "SaveRun")
+      .map((op) => (op.variables.input as { runId: string }).runId);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(1);
   });
 
   it("advances an unanswered question when the HARD timer expires", async () => {
@@ -471,17 +514,7 @@ describe("QuizPage", () => {
 
   it("offers equipment after a passed run", async () => {
     const user = userEvent.setup();
-    renderQuiz(() => ({
-      data: {
-        submitAnswer: {
-          __typename: "SubmitAnswerResponse",
-          success: true,
-          isCorrect: true,
-          correctAnswer: "whatever",
-          explanation: null,
-        },
-      },
-    }));
+    renderQuiz(allCorrect);
     await startEasyQuiz(user);
     await user.click(screen.getByLabelText("Class B"));
     await user.click(screen.getByRole("button", { name: "Next" }));
@@ -506,8 +539,9 @@ describe("reviewing past mistakes", () => {
         return { data: { me: signedIn ? me : null } };
       if (op.operationName === "MissedQuestions")
         return { data: { missedQuestions: missed } };
-      if (op.operationName === "SubmitAnswer")
-        return gradeStrictly(op.variables) as never;
+      if (op.operationName === "SaveRun") return saved() as never;
+      if (op.operationName === "GradeAnswers")
+        return gradeBatch(op.variables) as never;
       return { data: null };
     });
     render(
@@ -527,7 +561,7 @@ describe("reviewing past mistakes", () => {
     await user.click(screen.getByRole("button", { name: "Submit Run" }));
 
     await screen.findByText("1 / 1");
-    expect(countOf("SubmitAnswer")).toBe(1);
+    expect(countOf("SaveRun")).toBe(1);
     expect(countOf("SampleQuestions")).toBe(0);
     // Questions seen before are not a score to show around.
     expect(
@@ -598,18 +632,13 @@ describe("in Spanish", () => {
     const user = userEvent.setup();
     const { Provider, operations } = createRecordingClient((op) => {
       if (op.operationName === "GetCurrentUser") return { data: { me } };
-      if (op.operationName === "SubmitAnswer")
-        return {
-          data: {
-            submitAnswer: {
-              __typename: "SubmitAnswerResponse",
-              success: true,
-              isCorrect: false,
-              correctAnswer: answers[1],
-              explanation: null,
-            },
-          },
-        };
+      if (op.operationName === "SaveRun") return saved() as never;
+      if (op.operationName === "GradeAnswers")
+        return gradeBatch(op.variables, () => ({
+          isCorrect: false,
+          correctAnswer: answers[1]!,
+          explanation: null,
+        })) as never;
       return {
         data: {
           sampleQuestions: [
@@ -635,8 +664,9 @@ describe("in Spanish", () => {
     await screen.findByText("0 / 1");
     expect(screen.getByText(bankEs[answers[1]!]!)).toBeVisible();
     expect(
-      operations.find((op) => op.operationName === "SubmitAnswer")!.variables
-        .selectedAnswer,
-    ).toBe(answers[0]);
+      operations.find((op) => op.operationName === "SaveRun")!.variables,
+    ).toMatchObject({
+      input: { answers: [{ questionId: "q1", selectedAnswer: answers[0] }] },
+    });
   });
 });

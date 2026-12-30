@@ -9,7 +9,7 @@ import {
   type QuestionRow,
   type UserRow,
 } from "@quiz/db";
-import { resetRateLimits } from "../rate-limit";
+import { resetRateLimits, SAVE_RUN_RULE } from "../rate-limit";
 import { trailDateFor } from "../trail/route";
 import { createHarness, type TestHarness } from "./harness";
 
@@ -258,7 +258,7 @@ describe("saveRun", () => {
 
   it("limits how many runs an account can save in a minute", async () => {
     const user = await h.createUser();
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < SAVE_RUN_RULE.limit; i++) {
       const res = await save(user, { runId: randomUUID(), answers: mixed() });
       expect(res.errors).toEqual([]);
     }

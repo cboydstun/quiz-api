@@ -22,7 +22,7 @@ import { RunReview } from "@/components/RunReview";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { setRunActive } from "@/lib/active-run";
-import { GRADE_ANSWERS, type GradedEntry } from "@/lib/grading";
+import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
 import { shareDomain } from "@/lib/share";
@@ -82,18 +82,6 @@ const GET_MISSED_QUESTIONS: TypedDocumentNode<
   }
 `;
 
-const SUBMIT_ANSWER: TypedDocumentNode<SubmitAnswerResult, SubmitAnswerVars> =
-  gql`
-    mutation SubmitAnswer($questionId: ID!, $selectedAnswer: String!) {
-      submitAnswer(questionId: $questionId, selectedAnswer: $selectedAnswer) {
-        success
-        isCorrect
-        correctAnswer
-        explanation
-      }
-    }
-  `;
-
 interface GetCurrentUserResult {
   me: User | null;
 }
@@ -104,19 +92,6 @@ interface GetRunQuestionsResult {
 interface GetRunQuestionsVars {
   limit: number;
   domain: string | null;
-}
-
-interface SubmitAnswerResult {
-  submitAnswer: {
-    success: boolean;
-    isCorrect: boolean;
-    correctAnswer: string;
-    explanation: string | null;
-  } | null;
-}
-interface SubmitAnswerVars {
-  questionId: string;
-  selectedAnswer: string;
 }
 
 type Difficulty = "EASY" | "MEDIUM" | "HARD";
@@ -196,7 +171,7 @@ function QuizRun() {
     return () => setRunActive(false);
   }, [running]);
 
-  const [submitAnswer] = useMutation(SUBMIT_ANSWER);
+  const [saveRun] = useMutation(SAVE_RUN);
   const [gradeAnswers] = useMutation(GRADE_ANSWERS);
 
   // The server already applied the limit and the random order — no slicing
@@ -210,47 +185,40 @@ function QuizRun() {
     setTimeRemaining(difficulty ? SECONDS_PER_QUESTION[difficulty] : null);
   }, [difficulty]);
 
+  // A second press, or the clock reaching zero, while the run is on its way.
+  const inFlight = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
+  /** One per run, so a run sent again after a failure is not counted twice. */
+  const runId = useRef<string | null>(null);
+
   const handleSubmitQuiz = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSubmitting(true);
+    setTimeRemaining(null);
+    setNotice(null);
     const totalQuestions = questions.length;
     const answers = Object.entries(userAnswers).map(
       ([questionId, selectedAnswer]) => ({ questionId, selectedAnswer }),
     );
 
     try {
-      let breakdown: GradedEntry[];
-
-      if (currentUser) {
-        // One round trip per answer, but issued concurrently rather than
-        // serially. These are recorded: they move score and domain accuracy.
-        const results = await Promise.all(
-          answers.map(({ questionId, selectedAnswer }) =>
-            submitAnswer({ variables: { questionId, selectedAnswer } }),
-          ),
-        );
-
-        // errorPolicy is "all", so a rejected mutation resolves with data null
-        // rather than throwing. Reading `isCorrect ?? false` on its own turned
-        // a failed submission into a straight-faced 0/10 the user did not earn.
-        const failure = results.find(
-          (result) => !result.data?.submitAnswer && result.error,
-        );
-        if (failure) throw failure.error;
-
-        breakdown = results.map((result, i) => ({
-          questionId: answers[i]!.questionId,
-          isCorrect: result.data?.submitAnswer?.isCorrect ?? false,
-          correctAnswer: result.data?.submitAnswer?.correctAnswer ?? "",
-          explanation: result.data?.submitAnswer?.explanation ?? null,
-        }));
-      } else {
-        // Signed out: one round trip, graded but not recorded.
-        const result = await gradeAnswers({ variables: { answers } });
-        if (!result.data?.gradeAnswers) throw result.error;
-        breakdown = result.data.gradeAnswers;
-        // Held in this tab in case they sign up. Not for a retry: its answers
-        // had just been on screen, so the run it came from is the one to keep.
-        if (!retrySet) storePendingRun({ kind: "quiz", answers });
+      // Recorded before it is graded: grading sends the right answers.
+      if (currentUser && answers.length > 0) {
+        runId.current ??= crypto.randomUUID();
+        const saved = await saveRun({
+          variables: { input: { runId: runId.current, answers, trail: null } },
+        });
+        // errorPolicy is "all", so a refusal resolves with the data null.
+        if (!saved.data?.saveRun) throw saved.error;
       }
+      const graded = await gradeAnswers({ variables: { answers } });
+      const breakdown = graded.data?.gradeAnswers;
+      if (!breakdown) throw graded.error;
+      runId.current = null;
+      // Held in this tab in case they sign up. Not for a retry: its answers
+      // had just been on screen, so the run it came from is the one to keep.
+      if (!currentUser && !retrySet) storePendingRun({ kind: "quiz", answers });
 
       const score = breakdown.filter((entry) => entry.isCorrect).length;
 
@@ -268,11 +236,14 @@ function QuizRun() {
       setNotice(
         errorText(err, "There was an error submitting your run. Try again."),
       );
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
     }
   }, [
     questions.length,
     userAnswers,
-    submitAnswer,
+    saveRun,
     gradeAnswers,
     currentUser,
     difficulty,
@@ -794,6 +765,7 @@ function QuizRun() {
                   <Button
                     variant="outline"
                     size="sm"
+                    disabled={submitting}
                     onClick={handleSkipQuestion}
                   >
                     {t("Skip")}
@@ -802,7 +774,7 @@ function QuizRun() {
                 <Button
                   variant="signal"
                   size="sm"
-                  disabled={!isAnswered}
+                  disabled={!isAnswered || submitting}
                   onClick={isLast ? handleSubmitQuiz : handleNextQuestion}
                 >
                   {t(isLast ? "Submit Run" : "Next")}

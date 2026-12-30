@@ -70,11 +70,8 @@ export const RESET_ADDRESS_DAY_RULE: RateLimitRule = {
  */
 export const SUBMIT_RULE: RateLimitRule = { limit: 600, windowSeconds: 60 };
 
-/**
- * Saving a run done while signed out. Each call carries up to 200 answers, so
- * this comes to the same ceiling as SUBMIT_RULE.
- */
-export const SAVE_RUN_RULE: RateLimitRule = { limit: 3, windowSeconds: 60 };
+/** Every quiz run is one of these, and retrying a single miss takes seconds. */
+export const SAVE_RUN_RULE: RateLimitRule = { limit: 12, windowSeconds: 60 };
 
 /** Public and cheap, but it is a database round trip a stranger can trigger. */
 export const PUBLIC_RULE: RateLimitRule = { limit: 120, windowSeconds: 60 };
