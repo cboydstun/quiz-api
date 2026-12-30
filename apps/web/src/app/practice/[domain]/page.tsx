@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { listDomains, listPublishedQuestions } from "@/lib/server/bank";
 import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
 
@@ -14,15 +15,18 @@ import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
  * was the most valuable long-tail content in the product and none of it was
  * readable without an account.
  *
- * Rendered per request rather than prerendered at build: the content comes
- * from the database, and a build has no guaranteed
- * connection to it — Vercel builds and migrations are deliberately separate
- * steps here. Prerendering would bake whatever the build could reach, which on
- * a bad day is nothing, and serve it until the next deploy. The reads behind
- * this page are timeout-bounded and memoised for a minute, so per-request
- * rendering costs at most one query a minute per instance.
+ * Rendered on first request, then served from cache and refreshed hourly. The
+ * build prerenders none of them, because a build has no guaranteed connection
+ * to the database. A failed read throws rather than rendering: on a refresh
+ * Next keeps serving the last good page, and with no page yet the visitor gets
+ * a 500 a crawler will retry, not a 404 it will act on. The cost is that an
+ * edit made in /management can take an hour to show here.
  */
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export function generateStaticParams(): { domain: string }[] {
+  return [];
+}
 
 /**
  * How many questions each page publishes.
@@ -117,9 +121,7 @@ export default async function PracticeDomainPage({
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
       <script
         type="application/ld+json"
-        // The payload is our own data, not user input, and JSON.stringify of a
-        // plain object cannot produce a closing script tag here.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <Label tag="///" className="mb-6">
