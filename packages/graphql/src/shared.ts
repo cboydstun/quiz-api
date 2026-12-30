@@ -46,3 +46,14 @@ export async function findUserById(db: Database, id: string) {
   const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
   return user ?? null;
 }
+
+/**
+ * Postgres unique_violation. neon-http has no transactions, so a check before a
+ * write can pass twice and the loser meets the constraint instead. Unrecognised,
+ * it would reach the caller as "Unexpected error." Drizzle wraps what the driver
+ * threw, so the code is on the cause.
+ */
+export function isUniqueViolation(error: unknown): boolean {
+  const { code, cause } = (error ?? {}) as { code?: unknown; cause?: unknown };
+  return code === "23505" || (cause != null && isUniqueViolation(cause));
+}
