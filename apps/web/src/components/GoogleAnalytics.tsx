@@ -26,9 +26,16 @@ export default function GoogleAnalytics() {
       return;
     }
 
-    window.gtag?.("config", GA_MEASUREMENT_ID, {
+    const page = {
+      // The landing address was set by hand, and stays until it is replaced.
+      page_location: window.location.origin + pathname + window.location.search,
       page_path: pathname + window.location.search,
-    });
+    };
+    window.gtag?.("config", GA_MEASUREMENT_ID, page);
+    // A second `config` sends nothing. Google counts a move by watching the
+    // browser's history, which it cannot do before its library is here; after
+    // that, a page_view from us would count the move twice.
+    if (!window.google_tag_manager) window.gtag?.("event", "page_view", page);
   }, [GA_MEASUREMENT_ID, pathname]);
 
   return null;

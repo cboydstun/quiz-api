@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DataTable } from "../data/DataTable";
@@ -151,6 +151,51 @@ describe("Select", () => {
 
 describe("QuestionCard", () => {
   const ANSWERS = ["400 feet AGL", "400 feet MSL", "500 feet AGL"];
+
+  it("takes a letter or a number for an answer, and Enter to go on", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onEnter = vi.fn();
+    render(
+      <>
+        <QuestionCard
+          questionText="What is the maximum altitude?"
+          answers={ANSWERS}
+          onSelect={onSelect}
+          onEnter={onEnter}
+          footer={<button type="button">Outside</button>}
+        />
+      </>,
+    );
+    // Each new question takes the focus, so the keys work without a click.
+    await user.keyboard("b");
+    expect(onSelect).toHaveBeenLastCalledWith("400 feet MSL");
+    expect(screen.getAllByRole("radio")[1]).toHaveFocus();
+    await user.keyboard("3");
+    expect(onSelect).toHaveBeenLastCalledWith("500 feet AGL");
+    await user.keyboard("{Enter}");
+    expect(onEnter).toHaveBeenCalledTimes(1);
+
+    // No fourth answer; Ctrl+C is a copy; and elsewhere a letter is a letter.
+    await user.keyboard("d40x{Control>}c{/Control}");
+    screen.getByRole("button", { name: "Outside" }).focus();
+    await user.keyboard("a{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(onEnter).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts a held key once, and says nothing of Enter where it does nothing", () => {
+    const onEnter = vi.fn();
+    const { rerender } = render(
+      <QuestionCard questionText="Q?" answers={ANSWERS} onEnter={onEnter} />,
+    );
+    const group = screen.getByRole("group");
+    fireEvent.keyDown(group, { key: "Enter", repeat: true });
+    expect(onEnter).not.toHaveBeenCalled();
+    expect(screen.getByText(/Enter for the next/)).toBeInTheDocument();
+    rerender(<QuestionCard questionText="Q?" answers={ANSWERS} />);
+    expect(screen.queryByText(/Enter for the next/)).not.toBeInTheDocument();
+  });
 
   it("renders the question and one radio per answer", () => {
     render(

@@ -116,9 +116,9 @@ export async function PracticeDomainView({
   );
 
   /**
-   * Structured data. A page of questions and answers is exactly what the
-   * schema.org Quiz/Question types describe, and search engines render it as
-   * an expandable result — which is worth more than the ranking alone.
+   * Structured data, which tells a crawler what the page is. It earns no special
+   * result in Google: that takes `eduQuestionType: "Flashcard"`, and Google
+   * rules out pages of multiple-choice questions, so do not relabel these.
    */
   const jsonLd = {
     "@context": "https://schema.org",

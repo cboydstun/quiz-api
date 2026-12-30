@@ -138,7 +138,12 @@ export default function FlashCardsPage() {
   );
   // ?domain=Regulations is how the practice pages link to one topic's deck.
   const linked = useSearchParams().get("domain");
-  const domain = picked ?? linked ?? lastDomain ?? ALL;
+  const { data: domainsData } = useQuery(GET_QUESTION_DOMAINS);
+  const asked = picked ?? linked ?? lastDomain ?? ALL;
+  // An old link may name a topic since renamed. That deck would be empty, and
+  // the menu, with no such entry, would claim to be on "All" already.
+  const topics = domainsData?.questionDomains;
+  const domain = topics && !topics.includes(asked) ? ALL : asked;
   // The deck of the topic just left stays in state until the new one is dealt.
   const deck = dealt?.domain === domain ? dealt : null;
   const queue = deck?.queue ?? NOTHING;
@@ -156,7 +161,6 @@ export default function FlashCardsPage() {
     // The topic to open on is not known before the owner is.
     skip: !owner,
   });
-  const { data: domainsData } = useQuery(GET_QUESTION_DOMAINS);
   const [recordReview] = useMutation(RECORD_REVIEW);
   const signedIn = !!user;
 

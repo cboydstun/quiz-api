@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { questionNotes } from "@/lib/question-checks";
 import { joinAnswers } from "@/lib/questions";
 import type { Question, User } from "@/types";
 import {
   cn,
   Button,
+  Checkbox,
   DataTable,
   Label,
   Panel,
@@ -61,6 +63,19 @@ function textOf(question: Question, field: SortField): string {
   return String(question[field] ?? "");
 }
 
+/** What is worth another look, under the question it is about. */
+function Notes({ question }: { question: Question }) {
+  const notes = questionNotes(question);
+  if (notes.length === 0) return null;
+  return (
+    <ul className="m-0 mt-2 list-none p-0 font-mono text-3xs uppercase tracking-label text-caution">
+      {notes.map((note) => (
+        <li key={note}>{note}</li>
+      ))}
+    </ul>
+  );
+}
+
 interface QuestionManagementProps {
   user: User;
   questionsData?: { questions: Question[] | null };
@@ -85,6 +100,7 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
   const [sortField, setSortField] = useState<SortField>("prompt");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [searchQuery, setSearchQuery] = useState("");
+  const [notedOnly, setNotedOnly] = useState(false);
 
   const handleSort = (field: string) => {
     if (field === sortField) {
@@ -95,8 +111,16 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
     }
   };
 
+  const editingId = editingQuestion?.id;
   const filteredAndSortedQuestions = useMemo(() => {
     const filtered = (questionsData?.questions ?? []).filter((question) => {
+      // The one being edited stays, or it would vanish at the last correction.
+      if (
+        notedOnly &&
+        question.id !== editingId &&
+        questionNotes(question).length === 0
+      )
+        return false;
       const wanted = searchQuery.toLowerCase();
       return SEARCHED.some((field) =>
         textOf(question, field).toLowerCase().includes(wanted),
@@ -112,7 +136,14 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
       if (!left || !right) return Number(!left) - Number(!right);
       return way * left.localeCompare(right);
     });
-  }, [questionsData, searchQuery, sortField, sortDirection]);
+  }, [
+    questionsData,
+    searchQuery,
+    sortField,
+    sortDirection,
+    notedOnly,
+    editingId,
+  ]);
 
   const isEditableField = (
     key: string,
@@ -201,7 +232,20 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
   );
 
   const rows = filteredAndSortedQuestions.map((question) => [
-    ...EDITABLE_FIELDS.map((field) => renderCellContent(question, field)),
+    ...EDITABLE_FIELDS.map((field) =>
+      field === "questionText" ? (
+        <React.Fragment key={field}>
+          {renderCellContent(question, field)}
+          <Notes
+            question={
+              editingQuestion?.id === question.id ? editingQuestion : question
+            }
+          />
+        </React.Fragment>
+      ) : (
+        renderCellContent(question, field)
+      ),
+    ),
     question.createdBy?.username ?? "—",
     <div key="actions" className="flex gap-2">
       {editingQuestion?.id === question.id ? (
@@ -319,6 +363,13 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             className="block w-full border border-line-hairline bg-ink-950 px-3.5 py-3 font-mono text-sm tracking-mono text-bone-100 placeholder:text-mute-600 outline-hidden transition-fast focus:border-signal focus:shadow-glow-focus"
           />
+          <div className="mt-3">
+            <Checkbox
+              label="Only questions worth another look"
+              checked={notedOnly}
+              onChange={(e) => setNotedOnly(e.target.checked)}
+            />
+          </div>
         </div>
         <DataTable
           columns={columns}
