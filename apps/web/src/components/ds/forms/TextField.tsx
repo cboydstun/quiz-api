@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../cn";
 
 export interface TextFieldProps extends Omit<
@@ -22,6 +22,11 @@ export function TextField({
   className,
   ...rest
 }: TextFieldProps) {
+  // A label only names its field through an id, so one is always there.
+  const fallbackId = useId();
+  const fieldId = id ?? fallbackId;
+  const hintId = `${fieldId}-hint`;
+
   return (
     // `group` so the label can pick up the signal colour on focus without state.
     <div className={cn("group mb-5", className)}>
@@ -33,7 +38,7 @@ export function TextField({
         // is what actually conveys the requirement.
         <div className="mb-2 flex items-center gap-1">
           <label
-            htmlFor={id}
+            htmlFor={fieldId}
             className={cn(
               "label-mono transition-fast",
               error
@@ -51,7 +56,8 @@ export function TextField({
         </div>
       )}
       <input
-        id={id}
+        id={fieldId}
+        aria-describedby={hint ? hintId : undefined}
         required={required}
         aria-invalid={error || undefined}
         className={cn(
@@ -66,6 +72,7 @@ export function TextField({
       />
       {hint && (
         <div
+          id={hintId}
           className={cn(
             "mt-2 font-mono text-3xs uppercase tracking-label",
             error ? "text-abort" : "text-mute-500",

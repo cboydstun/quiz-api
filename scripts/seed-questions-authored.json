@@ -62,12 +62,7 @@
   {
     "prompt": "14 CFR 107.9: Part 107 requires a report to the FAA after certain accidents. The remote pilot in command must report within 10 calendar days any operation that results in serious injury to any person or any loss of consciousness, or damage to any property other than the small unmanned aircraft, if the cost of repair or the fair market value of the property exceeds $500.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.9",
     "questionText": "Within what period must a remote pilot in command report a qualifying accident to the FAA?",
-    "answers": [
-      "10 calendar days",
-      "24 hours",
-      "48 hours",
-      "30 calendar days"
-    ],
+    "answers": ["10 calendar days", "24 hours", "48 hours", "30 calendar days"],
     "correctAnswer": "10 calendar days",
     "hint": "107.9 counts calendar days, not business days, and gives more than a week.",
     "points": 1,
@@ -227,12 +222,7 @@
   {
     "prompt": "14 CFR 107.27, which incorporates 91.17 and 91.19: Part 107 carries the same substance rules that apply to manned flight. No person may act as a remote pilot in command or manipulate the flight controls within 8 hours after consuming alcohol, while under the influence of alcohol, while using any drug that affects safety, or while having an alcohol concentration of 0.04 or greater.\n\nSource: https://www.ecfr.gov/current/title-14/section-91.17",
     "questionText": "How long after consuming alcohol must a person wait before acting as a remote pilot in command?",
-    "answers": [
-      "8 hours",
-      "12 hours",
-      "24 hours",
-      "4 hours"
-    ],
+    "answers": ["8 hours", "12 hours", "24 hours", "4 hours"],
     "correctAnswer": "8 hours",
     "hint": "The interval is the same one that applies to manned flight under 91.17.",
     "points": 1,
@@ -917,12 +907,7 @@
   {
     "prompt": "AC 107-2A, Hazardous Attitudes: Impulsivity is the attitude of people who feel the need to do something, anything, immediately, without stopping to consider the best alternative. Its antidote is, 'Not so fast, think first.'\n\nSource: https://www.faa.gov/sites/faa.gov/files/04_phak_ch2.pdf",
     "questionText": "A remote pilot reacts to an unexpected radio call by immediately descending without evaluating the situation. Which hazardous attitude does this illustrate?",
-    "answers": [
-      "Impulsivity",
-      "Macho",
-      "Resignation",
-      "Anti-authority"
-    ],
+    "answers": ["Impulsivity", "Macho", "Resignation", "Anti-authority"],
     "correctAnswer": "Impulsivity",
     "hint": "The defining feature is acting before thinking, not the content of the action.",
     "points": 1,
@@ -932,12 +917,7 @@
   {
     "prompt": "AC 107-2A, Hazardous Attitudes: Resignation is the attitude of pilots who do not see themselves as making a great deal of difference in what happens to them, and who leave the outcome to luck or to others. Its antidote is, 'I am not helpless, I can make a difference.'\n\nSource: https://www.faa.gov/sites/faa.gov/files/04_phak_ch2.pdf",
     "questionText": "Which hazardous attitude is characterized by a pilot believing that what happens is beyond their control?",
-    "answers": [
-      "Resignation",
-      "Invulnerability",
-      "Macho",
-      "Impulsivity"
-    ],
+    "answers": ["Resignation", "Invulnerability", "Macho", "Impulsivity"],
     "correctAnswer": "Resignation",
     "hint": "The pilot has given up on influencing the outcome.",
     "points": 1,
@@ -962,12 +942,7 @@
   {
     "prompt": "AC 107-2A, Risk Management: External pressures are the influences outside the flight itself that create a sense of urgency — a client waiting, a schedule to meet, the cost of returning another day. They are hazardous because they push a decision toward flying regardless of the other three PAVE categories.\n\nSource: https://www.faa.gov/sites/faa.gov/files/04_phak_ch2.pdf",
     "questionText": "A client is waiting on site and the weather is marginal. Which PAVE category does the client's presence fall under?",
-    "answers": [
-      "External pressures",
-      "Pilot",
-      "Aircraft",
-      "enVironment"
-    ],
+    "answers": ["External pressures", "Pilot", "Aircraft", "enVironment"],
     "correctAnswer": "External pressures",
     "hint": "The client is not part of the pilot, the aircraft, or the weather, but still bears on the decision.",
     "points": 1,
@@ -1037,12 +1012,7 @@
   {
     "prompt": "AIM 2-3-3: A runway is numbered for its magnetic alignment. The runway number is the whole number nearest one-tenth the magnetic azimuth of the centerline of the runway, measured clockwise from magnetic north, so a runway aligned 088 degrees magnetic is numbered 9.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html",
     "questionText": "A runway is aligned with a magnetic heading of 176 degrees. What is its runway number?",
-    "answers": [
-      "18",
-      "17",
-      "175",
-      "36"
-    ],
+    "answers": ["18", "17", "175", "36"],
     "correctAnswer": "18",
     "hint": "Take one-tenth of the magnetic azimuth and round to the nearest whole number.",
     "points": 1,
@@ -2132,12 +2102,7 @@
   {
     "prompt": "14 CFR 48.100: Registration under part 48 is not permanent.\n\nSource: https://www.ecfr.gov/current/title-14/section-48.100",
     "questionText": "How long is a small unmanned aircraft's certificate of registration valid under 14 CFR part 48 before it must be renewed?",
-    "answers": [
-      "3 years",
-      "1 year",
-      "24 calendar months",
-      "5 years"
-    ],
+    "answers": ["3 years", "1 year", "24 calendar months", "5 years"],
     "correctAnswer": "3 years",
     "hint": "It is longer than the interval for recurrent training.",
     "points": 1,
@@ -2188,5 +2153,970 @@
     "points": 1,
     "domain": "Regulations",
     "explanation": "48.25(b) requires registration by the owner in the owner's legal name, unless the owner is under 13, in which case a person at least 13 years of age must register it. The minimum age of 16 applies to the remote pilot certificate."
+  },
+  {
+    "prompt": "14 CFR 3.403: False statements about FAA certificates and records are covered by one rule, in part 3, that applies to part 107 as well.\n\nSource: https://www.ecfr.gov/current/title-14/section-3.403",
+    "questionText": "A remote pilot intentionally makes a false entry in a record used to show compliance with part 107. What may the FAA do?",
+    "answers": [
+      "Suspend or revoke the certificate, or seek a civil penalty",
+      "Issue a warning only, unless the false entry led to an accident",
+      "Require a new knowledge test, but leave the certificate in force",
+      "Nothing, unless the record was formally submitted to the FAA"
+    ],
+    "correctAnswer": "Suspend or revoke the certificate, or seek a civil penalty",
+    "hint": "The rule covers records that are kept as well as records that are sent in.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "3.403(d) makes an intentionally false statement a basis for denying, suspending, or revoking a certificate, or for a civil penalty. 3.403(a)(2) covers any document kept, made, or used to show compliance, so it does not matter that the record was never sent to the FAA. This rule moved to part 3 in 2025; section 107.5 is now reserved."
+  },
+  {
+    "prompt": "14 CFR 107.150: One small unmanned aircraft can qualify for more than one operations-over-people category, for example by changing its flight mode.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.150",
+    "questionText": "What must be true of an aircraft that is eligible for two operations-over-people categories in different modes?",
+    "answers": [
+      "The mode is fixed at the factory and can never be changed",
+      "A second remote pilot confirms the mode before each flight",
+      "The aircraft meets the Category 4 airworthiness requirements",
+      "The remote pilot cannot switch between modes by accident"
+    ],
+    "correctAnswer": "The remote pilot cannot switch between modes by accident",
+    "hint": "Think about what would happen if the mode changed over a crowd.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.150 allows eligibility for one or more categories as long as the remote pilot in command cannot inadvertently switch between modes or configurations. Changing modes on purpose is allowed. The operating instructions must explain how to check and change the mode."
+  },
+  {
+    "prompt": "14 CFR 107.140: Part 107 sets no general maintenance log, but Category 4 aircraft are different: their maintenance records must be kept.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.140",
+    "questionText": "A repair is completed on a Category 4 aircraft, and the work is not repeated or superseded. How long must the record of it be kept?",
+    "answers": [
+      "90 days from when the work is completed",
+      "2 years from when the work is completed",
+      "1 year from when the work is completed",
+      "30 days after the aircraft is next flown"
+    ],
+    "correctAnswer": "1 year from when the work is completed",
+    "hint": "It is the same length of time as the bar on applicants who cheat on a knowledge test.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.140(c)(4)(i) requires records of maintenance, preventive maintenance, and alterations to be kept for 1 year from completion, or until the work is repeated or superseded. Records of life-limited parts, airworthiness directives, and inspection status last longer: they are kept and transferred with the aircraft when it is sold."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.11.2.3: Some aircraft were built before the operations-over-people rule took effect and were sold without a category label.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A remote pilot wants to fly an older, unlabeled aircraft over people under Category 2. What must be done first?",
+    "answers": [
+      "Apply for a waiver, because aircraft built before the rule cannot qualify",
+      "Confirm it is on an FAA-accepted declaration of compliance, then label it",
+      "Weigh it, and label it as Category 2 if it is lighter than 0.55 pounds",
+      "Nothing, because aircraft built before the rule do not have to be labeled"
+    ],
+    "correctAnswer": "Confirm it is on an FAA-accepted declaration of compliance, then label it",
+    "hint": "A label only reports eligibility. Something else has to establish it.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "For an aircraft made before the rule, or otherwise unlabeled, the remote pilot must determine whether it is listed on an FAA-accepted declaration of compliance. If it is eligible, the pilot labels it under 107.135. The 0.55-pound limit belongs to Category 1."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 5.7.2.2: Section 107.29 sets a lighting requirement, but only for certain times of day.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Does part 107 require anti-collision lighting for a flight at noon in clear weather?",
+    "answers": [
+      "Yes, it is required on every part 107 flight",
+      "No, but the remote pilot may choose to use it",
+      "Yes, if any part of the flight is above 200 feet AGL",
+      "No, and the lighting must be off during daylight"
+    ],
+    "correctAnswer": "No, but the remote pilot may choose to use it",
+    "hint": "The rule names night and civil twilight.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.29 requires lighting at night and during civil twilight, and is silent on daytime. AC 107-2A says lighting is generally not effective at preventing collisions in daylight, but leaves the remote pilot free to use it."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 5.2.3: In an automated flight, the autopilot on board follows a flight plan loaded from the control station.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "What must the remote pilot in command be able to do during an automated flight?",
+    "answers": [
+      "Change the route or altitude, or command an immediate landing",
+      "Keep both hands on the flight controls for the whole operation",
+      "Reload the original flight plan if the aircraft drifts off course",
+      "Supervise several aircraft at once, if each follows its own plan"
+    ],
+    "correctAnswer": "Change the route or altitude, or command an immediate landing",
+    "hint": "Automation flies the plan. Someone still has to be able to overrule it.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.19(e) requires the remote pilot in command to be able to direct the aircraft, and AC 107-2A applies that to automation: the pilot must be able to change routing or altitude, or command a landing. That can be done with the sticks or with a command. Automation does not lift the one-aircraft limit in 107.35."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 5.15: Part 107 permits a small unmanned aircraft to carry property for payment, within limits.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A company is paid to carry a customer's parts by small unmanned aircraft under part 107. Which limit applies to the route?",
+    "answers": [
+      "It must stay entirely over private land",
+      "It must be no longer than 5 nautical miles",
+      "It must begin and end at a public airport",
+      "It must stay entirely within one State"
+    ],
+    "correctAnswer": "It must stay entirely within one State",
+    "hint": "The limit is about a boundary, not a distance.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A says paid transport must occur wholly within the bounds of a single State. The flight must also stay within visual line of sight, which cannot be waived for this purpose, and the aircraft and its load together must weigh less than 55 pounds."
+  },
+  {
+    "prompt": "14 CFR 107.29: Civil twilight begins and ends at set times, and the lighting requirement follows them.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.29",
+    "questionText": "Official sunset in Ohio is 7:40 p.m. An aircraft has no anti-collision lighting. By what time must it be on the ground?",
+    "answers": ["8:10 p.m.", "7:10 p.m.", "7:40 p.m.", "8:40 p.m."],
+    "correctAnswer": "7:40 p.m.",
+    "hint": "Ask when the requirement starts, not when it gets dark.",
+    "points": 1,
+    "domain": "Night operations",
+    "explanation": "107.29(c)(2) starts evening civil twilight at official sunset and ends it 30 minutes later, outside Alaska. 107.29(b) requires anti-collision lighting for that whole period, so an unlit aircraft has to be down by sunset. At 8:10 p.m. twilight ends and night begins, and the lighting is still required."
+  },
+  {
+    "prompt": "14 CFR 107.115: Before a Category 2 flight over people, the remote pilot has checks to make that go beyond an ordinary preflight inspection.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.115",
+    "questionText": "What must a remote pilot confirm before flying an aircraft over people under Category 2?",
+    "answers": [
+      "It has an airworthiness certificate and an FAA-approved Flight Manual",
+      "It weighs 0.55 pounds or less, including its battery and any payload",
+      "It is labeled for Category 2 and on an accepted declaration of compliance",
+      "It has been inspected by an FAA inspector within the last 12 months"
+    ],
+    "correctAnswer": "It is labeled for Category 2 and on an accepted declaration of compliance",
+    "hint": "One check is made on the aircraft itself, the other in an FAA list.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.115(a) requires an aircraft that is eligible, listed on an FAA-accepted declaration of compliance, and labeled for Category 2. An airworthiness certificate is the Category 4 route, and 0.55 pounds is the Category 1 limit."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.14: A flight can be both over people and at night. Each has its own rule.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "An aircraft is eligible for Category 2 operations over people. May it be flown over people at night?",
+    "answers": [
+      "No, flight over people is limited to daylight hours",
+      "Yes, if the night operation requirements are also met",
+      "Yes, but only if everyone below wears reflective clothing",
+      "No, only Category 4 aircraft may fly over people at night"
+    ],
+    "correctAnswer": "Yes, if the night operation requirements are also met",
+    "hint": "Neither rule cancels the other.",
+    "points": 1,
+    "domain": "Night operations",
+    "explanation": "AC 107-2A says the categories and their restrictions do not change at night. The operation has to satisfy 107.39 for flight over people and 107.29 for night, including anti-collision lighting and a knowledge test or training completed after April 6, 2021."
+  },
+  {
+    "prompt": "14 CFR 107.115: Flight over an outdoor crowd is restricted in every category, but the restriction is not the same in each.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.115",
+    "questionText": "An aircraft eligible for Category 2 will hover over the crowd at an outdoor concert. What does part 107 require?",
+    "answers": [
+      "The flight must meet the remote identification broadcast rules",
+      "The crowd must be told in advance that an aircraft will fly over",
+      "The aircraft must stay at least 100 feet above the tallest person",
+      "The organizer must give written consent for everyone attending"
+    ],
+    "correctAnswer": "The flight must meet the remote identification broadcast rules",
+    "hint": "The condition comes from 14 CFR part 89.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.115(b) prohibits sustained flight over an open-air assembly unless the operation meets 89.110 or 89.115(a), which are the standard remote identification and broadcast module options. Notice to people below matters for closed- or restricted-access sites, and does not satisfy this rule."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.3.6.4: The FAA does not define an open-air assembly in the rules. The remote pilot must judge each site before flying.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Which place is most likely to be treated as an open-air assembly of people?",
+    "answers": [
+      "A park where a few families are having picnics",
+      "A parking lot with shoppers walking to their cars",
+      "A path with people walking and riding bicycles",
+      "A street lined with spectators for a parade"
+    ],
+    "correctAnswer": "A street lined with spectators for a parade",
+    "hint": "Consider how densely people are gathered.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A describes open-air assemblies as dense gatherings in the open and lists parades, concerts, and sporting events as examples. People leaving a shopping center, small groups in a park, and people on a bike path are listed as less likely to count. The decision is made case by case."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.3.1: Many remote pilots keep a set distance from people who are not part of the operation.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "What minimum horizontal distance from uninvolved people does part 107 set?",
+    "answers": [
+      "25 feet, or 50 feet if the aircraft is over 10 pounds",
+      "100 feet, unless each person has given consent",
+      "500 feet, the same as the distance below clouds",
+      "None; the remote pilot judges a safe distance"
+    ],
+    "correctAnswer": "None; the remote pilot judges a safe distance",
+    "hint": "The rule restricts flight over people. Look at what it says about flight near them.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A says part 107 does not impose a specific stand-off distance. The remote pilot may choose one, and should consider the aircraft's performance, wind, terrain, likely failures, and their own skill, then adjust it as conditions change."
+  },
+  {
+    "prompt": "14 CFR 107.145: The rule for flight over people in moving vehicles gives Category 1, 2, and 3 aircraft two options. One depends on where the vehicles are.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.145",
+    "questionText": "A Category 2 aircraft will hover over trucks moving inside a fenced quarry with controlled entry. What makes this allowed?",
+    "answers": [
+      "The trucks have hard roofs that would stop a falling aircraft",
+      "The trucks are moving more slowly than 15 miles per hour",
+      "People in the trucks are on notice that it may fly over them",
+      "The quarry is outside controlled airspace and city limits"
+    ],
+    "correctAnswer": "People in the trucks are on notice that it may fly over them",
+    "hint": "At a site like this, what people have been told is what counts.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.145(b)(1) allows flight over moving vehicles, including sustained flight, if the aircraft stays within or over a closed- or restricted-access site and everyone in a moving vehicle there is on notice. A roof matters only for a stationary vehicle, under 107.39(b)."
+  },
+  {
+    "prompt": "AC 107-2A, paragraphs 8.4.4 and 8.4.5: The operating instructions for a Category 2 or 3 aircraft say which changes to it are allowed.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A pilot fits propellers that the operating instructions of a Category 3 aircraft do not allow. What is the result?",
+    "answers": [
+      "It may still fly over people under Category 3 if the pilot relabels it",
+      "It may not fly over people under Category 3 without a new declaration",
+      "It drops to Category 2 and may fly over people under those rules instead",
+      "It may not be flown at all under part 107 until the FAA has inspected it"
+    ],
+    "correctAnswer": "It may not fly over people under Category 3 without a new declaration",
+    "hint": "Eligibility was granted to the aircraft as it was declared.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A says a modification not permitted by the operating instructions makes the aircraft ineligible, and that a new declaration of compliance is needed before Category 2 or 3 operations. The label has to follow eligibility; it cannot create it. Flights that are not over people are not affected by this rule."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.3.6.6: A Category 3 aircraft may be flown over people at a closed- or restricted-access site. Someone has to keep the site closed.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Who is responsible for making sure no one wanders into a closed- or restricted-access site during the flight?",
+    "answers": [
+      "The remote pilot",
+      "The property owner",
+      "The aircraft maker",
+      "The local police"
+    ],
+    "correctAnswer": "The remote pilot",
+    "hint": "It is the same person who is the final authority for the flight.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A makes remote pilots responsible for ensuring that no inadvertent or unauthorized access occurs. Fences, barricades, and monitoring staff can do it, and so can natural barriers such as a river or a cliff."
+  },
+  {
+    "prompt": "14 CFR 107.120: A Category 2 or 3 aircraft comes with remote pilot operating instructions, and the rule sets what they must cover.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.120",
+    "questionText": "Which subject must the operating instructions for a Category 2 aircraft address?",
+    "answers": [
+      "Modifications that do not affect eligibility",
+      "Airports where the aircraft may be operated",
+      "Insurance needed for flight over people",
+      "Sample questions for the recurrent training"
+    ],
+    "correctAnswer": "Modifications that do not affect eligibility",
+    "hint": "The instructions exist to keep the aircraft within its declared category.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.120(b)(2) requires a system description with limitations and declared categories, the modifications that will not change the aircraft's ability to meet the requirements, and how to verify and change any variable mode. The instructions must be made available on sale or transfer."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.12.1: Some aircraft qualify for an operations-over-people category only with a particular part fitted, and that part may be sold separately.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "An aircraft was declared compliant with a parachute fitted. The parachute is supplied separately. Where must a pilot be told to attach it?",
+    "answers": [
+      "On the certificate of aircraft registration",
+      "In the Chart Supplement for the local area",
+      "On the pilot's remote pilot certificate",
+      "In the remote pilot operating instructions"
+    ],
+    "correctAnswer": "In the remote pilot operating instructions",
+    "hint": "Look for the document that describes the system and its limitations.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A says that if a component is needed to meet the Category 2 or 3 safety requirements and is provided separately, the operating instructions must clearly identify it. Without that part the aircraft is not in the configuration that was declared."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.4.2: Not every aircraft comes from a manufacturer. Some are built from parts bought one by one.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A remote pilot builds an aircraft from separately bought parts and wants to fly it over people under Category 2. Who must submit the declaration of compliance?",
+    "answers": [
+      "The maker of the flight controller",
+      "The shop that sold the airframe",
+      "The remote pilot who built it",
+      "No one, because it is home-built"
+    ],
+    "correctAnswer": "The remote pilot who built it",
+    "hint": "Ask who is responsible for the finished aircraft.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A treats a person who builds an aircraft from separate parts as the applicant, who must submit a declaration of compliance before Category 2 or 3 operations. The makers of the individual parts have not declared anything about the finished aircraft."
+  },
+  {
+    "prompt": "14 CFR 107.160: The FAA can withdraw a declaration of compliance after accepting it, for example over an unresolved safety issue.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.160",
+    "questionText": "The FAA rescinds the declaration of compliance that lists a remote pilot's aircraft. What does 14 CFR 107.160 say about that aircraft?",
+    "answers": [
+      "It may be operated over people for another 30 calendar days",
+      "It may not be operated while the declaration is rescinded",
+      "It may be operated over people if the label is still legible",
+      "It may be operated over people only under Category 1 rules"
+    ],
+    "correctAnswer": "It may not be operated while the declaration is rescinded",
+    "hint": "The rule is written more broadly than flight over people.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.160(d)(1) says no person may operate an aircraft identified on a rescinded declaration while it is rescinded. The 30 calendar days in the same section is the time given to the holder of the declaration to answer a proposed rescission."
+  },
+  {
+    "prompt": "14 CFR 107.140: Category 4 aircraft have maintenance rules that the other categories do not, including who may do the work.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.140",
+    "questionText": "Who may perform maintenance on a Category 4 aircraft under 14 CFR 107.140?",
+    "answers": [
+      "Only a mechanic who holds an FAA airframe and powerplant rating",
+      "A person with the knowledge, skill, and equipment for the work",
+      "Only the manufacturer, or a repair station the manufacturer names",
+      "Any person with a remote pilot certificate and recurrent training"
+    ],
+    "correctAnswer": "A person with the knowledge, skill, and equipment for the work",
+    "hint": "The test is ability, not a particular certificate.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.140(c)(1)(ii) requires the owner to ensure that the person doing the work has the knowledge, skill, and appropriate equipment. The work must also follow the manufacturer's current maintenance manual or other methods acceptable to the FAA. No mechanic certificate is named."
+  },
+  {
+    "prompt": "14 CFR 107.155: A means of compliance is the method used to show that an aircraft is safe enough for Category 2 or 3.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.155",
+    "questionText": "What must a means of compliance for Category 2 or Category 3 consist of?",
+    "answers": [
+      "Test, analysis, or inspection",
+      "Flight hours without an accident",
+      "A written promise by the maker",
+      "Approval by local authorities"
+    ],
+    "correctAnswer": "Test, analysis, or inspection",
+    "hint": "It has to produce evidence about the aircraft itself.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.155(a) requires the means of compliance to consist of test, analysis, or inspection. The FAA must accept it before anyone can rely on it in a declaration of compliance."
+  },
+  {
+    "prompt": "14 CFR 107.120 and 107.130: Categories 2 and 3 are each limited by how severe an injury the aircraft could cause, measured in foot-pounds of kinetic energy.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.130",
+    "questionText": "Tests show an aircraft could cause an injury equal to a transfer of 18 foot-pounds. It meets every other requirement. Which category fits?",
+    "answers": [
+      "Category 2, but not Category 3",
+      "Both Category 2 and Category 3",
+      "Neither Category 2 nor Category 3",
+      "Category 3, but not Category 2"
+    ],
+    "correctAnswer": "Category 3, but not Category 2",
+    "hint": "Compare the figure with each category's limit.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "The injury must stay below 11 foot-pounds for Category 2 and below 25 foot-pounds for Category 3. A result of 18 is over the first limit and under the second."
+  },
+  {
+    "prompt": "14 CFR 107.120 and AC 107-2A, paragraph 8.7: Categories 1, 2, and 3 all have a rule about exposed rotating parts.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.120",
+    "questionText": "Must an aircraft have propeller guards to be eligible for Category 2 operations over people?",
+    "answers": [
+      "Yes, every propeller must be fully enclosed by a guard",
+      "No, the rule on rotating parts covers only Category 1",
+      "No, if its propellers would not lacerate skin on impact",
+      "Yes, unless the people below are wearing hard hats"
+    ],
+    "correctAnswer": "No, if its propellers would not lacerate skin on impact",
+    "hint": "The rule describes an injury to be avoided, not a piece of equipment.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.120(a)(2) bars exposed rotating parts that would lacerate human skin on impact. Guards are one way to meet that. AC 107-2A also describes propellers that flex or break away on impact, as long as an FAA-accepted means of compliance shows that they would not lacerate."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.10.5: Manufacturers stop making models. The declaration of compliance for a Category 2 or 3 aircraft was made while it was in production.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A manufacturer stops making a Category 2 aircraft. What happens to its accepted declaration of compliance?",
+    "answers": [
+      "It ends on the day production is stopped",
+      "It lasts for 2 more years and then expires",
+      "It stays valid unless the FAA rescinds it",
+      "It moves to the aircraft's current owner"
+    ],
+    "correctAnswer": "It stays valid unless the FAA rescinds it",
+    "hint": "Being discontinued is not the same as being unsafe.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A says a declaration of compliance remains valid even for discontinued models, so the aircraft may still fly over people. The FAA may rescind it if an unsafe condition is found. The 2-year period is how long the producer must keep its supporting records."
+  },
+  {
+    "prompt": "14 CFR 89.120: The FAA may authorize flights without remote identification, but only for stated purposes.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.120",
+    "questionText": "For which purpose does 14 CFR 89.120 let the FAA authorize a flight without remote identification?",
+    "answers": [
+      "News photography",
+      "Aeronautical research",
+      "Student instruction",
+      "Package delivery"
+    ],
+    "correctAnswer": "Aeronautical research",
+    "hint": "It is work that studies flight itself.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.120 allows an authorization where the operation is solely for aeronautical research or to show compliance with regulations. Other work needs a standard remote identification aircraft, a broadcast module, or an FAA-recognized identification area."
+  },
+  {
+    "prompt": "14 CFR 89.125: ADS-B Out and remote identification both broadcast an aircraft's position. Part 89 says whether one can stand in for the other.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.125",
+    "questionText": "Can a drone flown under part 107 use ADS-B Out equipment to comply with the remote identification rule?",
+    "answers": [
+      "No, ADS-B Out cannot be used to comply with that rule",
+      "Yes, because it broadcasts the same position information",
+      "Yes, but only when flying in Class B or Class C airspace",
+      "No, unless the pilot also monitors the local CTAF by radio"
+    ],
+    "correctAnswer": "No, ADS-B Out cannot be used to comply with that rule",
+    "hint": "Compare what each system is for, not what it transmits.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.125 says ADS-B Out equipment cannot be used to comply with the remote identification requirements. Separately, 107.53 prohibits operating under part 107 with ADS-B Out in transmit mode unless the FAA authorizes it."
+  },
+  {
+    "prompt": "14 CFR 89.130: Some operators must submit a notice of identification and receive a Confirmation of Identification before flying in the United States.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.130",
+    "questionText": "Which aircraft needs a Confirmation of Identification before it is flown with remote identification in the United States?",
+    "answers": [
+      "A drone bought second-hand from its owner",
+      "A drone fitted with a new broadcast module",
+      "A drone flown at night under part 107 rules",
+      "A civil drone registered in another country"
+    ],
+    "correctAnswer": "A civil drone registered in another country",
+    "hint": "The FAA has no registration record of its own for this aircraft.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.130 applies to foreign registered civil unmanned aircraft. The operator submits a notice of identification, keeps the confirmation at the control station, and shows it to the FAA or law enforcement on request. It is not a form of United States registration."
+  },
+  {
+    "prompt": "14 CFR 89.305 and 89.315: A standard remote identification aircraft and an add-on broadcast module do not send exactly the same information.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.315",
+    "questionText": "Which location does an add-on broadcast module send, besides the location of the aircraft?",
+    "answers": [
+      "The control station",
+      "The nearest airport",
+      "The pilot's address",
+      "The takeoff location"
+    ],
+    "correctAnswer": "The takeoff location",
+    "hint": "The module is attached to the aircraft and knows only where the aircraft has been.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.315 lists the position and altitude of the aircraft and of its takeoff location. The control station's position is required of a standard remote identification aircraft under 89.305, not of a module."
+  },
+  {
+    "prompt": "14 CFR 89.525: Producers must label equipment that meets the remote identification requirements.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.525",
+    "questionText": "Where must the remote identification label for an add-on broadcast module be placed?",
+    "answers": [
+      "On the control station",
+      "On the pilot's certificate",
+      "On the broadcast module",
+      "On the shipping carton"
+    ],
+    "correctAnswer": "On the broadcast module",
+    "hint": "The label belongs to the thing that meets the requirement.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.525(b) requires the label to be permanently affixed to the broadcast module, in English, legible, and prominent. For a standard remote identification aircraft, 89.525(a) puts the label on the aircraft."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 5.9.3: Seeing an aircraft well enough to fly it is harder at night. Visual line of sight still applies.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "At night a remote pilot can see only the aircraft's anti-collision light and relies on telemetry for its attitude and direction. Does this satisfy visual line of sight?",
+    "answers": [
+      "Yes, the light and telemetry together are sufficient",
+      "No, the light and telemetry cannot be relied on alone",
+      "Yes, as long as the light is visible for 3 statute miles",
+      "No, unless the telemetry display is dimmed for night use"
+    ],
+    "correctAnswer": "No, the light and telemetry cannot be relied on alone",
+    "hint": "List what 107.31 says the pilot must be able to determine by eye.",
+    "points": 1,
+    "domain": "Night operations",
+    "explanation": "107.31 requires the pilot to determine the aircraft's location, attitude, altitude, and direction by unaided vision. AC 107-2A says anti-collision lighting, telemetry, or the two combined cannot be solely relied on. The usual answer is to keep the aircraft closer at night."
+  },
+  {
+    "prompt": "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), Chapter 17: Night visual illusions are tested on the knowledge test. This one involves a single light against a dark background.\n\nSource: https://www.faa.gov/sites/faa.gov/files/19_phak_ch17.pdf",
+    "questionText": "A remote pilot stares at one distant, fixed light at night, and it seems to start moving. What is the best way to prevent this illusion?",
+    "answers": [
+      "Keep the eyes moving and scan other objects",
+      "Stare at the light until it appears to settle",
+      "Close one eye and look directly at the light",
+      "Look through binoculars to steady the image"
+    ],
+    "correctAnswer": "Keep the eyes moving and scan other objects",
+    "hint": "The illusion comes from holding the gaze still.",
+    "points": 1,
+    "domain": "Night operations",
+    "explanation": "This is autokinesis. The handbook says it begins after about 8 to 10 seconds of staring at a single light, and that visual scanning is the most important way to prevent it. A light should not be stared at for more than 10 seconds."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 7.3.4: AC 107-2A lists items for a preflight inspection. One of them applies only to flights at night or in civil twilight.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Which preflight check does AC 107-2A list specifically for operations at night or during civil twilight?",
+    "answers": [
+      "The anti-collision light is working",
+      "The compass has been calibrated",
+      "The registration number is legible",
+      "The propellers turn without wobble"
+    ],
+    "correctAnswer": "The anti-collision light is working",
+    "hint": "Think of equipment that is not required at noon.",
+    "points": 1,
+    "domain": "Night operations",
+    "explanation": "AC 107-2A includes a check that the anti-collision light is functioning if operating during civil twilight or at night. The other three are on the same list for every flight. The remote pilot also remains responsible for the light being visible for 3 statute miles."
+  },
+  {
+    "prompt": "Airplane Flying Handbook (FAA-H-8083-3), Chapter 11: The FAA recommends carrying a flashlight on night flights and describes the kind that is preferable.\n\nSource: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/12_afh_ch11.pdf",
+    "questionText": "Why is a flashlight that can produce red light preferable for a pilot at night?",
+    "answers": [
+      "Red light makes every color on a chart easier to read",
+      "Red light can be seen by other aircraft from farther away",
+      "Red light meets the anti-collision lighting requirement",
+      "Red light will not impair the pilot's night vision"
+    ],
+    "correctAnswer": "Red light will not impair the pilot's night vision",
+    "hint": "Consider what a bright white light does to eyes that have adapted to the dark.",
+    "points": 1,
+    "domain": "Night operations",
+    "explanation": "The handbook says red light is non-glaring and will not impair night vision. White light is for the preflight inspection. Red light has a drawback: it distorts colors on charts. A handheld flashlight has nothing to do with the lighting that 107.29 requires on the aircraft."
+  },
+  {
+    "prompt": "FAA Chart Users' Guide, Airspace: Chart line styles and colors show where each class of airspace begins. A remote pilot needs to know which ones mark airspace that starts at the surface.\n\nSource: https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/",
+    "questionText": "A sectional chart shows a dashed magenta line around an airport. What does a flight at 200 feet AGL inside that line require?",
+    "answers": [
+      "Prior ATC authorization, because it is Class D at the surface",
+      "No authorization, because Class E starts at 700 feet AGL there",
+      "Prior ATC authorization, because it is Class E at the surface",
+      "No authorization, because the airport there has no control tower"
+    ],
+    "correctAnswer": "Prior ATC authorization, because it is Class E at the surface",
+    "hint": "Dashed blue and dashed magenta mark two different classes, and both start at the ground.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "A dashed magenta line marks Class E airspace that begins at the surface, and 107.41 requires authorization within the surface area of Class E designated for an airport. Class D is a dashed blue line. A Class E floor of 700 feet AGL is shown by a magenta vignette, a soft shaded band."
+  },
+  {
+    "prompt": "FAA Chart Users' Guide, Airspace: Each sector of Class C airspace is marked with its ceiling and its floor.\n\nSource: https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/",
+    "questionText": "A Class C sector on a sectional chart is marked with 41 above a line and 12 below it, in magenta. What does this mean?",
+    "answers": [
+      "Class C there extends from 1,200 to 4,100 feet AGL",
+      "Class C there extends from 1,200 to 4,100 feet MSL",
+      "Class C there extends from 120 to 410 feet MSL",
+      "Class C there extends from the surface to 4,112 feet MSL"
+    ],
+    "correctAnswer": "Class C there extends from 1,200 to 4,100 feet MSL",
+    "hint": "Two zeros are left off each figure, and the reference is not the ground.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The chart gives ceiling and floor in hundreds of feet above mean sea level, with the last two zeros omitted. Below 1,200 feet MSL in this sector you are under the Class C shelf, so compare that figure with the elevation of the ground at your site."
+  },
+  {
+    "prompt": "FAA Chart Users' Guide, Terrain and Obstructions: Each quadrant of a sectional chart carries a large figure and a smaller one beside it, called the Maximum Elevation Figure.\n\nSource: https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/",
+    "questionText": "A quadrant on a sectional chart shows a large 2 followed by a smaller 7. What does this tell a remote pilot?",
+    "answers": [
+      "The highest terrain there, not counting towers, is at 2,700 feet MSL",
+      "The highest feature there, towers included, is up to 2,700 feet MSL",
+      "The tallest tower there extends to 2,700 feet above the ground below",
+      "The lowest altitude allowed for aircraft in the area is 2,700 feet MSL"
+    ],
+    "correctAnswer": "The highest feature there, towers included, is up to 2,700 feet MSL",
+    "hint": "The figure covers more than the ground, and it is not an operating limit.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The Maximum Elevation Figure represents the highest elevation in the quadrant, including terrain and obstacles such as towers and trees. It is in feet above mean sea level, rounded up to the next 100 feet, with the last two digits omitted."
+  },
+  {
+    "prompt": "FAA Chart Users' Guide, Terrain and Obstructions: Two heights are printed beside many towers on a sectional chart, one of them in parentheses.\n\nSource: https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/",
+    "questionText": "A tower on a sectional chart is labeled 1549 with (649) beneath it. How tall is the tower above the ground?",
+    "answers": ["649 feet", "900 feet", "1,549 feet", "2,198 feet"],
+    "correctAnswer": "649 feet",
+    "hint": "One figure is measured from sea level and the other from the base of the tower.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The figure in parentheses is the height above ground level, 649 feet. The upper figure, 1,549 feet, is the elevation of the top above mean sea level. The difference, 900 feet, is the elevation of the ground at the base."
+  },
+  {
+    "prompt": "AIM 7-6-4: Tall radio and television towers are often held up by guy wires that are very hard to see.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "How far horizontally does the AIM say pilots should stay from skeletal structures such as antenna towers?",
+    "answers": [
+      "At least 1,500 feet",
+      "At least 500 feet",
+      "At least 200 feet",
+      "At least 2,000 feet"
+    ],
+    "correctAnswer": "At least 2,000 feet",
+    "hint": "The distance is greater than the reach of the wires.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "Guy wires can extend about 1,500 feet horizontally from a structure, so the AIM says to avoid skeletal structures by at least 2,000 feet. The advice is written for crewed aircraft. A remote pilot who must work closer needs to locate every wire first."
+  },
+  {
+    "prompt": "FAA Chart Users' Guide, Airspace: The ceiling of Class D airspace is printed in hundreds of feet above mean sea level. A minus sign in front of the figure changes its meaning.\n\nSource: https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/",
+    "questionText": "Class D airspace on a sectional chart is marked with the figure -30. What does this mean?",
+    "answers": [
+      "It extends from the surface up to and including exactly 3,000 feet MSL",
+      "It begins 3,000 feet below the floor of the airspace directly above it",
+      "It extends from the surface up to, but not including, 3,000 feet MSL",
+      "It begins at 3,000 feet MSL and does not extend down to the surface"
+    ],
+    "correctAnswer": "It extends from the surface up to, but not including, 3,000 feet MSL",
+    "hint": "The minus sign settles which airspace the exact boundary altitude belongs to.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The minus means \"from surface to, but not including,\" so 3,000 feet MSL itself is outside this Class D area. A part 107 flight inside the area needs prior ATC authorization under 107.41."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 5.19: Section 107.23 prohibits careless or reckless operation, and AC 107-2A gives an example of what that can mean for a small unmanned aircraft.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Which action is closest to the example of careless or reckless operation in AC 107-2A?",
+    "answers": [
+      "Ignoring gusty wind while flying near buildings in a crowded city",
+      "Landing early because the battery is draining faster than was planned",
+      "Asking a visual observer to watch for traffic while the pilot flies",
+      "Flying at 350 feet AGL over an empty field in Class G airspace"
+    ],
+    "correctAnswer": "Ignoring gusty wind while flying near buildings in a crowded city",
+    "hint": "Look for the choice where a known risk to other people is left out of the plan.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "AC 107-2A says careless or reckless operation may consist of failing to consider weather conditions near structures, trees, or rolling terrain in a densely populated area. The other choices reduce risk or stay within the limits of part 107."
+  },
+  {
+    "prompt": "AC 107-2A, Figure 8-2: The sample operating instructions in AC 107-2A have a section on optional components, such as a different camera.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Under the sample instructions in AC 107-2A, which replacement camera may be fitted to an aircraft that will fly over people under Category 2?",
+    "answers": [
+      "Any camera that weighs no more than the original one",
+      "Any camera sold by the manufacturer of the aircraft",
+      "One that the remote pilot has tested in a safe area",
+      "One listed in the remote pilot operating instructions"
+    ],
+    "correctAnswer": "One listed in the remote pilot operating instructions",
+    "hint": "Eligibility rests on the configurations that were declared, not on weight or brand.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "The sample allows only a pre-approved camera listed in the operating instructions, and no other payload unless it is listed there too. Fitting anything else makes the aircraft ineligible to fly over people under Category 2 or 3."
+  },
+  {
+    "prompt": "AIM 7-6-4: Charts and warning lights help with obstacles, but they do not cover every one at the heights where small unmanned aircraft fly.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "What does the AIM say about power lines and towers at or below 200 feet AGL?",
+    "answers": [
+      "All are charted, but only some are lighted",
+      "All are lighted, but only some are charted",
+      "Many are not marked, lighted, or charted",
+      "Most are removed if they are not in use"
+    ],
+    "correctAnswer": "Many are not marked, lighted, or charted",
+    "hint": "Consider what you would miss by checking only the chart.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The AIM warns that at and below 200 feet AGL there are numerous power lines and towers that are not marked, lighted, or charted as obstructions. A site survey is the way to find them. New obstructions may also be missing from a current chart."
+  },
+  {
+    "prompt": "AIM 7-6-1: The AIM lists the 10 most frequent causes of general aviation accidents that involve the pilot in command.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "Which of these is on the AIM list of the most frequent causes of general aviation accidents?",
+    "answers": [
+      "Failure of the aircraft radio",
+      "Inadequate preflight planning",
+      "Errors by air traffic control",
+      "Out-of-date aircraft software"
+    ],
+    "correctAnswer": "Inadequate preflight planning",
+    "hint": "The list is about what pilots do or fail to do.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "Inadequate preflight preparation or planning is on the list, along with failure to see and avoid objects or obstructions and improper inflight decisions. All ten are pilot actions, which means that the pilot can prevent them."
+  },
+  {
+    "prompt": "AIM 7-6-5: Unmanned free balloons, such as weather balloons, share the airspace with other aircraft.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "Why does the AIM advise never flying beneath an unmanned free balloon?",
+    "answers": [
+      "Gas leaking from the balloon can stop an electric motor in flight",
+      "Equipment or a wire hanging below it may be impossible to see",
+      "The balloon always descends quickly after it reaches its peak height",
+      "The airspace below a balloon is restricted until the balloon lands"
+    ],
+    "correctAnswer": "Equipment or a wire hanging below it may be impossible to see",
+    "hint": "Think about what a balloon carries, and where.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "Most of these balloons trail a suspension device with a payload, a wire antenna, or both. The AIM says these may be invisible until the aircraft is close, so aircraft should stay well clear and not fly below them."
+  },
+  {
+    "prompt": "AIM 7-6-11: A pilot with a problem sometimes asks another aircraft to fly close and look for damage. The AIM covers how this should be handled.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "During an airborne inspection by another aircraft, what must the pilot of the aircraft with the problem do?",
+    "answers": [
+      "Keep control of the situation and of the aircraft's safety",
+      "Hand over all decisions to the pilot of the other aircraft",
+      "Fly as slowly as possible until the inspection is completed",
+      "Turn off the radio so that the other pilot can concentrate"
+    ],
+    "correctAnswer": "Keep control of the situation and of the aircraft's safety",
+    "hint": "Help from another aircraft does not change who is in command.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The AIM says close inflight inspection is uniquely hazardous, and that the pilot in command of the aircraft with the problem must not relinquish control of the situation or jeopardize its safety. Part 107 has a parallel rule: 107.37(b) bars flying so close to another aircraft as to create a collision hazard."
+  },
+  {
+    "prompt": "AIM 7-6-12: An aircraft that flies through rain, snow, or dust can build up an electrical charge. This is called precipitation static.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "Which problem does the AIM link to precipitation static on an aircraft?",
+    "answers": [
+      "Loss of lift caused by ice on the wing surfaces",
+      "Faster engine wear caused by dust in the air intake",
+      "A false reading of altitude caused by falling pressure",
+      "Loss of radio communication and compass errors"
+    ],
+    "correctAnswer": "Loss of radio communication and compass errors",
+    "hint": "The charge has to leave the aircraft somehow. Consider what that would disturb.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "As the charge leaves the aircraft it can interfere with electronics. The AIM lists complete loss of VHF communications and erroneous compass readings among the effects pilots have reported. Static dischargers give the charge an easier path away."
+  },
+  {
+    "prompt": "AIM 7-6-13: Outdoor laser shows and people pointing lasers at aircraft are both a hazard to pilots.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "What does the AIM say laser illumination can do to a pilot's eyes?",
+    "answers": [
+      "Cause harm only within a few hundred feet of the source",
+      "Cause no harm unless the pilot is using binoculars",
+      "Impair vision for a time, even miles from the source",
+      "Improve night vision briefly before it returns to normal"
+    ],
+    "correctAnswer": "Impair vision for a time, even miles from the source",
+    "hint": "Distance gives less protection than people expect.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "The AIM says these lasers can cause temporary vision impairment miles from the actual location, and can also cause permanent eye damage. NOTAMs are issued for known laser events, so check them before a night flight."
+  },
+  {
+    "prompt": "AIM 7-6-16: Smokestacks and cooling towers release hot, fast-rising gas that can upset an aircraft, even when nothing can be seen.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_6.html",
+    "questionText": "A flight must pass near a power plant's smokestacks. Which path does the AIM recommend?",
+    "answers": [
+      "On the downwind side of the stacks",
+      "Directly above the stacks, at 400 feet",
+      "On the upwind side of the stacks",
+      "Between the stacks, at a low speed"
+    ],
+    "correctAnswer": "On the upwind side of the stacks",
+    "hint": "Ask which way the plume is being carried.",
+    "points": 1,
+    "domain": "Airspace classification",
+    "explanation": "Wind carries the plume downwind, so the AIM says to steer clear by flying on the upwind side. A stack with no visible smoke may still be in operation, and turbulence can reach more than 1,000 feet above the top."
+  },
+  {
+    "prompt": "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), Chapter 13: A surface analysis chart and a significant weather prognostic chart can look alike, but they answer different questions.\n\nSource: https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf",
+    "questionText": "A remote pilot wants a chart of weather hazards expected later in the day. Which one should be used?",
+    "answers": [
+      "A surface analysis chart from this hour",
+      "A significant weather prognostic chart",
+      "A sectional chart for the local region",
+      "A station model from the nearest airport"
+    ],
+    "correctAnswer": "A significant weather prognostic chart",
+    "hint": "Look for the word that means a forecast.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "A prognostic chart is a forecast of aviation weather hazards. A surface analysis chart and its station models show current conditions. A sectional chart shows no weather. The handbook says a prognostic chart should be read together with current conditions and local forecasts."
+  },
+  {
+    "prompt": "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), Chapter 13: On a surface analysis chart, each station has a line showing wind direction. Barbs on the line show wind speed.\n\nSource: https://www.faa.gov/sites/faa.gov/files/15_phak_ch13.pdf",
+    "questionText": "A station model shows a wind line with one long barb and one short barb. What is the wind speed?",
+    "answers": ["15 knots", "10 knots", "25 knots", "55 knots"],
+    "correctAnswer": "15 knots",
+    "hint": "The long barb is worth twice as much as the short one.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "A long barb is 10 knots and a short barb is 5 knots, so the total is 15 knots. A pennant would be 50 knots. The line points to the direction from which the wind is blowing."
+  },
+  {
+    "prompt": "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), Chapter 12: The most violent thunderstorms can form a spinning column of air below the cloud base. Its name depends on what it touches.\n\nSource: https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf",
+    "questionText": "A funnel-shaped cloud extends down from a thunderstorm but does not reach the surface. What is it called?",
+    "answers": ["A tornado", "A waterspout", "A roll cloud", "A funnel cloud"],
+    "correctAnswer": "A funnel cloud",
+    "hint": "The more familiar name applies only once it reaches land.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "It is a funnel cloud until it reaches the surface. Over land it then becomes a tornado, and over water a waterspout. The handbook says an aircraft entering a tornado vortex is almost certain to suffer loss of control and structural damage."
+  },
+  {
+    "prompt": "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), Chapter 12: A thunderstorm can be a hazard to an aircraft that is not underneath it.\n\nSource: https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf",
+    "questionText": "A thunderstorm is a few miles away and the sky above the site is clear. Can hail be a hazard at the site?",
+    "answers": [
+      "Yes, but only if the air temperature is below freezing",
+      "No, hail falls only from the center of the storm cloud",
+      "No, hail melts before it can reach the lower altitudes",
+      "Yes, hail can fall in clear air miles from the storm"
+    ],
+    "correctAnswer": "Yes, hail can fall in clear air miles from the storm",
+    "hint": "Strong updrafts can throw things well away from the storm core.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "The handbook says hailstones may fall some distance from the storm core and may be met in clear air several miles from thunderstorm clouds. Hail forms above the freezing level, so it can reach the ground on a warm day."
+  },
+  {
+    "prompt": "Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25), Chapter 12: Fog forms in several ways, and each type has its own favorable conditions.\n\nSource: https://www.faa.gov/sites/faa.gov/files/14_phak_ch12.pdf",
+    "questionText": "Which conditions are most favorable for radiation fog to form?",
+    "answers": [
+      "A cloudy night with a strong, steady wind",
+      "Warm, moist air moving over a cold coast",
+      "A clear night with little or no wind",
+      "A hot afternoon with scattered showers"
+    ],
+    "correctAnswer": "A clear night with little or no wind",
+    "hint": "The ground has to lose heat quickly, and the air has to stay put.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "Radiation fog forms when the ground cools rapidly on a clear, calm night and the air near it reaches its dew point. It often forms in valleys and burns off as the sun warms the ground. Warm, moist air moving over a cold surface makes advection fog instead."
+  },
+  {
+    "prompt": "AIM 7-1: A METAR uses different codes for fog and for mist. The difference is how far you can see.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
+    "questionText": "A METAR reports FG. What does this tell a remote pilot about visibility at the airport?",
+    "answers": [
+      "It is between 5/8 and 3 statute miles",
+      "It is less than 5/8 of a statute mile",
+      "It is more than 3 statute miles in haze",
+      "It is not known, as the sensor has failed"
+    ],
+    "correctAnswer": "It is less than 5/8 of a statute mile",
+    "hint": "The other code, BR, is used when visibility is better than this.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "FG is used only when visibility is less than five-eighths of a mile. At or above that value the report uses BR for mist. Either way, compare the visibility at your own site with the 3 statute mile minimum in 107.51."
+  },
+  {
+    "prompt": "AIM 7-1: Thunderstorms are a danger to aircraft beyond the edge of the cloud.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_1.html",
+    "questionText": "An aircraft is flying in clear air near a thunderstorm. Can lightning strike it?",
+    "answers": [
+      "Yes, an aircraft in the clear near a storm can be struck",
+      "No, lightning strikes only aircraft that are inside a cloud",
+      "No, lightning strikes only aircraft in contact with the ground",
+      "Yes, but only if the aircraft is flying above the freezing level"
+    ],
+    "correctAnswer": "Yes, an aircraft in the clear near a storm can be struck",
+    "hint": "Being outside the cloud is not the same as being outside its reach.",
+    "points": 1,
+    "domain": "Weather sources",
+    "explanation": "The AIM says lightning can strike aircraft flying in the clear in the vicinity of a thunderstorm. A strike can damage communication and navigation equipment. The remote pilot is standing in the open as well, which is another reason to land early."
+  },
+  {
+    "prompt": "AIM 4-2-4: A remote pilot listening to the CTAF will hear crewed aircraft identify themselves by type and registration number.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html",
+    "questionText": "On the CTAF, a remote pilot hears \"Bonanza Six Five Five Golf.\" What does this identify?",
+    "answers": [
+      "An aircraft type and its registration, N655G",
+      "An airline name and its flight number, 655G",
+      "An airport name and the runway in use, 655",
+      "A pilot's name and altitude, 6,550 feet"
+    ],
+    "correctAnswer": "An aircraft type and its registration, N655G",
+    "hint": "One letter at the start of the registration is not spoken.",
+    "points": 1,
+    "domain": "Radio procedures",
+    "explanation": "Pilots state the aircraft type, model, or manufacturer, then the numbers and letters of the registration. When the type or manufacturer is stated, the prefix N is dropped. Knowing the type tells you what to look for in the sky."
+  },
+  {
+    "prompt": "AIM 4-2-7: Letters are spoken as words on aviation frequencies, so that similar sounds are not confused.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html",
+    "questionText": "A remote pilot monitoring the CTAF hears an aircraft end its call sign with \"Quebec Papa.\" Which letters are these?",
+    "answers": ["K and B", "C and P", "Q and B", "Q and P"],
+    "correctAnswer": "Q and P",
+    "hint": "Each word begins with the letter it stands for.",
+    "points": 1,
+    "domain": "Radio procedures",
+    "explanation": "In the ICAO phonetic alphabet, Quebec is Q and Papa is P. B is Bravo, C is Charlie, and K is Kilo. Quebec is pronounced keh-beck, which is why it can be mistaken for a K."
+  },
+  {
+    "prompt": "AIM 2-3-15: Some parts of an airport are Security Identification Display Areas, or SIDAs.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_3.html",
+    "questionText": "A remote pilot is hired to inspect a roof inside an airport's SIDA. What is needed to enter the area?",
+    "answers": [
+      "A remote pilot certificate, and a reflective safety vest",
+      "An ATC airspace authorization for the time of the flight",
+      "Authorization, and proper identification on display",
+      "A radio tuned to the ground control frequency in use"
+    ],
+    "correctAnswer": "Authorization, and proper identification on display",
+    "hint": "Permission to use the airspace is not permission to walk through the gate.",
+    "points": 1,
+    "domain": "Airport operations",
+    "explanation": "The AIM says movement through or into a SIDA is prohibited without authorization and proper identification being displayed. Neither a remote pilot certificate nor an airspace authorization provides that access. The airport authority can say where the boundaries are."
+  },
+  {
+    "prompt": "AIM 7-5-3: The FAA collects reports of aircraft hitting birds and other animals, and uses them to reduce the hazard at airports.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap7_section_5.html",
+    "questionText": "A small unmanned aircraft hits a bird. There is no injury and no damage to property. What does the AIM urge the pilot to do?",
+    "answers": [
+      "Report it to the local police department",
+      "Report it on the FAA wildlife strike form",
+      "File an accident report with the NTSB",
+      "Nothing, unless the bird is protected"
+    ],
+    "correctAnswer": "Report it on the FAA wildlife strike form",
+    "hint": "The question is about data on animals, not about injury or damage.",
+    "points": 1,
+    "domain": "Airport operations",
+    "explanation": "The AIM urges pilots to report any bird or other wildlife strike on FAA Form 5200-7. This is separate from the safety event report in 107.9, which is required only for a serious injury, a loss of consciousness, or damage to other property over $500."
+  },
+  {
+    "prompt": "AIM 2-1-9: A rotating beacon shows where an airport is at night, and its colors show what kind of airport it is.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_1.html",
+    "questionText": "At night a remote pilot sees a beacon flashing white and yellow. What does it mark?",
+    "answers": [
+      "A lighted land airport",
+      "A lighted seaplane base",
+      "A lighted heliport",
+      "A military airport"
+    ],
+    "correctAnswer": "A lighted seaplane base",
+    "hint": "Green would point to somewhere with a runway on land.",
+    "points": 1,
+    "domain": "Airport operations",
+    "explanation": "White and yellow marks a lighted water airport. White and green marks a lighted land airport, and green, yellow, and white marks a heliport. A military airport flashes two quick whites between greens. Any of them means crewed aircraft may be flying low nearby."
+  },
+  {
+    "prompt": "FAA SAFO 15010: A remote pilot traveling to a job by airline often carries spare lithium batteries for the aircraft.\n\nSource: https://www.faa.gov/sites/faa.gov/files/other_visit/aviation_industry/airline_operators/airline_safety/SAFO15010.pdf",
+    "questionText": "How must a passenger carry spare lithium batteries on an airline flight?",
+    "answers": [
+      "In carry-on baggage, with each one protected from short circuit",
+      "In checked baggage, with each one wrapped in its own clothing",
+      "In checked baggage, provided that each one is fully discharged",
+      "In either kind of baggage, if all are packed together in one box"
+    ],
+    "correctAnswer": "In carry-on baggage, with each one protected from short circuit",
+    "hint": "The crew can only deal with a battery fire that they can reach.",
+    "points": 1,
+    "domain": "Maintenance",
+    "explanation": "Spare lithium batteries are prohibited in checked baggage, including bags checked at the gate. Each must be protected from short circuit, for example by taping the terminals or using a separate pouch. Size limits also apply, so check the watt-hour rating of drone batteries with the airline."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph B.5: AC 107-2A lists improper charging among the causes of lithium battery fires.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "What does AC 107-2A advise a remote pilot to follow for safe handling and use of lithium batteries, including charging?",
+    "answers": [
+      "The local fire department's schedule",
+      "The recurrent training certificate",
+      "The airport's fuel handling rules",
+      "The manufacturer's recommendations"
+    ],
+    "correctAnswer": "The manufacturer's recommendations",
+    "hint": "The limits differ from one battery to the next. Ask who would know them.",
+    "points": 1,
+    "domain": "Maintenance",
+    "explanation": "AC 107-2A says to consider following the manufacturer's recommendations to help ensure safe battery handling and use. It lists short circuits, improper charging, extreme heat, crash damage, mishandling, and defects as causes of fire."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph B.6: Most small unmanned aircraft are controlled on 2.4 GHz or 5.8 GHz, which are shared with other equipment.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Why can a control link on 2.4 GHz be less reliable among apartment and office buildings?",
+    "answers": [
+      "The frequency is reserved for aircraft above 400 feet",
+      "The frequency needs an FCC license in populated areas",
+      "Many wireless networks there use the same frequency",
+      "Tall buildings make the signal travel faster than normal"
+    ],
+    "correctAnswer": "Many wireless networks there use the same frequency",
+    "hint": "Think about what nearly every home and office has switched on.",
+    "points": 1,
+    "domain": "Emergency procedures",
+    "explanation": "AC 107-2A says 2.4 GHz and 5.8 GHz are also used by computer wireless networks, and that interference can cause problems in areas with many wireless signals. Loss of control and flyaways are among the reported results. These bands do not need an individual FCC license."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph B.6.1.2: The control link of most small unmanned aircraft uses radio frequencies that behave in a particular way around obstacles.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "What is likely to happen to a 5.8 GHz control link if the aircraft flies behind a large building?",
+    "answers": [
+      "It will work normally, because the signal bends around walls",
+      "It will switch to a satellite link until the aircraft returns",
+      "It may not work properly, because it needs line of sight",
+      "It will grow stronger, because the building reflects the signal"
+    ],
+    "correctAnswer": "It may not work properly, because it needs line of sight",
+    "hint": "The radio signal and the pilot's eyes have the same problem with a wall.",
+    "points": 1,
+    "domain": "Emergency procedures",
+    "explanation": "AC 107-2A says both 2.4 GHz and 5.8 GHz are considered line of sight, and that the link will not work properly with a barrier between the control station and the aircraft. Keeping the aircraft in sight, as 107.31 requires, also helps to protect the link."
+  },
+  {
+    "prompt": "AC 107-2A, paragraph 8.3.6.7: A Category 3 aircraft outside a closed- or restricted-access site may pass over uninvolved people only briefly.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A flight planned to cross briefly over people is under way. More people arrive, and the path would now keep the aircraft above them. What should the remote pilot do?",
+    "answers": [
+      "Climb to 400 feet and continue along the path",
+      "Change the flight path, or stop the operation",
+      "Hover in place until the people have moved away",
+      "Continue, but tell the people to keep looking up"
+    ],
+    "correctAnswer": "Change the flight path, or stop the operation",
+    "hint": "Height does not turn sustained flight into brief flight.",
+    "points": 1,
+    "domain": "Emergency procedures",
+    "explanation": "AC 107-2A says the remote pilot should adjust the flight path to keep exposure over people to a minimum, and may need to discontinue the operation if it would require sustained flight over them. Hovering above a person is itself sustained flight."
   }
 ]

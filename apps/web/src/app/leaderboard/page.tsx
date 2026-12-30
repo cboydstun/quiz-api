@@ -1,5 +1,6 @@
 "use client";
 
+import { messageFrom } from "@/lib/errors";
 import { useState } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
@@ -114,7 +115,12 @@ export default function LeaderboardPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
-        <Alert tone="abort">{error.message}</Alert>
+        <Alert tone="abort">
+          {messageFrom(
+            error,
+            "Standings could not be loaded. Try again shortly.",
+          )}
+        </Alert>
       </div>
     );
   }

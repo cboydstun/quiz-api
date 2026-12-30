@@ -117,3 +117,10 @@ describe("AnswerOption", () => {
     );
   });
 });
+
+it("names a field that was given no id, and reads its hint out", () => {
+  render(<TextField label="Prompt" hint="Cite the rule" />);
+  expect(screen.getByLabelText("Prompt")).toHaveAccessibleDescription(
+    "Cite the rule",
+  );
+});

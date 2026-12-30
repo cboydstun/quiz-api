@@ -1,5 +1,8 @@
 import { CombinedGraphQLErrors } from "@apollo/client";
 
+/** What Yoga answers in place of an error nobody wrote for a reader. */
+const MASKED = "Unexpected error.";
+
 /**
  * Pulls the server's own wording out of a failed operation.
  *
@@ -11,14 +14,15 @@ import { CombinedGraphQLErrors } from "@apollo/client";
  * backend goes to the trouble of writing — reached the user as "Registration
  * failed. Please try again."
  *
+ * Only the server's wording passes. A dropped connection ("Failed to fetch") and
+ * the text Yoga puts over a crash tell the reader nothing, so those get the
+ * fallback, which should say what failed and what to do.
+ *
  * Pass the `error` off the mutation result, not just whatever `catch` caught.
  */
 export function messageFrom(error: unknown, fallback: string): string {
-  if (CombinedGraphQLErrors.is(error) && error.errors.length > 0) {
-    return error.errors[0]?.message ?? fallback;
-  }
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-  return fallback;
+  const message = CombinedGraphQLErrors.is(error)
+    ? error.errors[0]?.message
+    : undefined;
+  return message && message !== MASKED ? message : fallback;
 }
