@@ -504,6 +504,15 @@ describe("QuizPage", () => {
     expect(new Set(ids).size).toBe(1);
   });
 
+  it("offers the run before the questions are in, and waits for them after", async () => {
+    renderQuiz();
+    // Nothing has been answered yet: no await before this.
+    fireEvent.click(screen.getByRole("button", { name: "HARD" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Loading bank");
+    await screen.findByText("Which class needs ATC authorization?");
+    expect(screen.getByText("T\u221230s")).toBeVisible();
+  });
+
   it("advances an unanswered question when the HARD timer expires", async () => {
     // shouldAdvanceTime keeps real time moving so Apollo's promises and RTL's
     // waitFor still settle while the 30s countdown is fast-forwarded.
@@ -635,7 +644,7 @@ describe("reviewing past mistakes", () => {
         <QuizPage />
       </Provider>,
     );
-    expect(await screen.findByText("Configure evaluation run")).toBeVisible();
+    expect(await screen.findByText("Part 107 practice test")).toBeVisible();
     expect(screen.queryByLabelText("Class B")).toBeNull();
   });
 

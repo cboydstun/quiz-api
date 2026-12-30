@@ -112,7 +112,11 @@ export const ES = {
   "Loading bank": "Cargando preguntas",
   "Run Configuration": "Configuración",
   "Review your mistakes": "Repase sus errores",
-  "Configure evaluation run": "Configure su práctica",
+  "Part 107 practice test": "Práctica de la Parte 107",
+  "Questions drawn at random from the full bank, graded at the end, with every answer explained. No account needed.":
+    "Preguntas al azar de todo el banco, calificadas al final y con cada respuesta explicada. Sin crear una cuenta.",
+  "The questions you got wrong the last time you answered them.":
+    "Las preguntas que falló la última vez que las respondió.",
   "Item Count": "Cantidad",
   ALL: "TODAS",
   All: "Todas",

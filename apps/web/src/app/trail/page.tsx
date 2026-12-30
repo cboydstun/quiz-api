@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Alert, Spinner } from "@/components/ds";
+import { Alert } from "@/components/ds";
+import { PageIntro } from "@/components/PageIntro";
 import { trackEvent } from "@/lib/analytics";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import {
@@ -533,7 +534,14 @@ export default function TrailPage() {
   };
 
   if (userLoading || trailLoading || runLoading || !bank.ready)
-    return <Spinner label={t("Plotting today's route")} />;
+    return (
+      <PageIntro
+        kicker="The Trail"
+        title="Today's trail"
+        body="Every operator flies the same route today. Each leg is a knowledge area dressed as terrain, and the questions are what get you across it. Miss too many and you go down where you went down."
+        loading="Plotting today's route"
+      />
+    );
 
   if (trailError || !trail)
     return (

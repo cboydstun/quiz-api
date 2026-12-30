@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { linkPreview } from "@/lib/i18n/metadata";
 import { Suspense } from "react";
 import { alternatesFor } from "@/lib/i18n/locale";
-import { Spinner } from "@/components/ds";
+import { PageIntro } from "@/components/PageIntro";
+import { QUIZ_INTRO } from "@/lib/quiz-intro";
 
 /**
  * The page itself is a client component and cannot export metadata, so the
@@ -33,6 +34,8 @@ export default function QuizLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<Spinner label="Loading bank" />}>{children}</Suspense>
+    <Suspense fallback={<PageIntro {...QUIZ_INTRO} loading="Loading bank" />}>
+      {children}
+    </Suspense>
   );
 }
