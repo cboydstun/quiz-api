@@ -196,6 +196,13 @@ export type Mutation = {
   recordTrailRun: TrailRun;
   register: AuthPayload;
   /**
+   * Emails a reset link. The reply is the same whether or not the address has
+   * an account.
+   */
+  requestPasswordReset: UpdatePasswordResponse;
+  /** Sets a new password from an emailed link, and ends every other session. */
+  resetPassword: UpdatePasswordResponse;
+  /**
    * Saves a run finished while signed out to the caller's account, all of it or
    * none of it. It counts as if each answer had gone through submitAnswer.
    */
@@ -258,6 +265,17 @@ export type MutationRecordTrailRunArgs = {
 
 export type MutationRegisterArgs = {
   input: CreateUserInput;
+};
+
+
+export type MutationRequestPasswordResetArgs = {
+  email: Scalars['String']['input'];
+};
+
+
+export type MutationResetPasswordArgs = {
+  newPassword: Scalars['String']['input'];
+  token: Scalars['String']['input'];
 };
 
 
@@ -350,6 +368,8 @@ export type Query = {
    * this is non-null, and the unique index refuses to record a second one.
    */
   myTrailRun?: Maybe<TrailRun>;
+  /** Whether this deployment can send the email a password reset needs. */
+  passwordResetAvailable: Scalars['Boolean']['output'];
   /**
    * A full-length exam in the FAA's published mix, without the answer key.
    * Public, like sampleQuestions. Grade it with gradeAnswers.
@@ -868,6 +888,8 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   recordReview?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationRecordReviewArgs, 'known' | 'questionId'>>;
   recordTrailRun?: Resolver<ResolversTypes['TrailRun'], ParentType, ContextType, RequireFields<MutationRecordTrailRunArgs, 'input'>>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
+  requestPasswordReset?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationRequestPasswordResetArgs, 'email'>>;
+  resetPassword?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationResetPasswordArgs, 'newPassword' | 'token'>>;
   saveRun?: Resolver<ResolversTypes['SaveRunResult'], ParentType, ContextType, RequireFields<MutationSaveRunArgs, 'input'>>;
   submitAnswer?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationSubmitAnswerArgs, 'questionId' | 'selectedAnswer'>>;
   updateLoginStreak?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateLoginStreakArgs, 'userId'>>;
@@ -901,6 +923,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   missedCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   missedQuestions?: Resolver<Array<ResolversTypes['RunQuestion']>, ParentType, ContextType, Partial<QueryMissedQuestionsArgs>>;
   myTrailRun?: Resolver<Maybe<ResolversTypes['TrailRun']>, ParentType, ContextType>;
+  passwordResetAvailable?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   practiceExam?: Resolver<ResolversTypes['PracticeExam'], ParentType, ContextType>;
   publishedQuestions?: Resolver<Array<ResolversTypes['PublishedQuestion']>, ParentType, ContextType, RequireFields<QueryPublishedQuestionsArgs, 'domain'>>;
   question?: Resolver<Maybe<ResolversTypes['Question']>, ParentType, ContextType, RequireFields<QueryQuestionArgs, 'id'>>;

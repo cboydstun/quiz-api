@@ -4,6 +4,8 @@ import type { Resolvers } from "../generated/types";
 import { buildAuthUrl, exchangeCode } from "../auth/google";
 import { signToken } from "../auth/jwt";
 import { hashPassword, verifyPassword } from "../auth/password";
+import { claimedUserId, resetEmail, verifyResetToken } from "../auth/reset";
+import { emailConfigured, sendEmail } from "../email";
 import {
   badInput,
   forbidden,
@@ -15,7 +17,14 @@ import {
   requireWithinRateLimit,
   USER_ADMIN_ROLES,
 } from "../auth/guards";
-import { ACCOUNT_RULE, AUTH_RULE, checkRateLimit } from "../rate-limit";
+import {
+  ACCOUNT_RULE,
+  AUTH_RULE,
+  checkRateLimit,
+  RESET_ADDRESS_RULE,
+  RESET_CALLER_RULE,
+} from "../rate-limit";
+import { findUserById } from "../shared";
 
 const MIN_PASSWORD_LENGTH = 8;
 const MIN_USERNAME_LENGTH = 3;
@@ -47,6 +56,7 @@ function isUniqueViolation(error: unknown): boolean {
 export const authResolvers: Resolvers = {
   Query: {
     getGoogleAuthUrl: () => ({ url: buildAuthUrl() }),
+    passwordResetAvailable: () => emailConfigured(),
   },
 
   Mutation: {
@@ -153,6 +163,82 @@ export const authResolvers: Resolvers = {
       if (!(await verifyPassword(password, user.password))) throw invalid();
 
       return { token: signToken(user), user };
+    },
+
+    requestPasswordReset: async (_parent, { email }, context) => {
+      if (!emailConfigured()) {
+        throw badInput("Password reset is not available yet");
+      }
+      await requireWithinRateLimit(
+        context,
+        "reset-request",
+        RESET_CALLER_RULE,
+        {
+          by: "address",
+        },
+      );
+      const address = email.trim().toLowerCase();
+      const letters = await checkRateLimit(
+        "reset-address",
+        address,
+        RESET_ADDRESS_RULE,
+      );
+      if (!letters.allowed) throw tooManyRequests(letters.retryAfter);
+
+      const [user] = await context.db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.email}) = ${address}`)
+        .limit(1);
+
+      if (user) {
+        try {
+          await sendEmail({ to: user.email, ...resetEmail(user) });
+        } catch (error) {
+          // Not reported: only an address with an account can fail this way.
+          console.error("Could not send a password reset email:", error);
+        }
+      }
+
+      return {
+        success: true,
+        message:
+          "If that address has an account, an email is on its way. It can take a few minutes.",
+      };
+    },
+
+    resetPassword: async (_parent, { token, newPassword }, context) => {
+      await requireWithinRateLimit(context, "reset", AUTH_RULE, {
+        by: "address",
+      });
+      if (newPassword.length < MIN_PASSWORD_LENGTH) {
+        throw badInput(
+          `Password must be at least ${MIN_PASSWORD_LENGTH} characters long`,
+        );
+      }
+
+      const refused = () =>
+        badInput(
+          "This reset link has expired or was already used. Request a new one.",
+        );
+      const id = claimedUserId(token);
+      const user = id ? await findUserById(context.db, id) : null;
+      if (!user?.password || !verifyResetToken(token, user)) throw refused();
+
+      // Only while the old password still stands, so that two uses of one link
+      // at the same moment cannot both succeed. Whole seconds, as `iat` is.
+      const [updated] = await context.db
+        .update(users)
+        .set({
+          password: await hashPassword(newPassword),
+          tokensValidFrom: new Date(Math.floor(Date.now() / 1000) * 1000),
+          updatedAt: new Date(),
+        })
+        .where(and(eq(users.id, user.id), eq(users.password, user.password)))
+        .returning({ id: users.id });
+      if (!updated) throw refused();
+
+      return { success: true, message: "Password changed. Sign in with it." };
     },
 
     authenticateWithGoogle: async (_parent, { code }, context) => {
