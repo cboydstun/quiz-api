@@ -271,3 +271,17 @@ it("shows when the account was made and last used", async () => {
   expect(await screen.findByText(/February 19, 2025/)).toBeInTheDocument();
   expect(screen.getByText(/August 16, 2026/)).toBeInTheDocument();
 });
+
+it("does not report a refused change as a success", async () => {
+  renderPage(({ operationName }) =>
+    operationName === "UpdateUsername"
+      ? { data: null, errors: [new GraphQLError("Username is already taken")] }
+      : { data: { me: profile([]) } },
+  );
+  await userEvent.type(await screen.findByLabelText("New Username"), "chief");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Update Username" }),
+  );
+  const text = await screen.findByText("Username is already taken");
+  expect(text.closest("[role=alert]")).toHaveTextContent("FAULT");
+});
