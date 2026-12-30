@@ -936,6 +936,11 @@ function QuizRun() {
           onToggleOriginal={toggleOriginal}
           selected={userAnswers[question.id]}
           onSelect={(answer) => handleAnswerSelection(question.id, answer)}
+          onEnter={
+            isAnswered && !isLast && !submitting
+              ? handleNextQuestion
+              : undefined
+          }
           footer={
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button

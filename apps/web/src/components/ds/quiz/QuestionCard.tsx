@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { Button } from "../core/Button";
 import { Panel } from "../core/Panel";
@@ -28,6 +34,8 @@ export interface QuestionCardProps {
   onToggleOriginal?: () => void;
   selected?: string;
   onSelect?: (answer: string) => void;
+  /** What Enter does. Leave out where that would send something for good. */
+  onEnter?: () => void;
   footer?: ReactNode;
   children?: ReactNode;
 }
@@ -46,6 +54,7 @@ export function QuestionCard({
   onToggleOriginal,
   selected,
   onSelect,
+  onEnter,
   footer,
   children,
 }: QuestionCardProps) {
@@ -61,6 +70,31 @@ export function QuestionCard({
   useEffect(() => {
     top.current?.focus();
   }, [index]);
+
+  // On the question and not on the window: a bare letter must do nothing while
+  // the keyboard is anywhere else. A held key counts once, or one long press of
+  // Enter would run through several questions.
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.key === "Enter") {
+      // A button answers to Enter itself.
+      if (!onEnter || (e.target as HTMLElement).closest("button, a")) return;
+      e.preventDefault();
+      onEnter();
+      return;
+    }
+    if (e.key.length !== 1) return;
+    const letter = KEYS.indexOf(e.key.toUpperCase());
+    const answer = answers[letter >= 0 ? letter : Number(e.key) - 1];
+    if (e.key === " " || answer === undefined) return;
+    e.preventDefault();
+    // Moves there too, so a screen reader says which one was chosen.
+    e.currentTarget
+      .querySelectorAll<HTMLInputElement>('input[type="radio"]')
+      [answers.indexOf(answer)]?.focus();
+    onSelect?.(answer);
+  };
+
   return (
     <Panel
       label={label}
@@ -78,7 +112,7 @@ export function QuestionCard({
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="p-5 sm:p-8">
+      <div className="p-5 sm:p-8" onKeyDown={onKeyDown}>
         <div className="mb-4 flex items-center justify-between label-mono sm:mb-6 text-mute-500">
           <span>{points !== undefined ? t("{n} pts", { n: points }) : ""}</span>
           {timeRemaining !== undefined && timeRemaining !== null && (
@@ -98,23 +132,23 @@ export function QuestionCard({
           aria-labelledby={headingId}
           className="scroll-mt-24 outline-hidden"
         >
-        {/* A prompt ends in its source, on its own line: a web address wider
+          {/* A prompt ends in its source, on its own line: a web address wider
             than a phone. */}
-        {prompt && (
+          {prompt && (
+            <p
+              lang={lang}
+              className="m-0 mb-4 max-w-[70ch] text-sm leading-normal wrap-anywhere whitespace-pre-line text-mute-500"
+            >
+              {prompt}
+            </p>
+          )}
           <p
+            id={headingId}
             lang={lang}
-            className="m-0 mb-4 max-w-[70ch] text-sm leading-normal wrap-anywhere whitespace-pre-line text-mute-500"
+            className="m-0 mb-6 max-w-[44ch] text-xl sm:mb-8 sm:text-2xl font-medium leading-snug tracking-tight text-bone-100"
           >
-            {prompt}
+            {questionText}
           </p>
-        )}
-        <p
-          id={headingId}
-          lang={lang}
-          className="m-0 mb-6 max-w-[44ch] text-xl sm:mb-8 sm:text-2xl font-medium leading-snug tracking-tight text-bone-100"
-        >
-          {questionText}
-        </p>
         </div>
         <div
           lang={lang}
@@ -135,6 +169,14 @@ export function QuestionCard({
             </AnswerOption>
           ))}
         </div>
+        {/* Only where there is likely to be a keyboard. */}
+        <p className="m-0 mb-6 hidden font-mono text-2xs tracking-mono text-mute-500 pointer-fine:block">
+          {t(
+            onEnter
+              ? "Keys: a letter to choose, Enter for the next question"
+              : "Keys: a letter to choose",
+          )}
+        </p>
         {original !== null && (
           <div className="mb-6">
             <Button variant="ghost" size="sm" onClick={onToggleOriginal}>
@@ -145,7 +187,9 @@ export function QuestionCard({
         {children}
       </div>
       {footer && (
-        <div className="border-t border-line-hairline px-5 py-4 sm:px-8">{footer}</div>
+        <div className="border-t border-line-hairline px-5 py-4 sm:px-8">
+          {footer}
+        </div>
       )}
     </Panel>
   );
