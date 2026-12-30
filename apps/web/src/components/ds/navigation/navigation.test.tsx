@@ -40,6 +40,15 @@ describe("Navbar", () => {
     ).toBeGreaterThan(0);
   });
 
+  // A bare `hidden` loses to the button's own `inline-flex`, which put this
+  // link in the bar on phones and made every page scroll sideways.
+  it("hides the bar's Create Account with a variant, not a bare hidden", () => {
+    render(<Navbar links={LINKS} />);
+    const link = screen.getByRole("link", { name: /create account/i });
+    expect(link).toHaveClass("max-lg:hidden");
+    expect(link).not.toHaveClass("hidden");
+  });
+
   it("offers Sign Out and no Create Account when signed in", () => {
     render(<Navbar links={LINKS} loggedIn onAuthClick={() => {}} />);
     expect(
@@ -61,6 +70,27 @@ describe("Navbar", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+  });
+
+  // On a narrow phone the bar has no room for the auth button. CSS shows one
+  // of the two at a time; jsdom applies none, so both are present here.
+  it.each([
+    { loggedIn: false, name: "Sign In" },
+    { loggedIn: true, name: "Sign Out" },
+  ])("offers $name in the menu too", async ({ loggedIn, name }) => {
+    const onAuthClick = vi.fn();
+    render(
+      <Navbar links={LINKS} loggedIn={loggedIn} onAuthClick={onAuthClick} />,
+    );
+    const toggle = screen.getByRole("button", { name: /menu/i });
+    await userEvent.click(toggle);
+
+    const buttons = screen.getAllByRole("button", { name });
+    expect(buttons).toHaveLength(2);
+    await userEvent.click(buttons[1]);
+
+    expect(onAuthClick).toHaveBeenCalledOnce();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 });
 
