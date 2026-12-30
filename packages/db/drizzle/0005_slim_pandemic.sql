@@ -1,4 +1,4 @@
-CREATE TABLE "blog_posts" (
+CREATE TABLE IF NOT EXISTS "blog_posts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
 	"title" text NOT NULL,
@@ -10,4 +10,4 @@ CREATE TABLE "blog_posts" (
 	CONSTRAINT "blog_posts_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
-CREATE INDEX "blog_posts_publish_at_idx" ON "blog_posts" USING btree ("publish_at");
+CREATE UNIQUE INDEX IF NOT EXISTS "blog_posts_publish_at_key" ON "blog_posts" USING btree ("publish_at");

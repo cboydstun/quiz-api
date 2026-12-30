@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
@@ -104,6 +104,8 @@ const DELETE_POST: TypedDocumentNode<
 type Draft = Omit<BlogPost, "id" | "publishAt"> & {
   id?: string;
   live: boolean;
+  /** Something was typed that is not saved. */
+  changed?: boolean;
 };
 const EMPTY: Draft = {
   slug: "",
@@ -112,6 +114,19 @@ const EMPTY: Draft = {
   body: "",
   live: false,
 };
+
+/**
+ * What is being written, kept for this tab. Saving with a dead session sends the
+ * browser to /login, and the text would go with the page.
+ */
+const DRAFT_KEY = "blog-draft";
+function storedDraft(): Draft | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft;
+  } catch {
+    return null;
+  }
+}
 
 type State = "draft" | "queued" | "live";
 function stateOf(post: BlogPost): State {
@@ -144,7 +159,16 @@ export default function BlogManagement() {
   const [schedulePost] = useMutation(SCHEDULE_POST);
   const [deletePost] = useMutation(DELETE_POST);
 
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(storedDraft);
+  useEffect(() => {
+    try {
+      if (draft?.changed)
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      else sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Storage is full or blocked: the text is still on screen.
+    }
+  }, [draft]);
   const [preview, setPreview] = useState(false);
   const [dating, setDating] = useState<{ post: BlogPost; at: string } | null>(
     null,
@@ -194,7 +218,7 @@ export default function BlogManagement() {
       () =>
         savePost({
           variables: {
-            input: { id, slug: slug || undefined, title, description, body },
+            input: { id, slug, title, description, body },
           },
         }),
       "Post saved.",
@@ -212,7 +236,11 @@ export default function BlogManagement() {
 
   if (loading && !data) return <Spinner label="Loading posts" />;
   if (error && !data?.blogPosts)
-    return <Alert tone="abort">{error.message}</Alert>;
+    return (
+      <Alert tone="abort">
+        {messageFrom(error, "Posts could not be loaded. Try again shortly.")}
+      </Alert>
+    );
   const posts = data?.blogPosts ?? [];
 
   const message = notice && (
@@ -223,14 +251,42 @@ export default function BlogManagement() {
     </div>
   );
 
+  const confirmDialog = (
+    <Modal
+      open={confirming !== null}
+      label="Confirm"
+      title={confirming?.title ?? ""}
+      onDismiss={() => setConfirming(null)}
+      actions={
+        <>
+          <Button variant="ghost" size="sm" onClick={() => setConfirming(null)}>
+            Cancel
+          </Button>
+          <Button
+            variant="signal"
+            size="sm"
+            onClick={() => {
+              const run = confirming?.run;
+              setConfirming(null);
+              void run?.();
+            }}
+          >
+            {confirming?.action}
+          </Button>
+        </>
+      }
+    >
+      {confirming?.text}
+    </Modal>
+  );
+
   if (draft) {
     const set =
       (field: "title" | "slug" | "description" | "body") =>
       (e: { target: { value: string } }) =>
-        setDraft({ ...draft, [field]: e.target.value });
+        setDraft({ ...draft, [field]: e.target.value, changed: true });
     return (
       <div>
-        {message}
         <Panel label={draft.id ? "Edit Post" : "New Post"} padding="lg">
           <form onSubmit={save}>
             <TextField
@@ -276,7 +332,14 @@ export default function BlogManagement() {
               </Button>
             </div>
             {preview ? (
-              <div className="mb-5 border border-line-hairline px-5">
+              // Its links would leave the page, and the text with it.
+              <div
+                className="mb-5 border border-line-hairline px-5"
+                onClickCapture={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
                 <Markdown>{draft.body}</Markdown>
               </div>
             ) : (
@@ -289,16 +352,30 @@ export default function BlogManagement() {
                 className="mb-5 block w-full border border-line-hairline bg-ink-950 px-3.5 py-3 font-mono text-sm leading-normal text-bone-100 outline-hidden transition-fast focus:border-signal focus:shadow-glow-focus"
               />
             )}
+            {message}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" variant="signal" disabled={busy}>
                 {busy ? "Saving" : "Save"}
               </Button>
-              <Button variant="ghost" onClick={() => setDraft(null)}>
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  draft.changed
+                    ? setConfirming({
+                        title: "Discard what you wrote?",
+                        text: "The changes since the last save are lost.",
+                        action: "Discard",
+                        run: async () => setDraft(null),
+                      })
+                    : setDraft(null)
+                }
+              >
                 Cancel
               </Button>
             </div>
           </form>
         </Panel>
+        {confirmDialog}
       </div>
     );
   }
@@ -308,8 +385,7 @@ export default function BlogManagement() {
       {message}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <p className="m-0 max-w-[60ch] text-sm leading-normal text-mute-400">
-          Queued posts come out one a week, on Tuesdays at 14:00 UTC. A change
-          to a live post can take ten minutes to show.
+          Queued posts come out one a week, on Tuesdays at 14:00 UTC.
         </p>
         <Button
           variant="signal"
@@ -396,12 +472,7 @@ export default function BlogManagement() {
                             title: "Publish this post now?",
                             text: `"${post.title}" becomes public straight away.`,
                             action: "Publish",
-                            run: () =>
-                              setTime(
-                                post,
-                                new Date().toISOString(),
-                                "Post published.",
-                              ),
+                            run: () => setTime(post, "now", "Post published."),
                           })
                         }
                       >
@@ -464,36 +535,7 @@ export default function BlogManagement() {
         </ul>
       </Panel>
 
-      <Modal
-        open={confirming !== null}
-        label="Confirm"
-        title={confirming?.title ?? ""}
-        onDismiss={() => setConfirming(null)}
-        actions={
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirming(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="signal"
-              size="sm"
-              onClick={() => {
-                const run = confirming?.run;
-                setConfirming(null);
-                void run?.();
-              }}
-            >
-              {confirming?.action}
-            </Button>
-          </>
-        }
-      >
-        {confirming?.text}
-      </Modal>
+      {confirmDialog}
 
       <Modal
         open={dating !== null}

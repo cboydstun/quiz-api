@@ -202,8 +202,9 @@ describe("the daily trail", () => {
     });
 
     it("briefs a job before launch", async () => {
-      const trail = (await h.execute<DailyTrailResult>(DAILY_TRAIL, { token: "" }))
-        .data?.dailyTrail;
+      const trail = (
+        await h.execute<DailyTrailResult>(DAILY_TRAIL, { token: "" })
+      ).data?.dailyTrail;
 
       expect(trail?.mission.length).toBeGreaterThan(0);
       for (const line of trail?.mission ?? []) expect(line.trim()).not.toBe("");
@@ -215,7 +216,10 @@ describe("the daily trail", () => {
           .legs ?? [];
 
       for (const leg of legs) {
-        expect(leg.dispatch.length, `no dispatch on ${leg.terrain}`).toBeGreaterThan(0);
+        expect(
+          leg.dispatch.length,
+          `no dispatch on ${leg.terrain}`,
+        ).toBeGreaterThan(0);
       }
     });
 
@@ -314,7 +318,12 @@ describe("the daily trail", () => {
 
       const second = await h.execute<RecordResult>(RECORD_TRAIL_RUN, {
         variables: {
-          input: validRun({ legsReached: 8, completed: true, correct: 24, total: 24 }),
+          input: validRun({
+            legsReached: 8,
+            completed: true,
+            correct: 24,
+            total: 24,
+          }),
         },
         token,
       });
@@ -323,9 +332,7 @@ describe("the daily trail", () => {
       expect(second.data?.recordTrailRun).toMatchObject(first);
 
       const stored = await h.db.select().from(trailRuns);
-      expect(
-        stored.filter((row) => row.userId === user.id),
-      ).toHaveLength(1);
+      expect(stored.filter((row) => row.userId === user.id)).toHaveLength(1);
     });
 
     it("refuses a logged-out caller", async () => {

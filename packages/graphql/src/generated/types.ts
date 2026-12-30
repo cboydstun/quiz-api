@@ -195,7 +195,7 @@ export type Mutation = {
    */
   gradeAnswers: Array<GradedAnswer>;
   login: AuthPayload;
-  /** Gives a post the next free weekly slot after everything already queued. */
+  /** Gives a post the first weekly slot that no post holds. */
   queueBlogPost: BlogPost;
   /**
    * Records a flash-card verdict.
@@ -234,7 +234,10 @@ export type Mutation = {
    * none of it. It counts as if each answer had gone through submitAnswer.
    */
   saveRun: SaveRunResult;
-  /** Sets when a post comes out. Null takes it back to a draft. */
+  /**
+   * Sets when a post comes out. Null takes it back to a draft, and "now" is now
+   * by the server's clock.
+   */
   scheduleBlogPost: BlogPost;
   submitAnswer: SubmitAnswerResponse;
   updateLoginStreak: User;

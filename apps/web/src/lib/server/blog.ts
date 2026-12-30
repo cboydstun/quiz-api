@@ -1,7 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import { and, desc, eq, lte } from "drizzle-orm";
 import { blogPosts, getDb } from "@quiz/db";
-import { cached, withTimeout, type ReadOptions } from "./cache";
+import { cached, withTimeout } from "./cache";
 
 /**
  * Reads for the public blog. A post is live once its time has come, so both
@@ -37,24 +38,20 @@ export function listPosts(): Promise<PostSummary[]> {
   );
 }
 
-export function findPost(
-  slug: string,
-  options?: ReadOptions,
-): Promise<Post | null> {
-  return cached(
-    `post:${slug}`,
-    60_000,
-    () =>
-      withTimeout(async () => {
-        const [row] = await getDb()
-          .select({ ...SUMMARY, body: blogPosts.body })
-          .from(blogPosts)
-          .where(
-            and(eq(blogPosts.slug, slug), lte(blogPosts.publishAt, new Date())),
-          )
-          .limit(1);
-        return (row as Post | undefined) ?? null;
-      }, "findPost"),
-    options,
-  );
-}
+/**
+ * Once per request and no longer, so that a post taken down is gone. Anyone can
+ * ask for any address, so one that could not be a post's is not looked up.
+ */
+export const findPost = cache(async (slug: string): Promise<Post | null> => {
+  if (!/^[a-z0-9-]{1,100}$/.test(slug)) return null;
+  return withTimeout(async () => {
+    const [row] = await getDb()
+      .select({ ...SUMMARY, body: blogPosts.body })
+      .from(blogPosts)
+      .where(
+        and(eq(blogPosts.slug, slug), lte(blogPosts.publishAt, new Date())),
+      )
+      .limit(1);
+    return (row as Post | undefined) ?? null;
+  }, "findPost");
+});

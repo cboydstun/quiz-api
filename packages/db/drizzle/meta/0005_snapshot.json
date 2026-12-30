@@ -1,5 +1,5 @@
 {
-  "id": "b622efd0-6bb8-44d7-ae8b-6180b30ae835",
+  "id": "bb8acfa7-0d52-457e-a37c-cc45b8621e18",
   "prevId": "1b430d91-6801-4b17-ba8d-1f9f13b01615",
   "version": "7",
   "dialect": "postgresql",
@@ -61,8 +61,8 @@
         }
       },
       "indexes": {
-        "blog_posts_publish_at_idx": {
-          "name": "blog_posts_publish_at_idx",
+        "blog_posts_publish_at_key": {
+          "name": "blog_posts_publish_at_key",
           "columns": [
             {
               "expression": "publish_at",
@@ -71,7 +71,7 @@
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}

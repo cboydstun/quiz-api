@@ -244,7 +244,7 @@ bank is stored with the right answer first. `dealAnswers`
 `/blog` posts live in `blog_posts`, and only a SUPER_ADMIN can write them
 (/management, Blog tab). `publish_at` is the whole workflow: null is a draft, the
 future is queued, the past is live. The weekly drip is only a date: queueing gives
-a post the next free Tuesday, and no job has to run. Bodies are Markdown, rendered
+a post the first Tuesday no post holds, and no job has to run. Bodies are Markdown, rendered
 by `src/components/Markdown.tsx`, which must never allow raw HTML.
 
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded

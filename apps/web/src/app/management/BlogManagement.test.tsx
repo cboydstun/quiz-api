@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
@@ -42,6 +48,8 @@ function show(fail?: string) {
 }
 const row = async (title: string) =>
   within(await screen.findByRole("group", { name: title }));
+
+beforeEach(() => sessionStorage.clear());
 
 describe("BlogManagement", () => {
   it("offers each post what its state allows", async () => {
@@ -129,6 +137,25 @@ describe("BlogManagement", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText(/already has that address/)).toBeVisible();
     expect(screen.getByLabelText("Title")).toHaveValue("Mine");
+  });
+
+  it("brings the text back after the page is lost, until it is discarded", async () => {
+    show();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New Post" }),
+    );
+    await userEvent.type(screen.getByLabelText("Title"), "Mine");
+    cleanup();
+    show();
+    expect(await screen.findByLabelText("Title")).toHaveValue("Mine");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(await screen.findByText("Live")).toBeVisible();
+    cleanup();
+    show();
+    expect(
+      await screen.findByRole("button", { name: "New Post" }),
+    ).toBeVisible();
   });
 
   it("previews the text, and locks a live post's address", async () => {

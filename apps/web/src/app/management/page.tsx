@@ -502,7 +502,7 @@ const ManagementPage: React.FC = () => {
           Control
         </Label>
         <h1 className="m-0 mb-8 text-2xl font-medium tracking-tight text-bone-100">
-          {activeTab === "users" ? "Operators" : "Question bank"}
+          {{ users: "Operators", posts: "Blog" }[activeTab] ?? "Question bank"}
         </h1>
         {feedback && (
           <Banner

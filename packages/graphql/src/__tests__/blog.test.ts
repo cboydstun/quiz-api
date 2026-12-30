@@ -91,6 +91,61 @@ describe("blog posts", () => {
     expect((await queue(posts[0]!.id)).errors).toHaveLength(1);
   });
 
+  it("fills the first free week, not the one after the furthest post", async () => {
+    const far = await draft({ title: "Far" });
+    await schedule(far.id, "2027-12-28T14:00:00Z");
+    const [a, b, c] = [
+      await draft({ title: "A" }),
+      await draft({ title: "B" }),
+      await draft({ title: "C" }),
+    ];
+    const first = (await queue(a.id)).data!.queueBlogPost.publishAt;
+    expect(first).toBe(nextSlot(new Date()).toISOString());
+    await queue(b.id);
+    await schedule(a.id, null);
+    expect((await queue(c.id)).data!.queueBlogPost.publishAt).toBe(first);
+  });
+
+  it("gives posts queued at the same moment a week each", async () => {
+    const drafts = [
+      await draft({ title: "A" }),
+      await draft({ title: "B" }),
+      await draft({ title: "C" }),
+    ];
+    const queued = await Promise.all(drafts.map(({ id }) => queue(id)));
+    expect(
+      new Set(queued.map((r) => r.data!.queueBlogPost.publishAt)).size,
+    ).toBe(3);
+  });
+
+  it("refuses a time another post has, and says so", async () => {
+    const [a, b] = [await draft({ title: "A" }), await draft({ title: "B" })];
+    await schedule(a.id, "2027-03-01T09:00:00Z");
+    expect(
+      (await schedule(b.id, "2027-03-01T09:00:00Z")).errors[0]!.message,
+    ).toMatch(/at that time/);
+  });
+
+  it("publishes by the server's clock", async () => {
+    const { id } = await draft();
+    const { publishAt } = (await schedule(id, "now")).data!.scheduleBlogPost;
+    expect(Date.parse(publishAt!)).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("makes the address again when a draft's is emptied", async () => {
+    const { id } = await draft({ title: "Old name" });
+    expect(
+      (await save({ id, title: "New name" })).data!.saveBlogPost.slug,
+    ).toBe("old-name");
+    expect(
+      (await save({ id, title: "New name", slug: "" })).data!.saveBlogPost.slug,
+    ).toBe("new-name");
+    await schedule(id, "now");
+    expect(
+      (await save({ id, title: "Newer", slug: "" })).data!.saveBlogPost.slug,
+    ).toBe("new-name");
+  });
+
   it("can be dated by hand and taken back", async () => {
     const { id } = await draft();
     const at = "2027-03-01T09:00:00.000Z";

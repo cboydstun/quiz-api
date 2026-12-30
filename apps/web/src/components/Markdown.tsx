@@ -31,6 +31,11 @@ const COMPONENTS: Components = {
   code: ({ children }) => (
     <code className="font-mono text-sm text-bone-100">{children}</code>
   ),
+  pre: ({ children }) => (
+    <pre className="my-6 overflow-x-auto border border-line-hairline p-4">
+      {children}
+    </pre>
+  ),
   a: ({ href = "", children }) => {
     const style =
       "text-bone-100 underline underline-offset-4 transition-fast hover:text-signal";
@@ -56,7 +61,7 @@ function Heading({ children }: { children?: React.ReactNode }) {
 
 export default function Markdown({ children }: { children: string }) {
   return (
-    <div className="max-w-[68ch] text-base leading-loose text-mute-400">
+    <div className="max-w-[68ch] wrap-break-word text-base leading-loose text-mute-400">
       <ReactMarkdown components={COMPONENTS}>{children}</ReactMarkdown>
     </div>
   );

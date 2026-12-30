@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Label } from "@/components/ds";
-import { formatPostDate } from "@/lib/blog";
+import { blogMetadata, formatPostDate } from "@/lib/blog";
 import { listPosts } from "@/lib/server/blog";
 
 /** Per request, for the reason `/practice` gives: a build may have no database. */
@@ -14,10 +14,7 @@ const description =
 export async function generateMetadata(): Promise<Metadata> {
   const posts = await listPosts();
   return {
-    title,
-    description,
-    alternates: { canonical: "/blog" },
-    openGraph: { title, description, url: "/blog" },
+    ...blogMetadata("/blog", title, description),
     // An empty page is not worth a place in an index.
     ...(posts.length === 0 && { robots: { index: false, follow: true } }),
   };

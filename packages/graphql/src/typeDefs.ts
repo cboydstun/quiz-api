@@ -532,9 +532,12 @@ export const typeDefs = /* GraphQL */ `
     ): UpdatePasswordResponse!
     "Creates a post as a draft, or edits one when input.id is given."
     saveBlogPost(input: BlogPostInput!): BlogPost!
-    "Gives a post the next free weekly slot after everything already queued."
+    "Gives a post the first weekly slot that no post holds."
     queueBlogPost(id: ID!): BlogPost!
-    "Sets when a post comes out. Null takes it back to a draft."
+    """
+    Sets when a post comes out. Null takes it back to a draft, and "now" is now
+    by the server's clock.
+    """
     scheduleBlogPost(id: ID!, publishAt: String): BlogPost!
     deleteBlogPost(id: ID!): Boolean!
     """

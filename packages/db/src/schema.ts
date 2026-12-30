@@ -3,6 +3,7 @@ import {
   boolean,
   date,
   index,
+  uniqueIndex,
   integer,
   pgEnum,
   pgTable,
@@ -228,7 +229,9 @@ export const blogPosts = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("blog_posts_publish_at_idx").on(table.publishAt)],
+  // Unique so that two posts queued at once cannot take the same week. Any
+  // number may be null: those are drafts.
+  (table) => [uniqueIndex("blog_posts_publish_at_key").on(table.publishAt)],
 );
 
 export type BlogPostRow = typeof blogPosts.$inferSelect;

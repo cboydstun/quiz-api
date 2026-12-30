@@ -3,42 +3,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass, Label } from "@/components/ds";
 import Markdown from "@/components/Markdown";
-import { formatPostDate } from "@/lib/blog";
+import { blogMetadata, formatPostDate } from "@/lib/blog";
 import { publisher, serializeJsonLd } from "@/lib/json-ld";
 import { findPost } from "@/lib/server/blog";
 import { siteOrigin } from "@/lib/site";
 
 /**
- * Cached for ten minutes at a time, like `/practice/[domain]`. So a queued post
- * whose page was asked for early appears up to ten minutes and one visit late,
- * and an edit takes as long to show.
+ * Per request: a cached page would go on being served after its post is taken
+ * down, and a 404 cached early would greet the first visitor after it comes out.
  */
-export const revalidate = 600;
-
-export function generateStaticParams(): { slug: string }[] {
-  return [];
-}
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function load({ params }: Props) {
-  const { slug } = await params;
-  // A miss is cached as a 404, so it has to come from the database.
-  return (await findPost(slug)) ?? (await findPost(slug, { fresh: true }));
-}
-
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const post = await load(props);
+  const post = await findPost((await props.params).slug);
   if (!post) return {};
   const { title, description, slug } = post;
+  const base = blogMetadata(`/blog/${slug}`, title, description);
   return {
-    title,
-    description,
-    alternates: { canonical: `/blog/${slug}` },
+    ...base,
     openGraph: {
-      title,
-      description,
-      url: `/blog/${slug}`,
+      ...base.openGraph,
       type: "article",
       publishedTime: post.publishAt.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
@@ -47,7 +33,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage(props: Props) {
-  const post = await load(props);
+  const post = await findPost((await props.params).slug);
   if (!post) notFound();
 
   const jsonLd = {

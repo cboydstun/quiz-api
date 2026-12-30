@@ -1,10 +1,10 @@
-import { desc, eq, max, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { blogPosts, type BlogPostRow, type Role } from "@quiz/db";
 import type { GraphQLContext } from "../context";
 import type { Resolvers } from "../generated/types";
 import { requireRole } from "../auth/guards";
 import { badInput, notFound } from "../errors";
-import { toIso } from "../shared";
+import { isUniqueViolation, toIso } from "../shared";
 
 const BLOG_ROLES: Role[] = ["SUPER_ADMIN"];
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -65,9 +65,52 @@ async function setPublishAt(
     .update(blogPosts)
     .set({ publishAt })
     .where(eq(blogPosts.id, id))
-    .returning();
+    .returning()
+    .catch((error: unknown) => {
+      if (isUniqueViolation(error)) {
+        throw badInput("Another post comes out at that time");
+      }
+      throw error;
+    });
   if (!post) throw notFound("Post not found");
   return post;
+}
+
+/**
+ * Puts a draft in the first week no post holds. One statement, as neon-http has
+ * no transactions; the unique index settles two of them running at once, and the
+ * loser looks again. Undefined when the post already has a date.
+ */
+async function takeNextSlot(
+  context: GraphQLContext,
+  id: string,
+  triesLeft = 3,
+): Promise<BlogPostRow | undefined> {
+  const first = nextSlot(new Date()).toISOString();
+  try {
+    const [post] = await context.db
+      .update(blogPosts)
+      .set({
+        // Hours, not days: a day is 23 or 25 of them where the clocks change.
+        publishAt: sql`(
+          select slot from generate_series(
+            ${first}::timestamptz,
+            ${first}::timestamptz + interval '87600 hours',
+            interval '168 hours'
+          ) as slot
+          where not exists (
+            select 1 from ${blogPosts} other where other.publish_at = slot
+          )
+          order by slot limit 1
+        )`,
+      })
+      .where(and(eq(blogPosts.id, id), isNull(blogPosts.publishAt)))
+      .returning();
+    return post;
+  } catch (error) {
+    if (!isUniqueViolation(error) || triesLeft === 0) throw error;
+    return takeNextSlot(context, id, triesLeft - 1);
+  }
 }
 
 function required(value: string, field: "title" | "description" | "body") {
@@ -104,7 +147,12 @@ export const blogResolvers: Resolvers = {
       const existing = input.id ? await findPost(context, input.id) : null;
 
       const title = required(input.title, "title");
-      const slug = input.slug?.trim() || existing?.slug || slugify(title);
+      // Emptied, it is made from the title again; left out, or live, it stays.
+      const kept =
+        input.slug == null || (existing && isLive(existing))
+          ? existing?.slug
+          : undefined;
+      const slug = input.slug?.trim() || kept || slugify(title);
       if (!SLUG.test(slug) || slug.length > LIMITS.slug) {
         throw badInput(
           "The address may only hold lowercase letters, digits and single hyphens",
@@ -146,25 +194,18 @@ export const blogResolvers: Resolvers = {
 
     queueBlogPost: async (_parent, { id }, context) => {
       await requireRole(context, BLOG_ROLES);
-      const post = await findPost(context, id);
-      if (post.publishAt) throw badInput("This post already has a date");
-
-      const [row] = await context.db
-        .select({ last: max(blogPosts.publishAt) })
-        .from(blogPosts);
-      const last = row?.last?.getTime() ?? 0;
-      return setPublishAt(
-        context,
-        id,
-        nextSlot(new Date(Math.max(last, Date.now()))),
-      );
+      await findPost(context, id);
+      const queued = await takeNextSlot(context, id);
+      if (!queued) throw badInput("This post already has a date");
+      return queued;
     },
 
     scheduleBlogPost: async (_parent, { id, publishAt }, context) => {
       await requireRole(context, BLOG_ROLES);
       await findPost(context, id);
       if (!publishAt) return setPublishAt(context, id, null);
-      const when = new Date(publishAt);
+      // The caller's clock may run fast, and leave the post queued.
+      const when = publishAt === "now" ? new Date() : new Date(publishAt);
       if (Number.isNaN(when.getTime())) throw badInput("That is not a date");
       return setPublishAt(context, id, when);
     },
