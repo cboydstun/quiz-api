@@ -130,6 +130,37 @@ describe("ProfilePage — mistakes", () => {
   });
 });
 
+describe("ProfilePage — questions seen", () => {
+  const coverage = (seenCount: number, questionCount: number) => ({
+    GetBankCoverage: { data: { seenCount, questionCount } },
+  });
+
+  it("says how many are left, and offers a run that starts with them", async () => {
+    withProfile([], coverage(196, 353));
+    expect(await screen.findByText("196 of 353")).toBeVisible();
+    expect(screen.getByText(/There are 157 you have not seen/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Start a Run" })).toHaveAttribute(
+      "href",
+      "/quiz",
+    );
+  });
+
+  it("knows when there are none left", async () => {
+    withProfile([], coverage(353, 353));
+    expect(
+      await screen.findByText(/You have seen every question/),
+    ).toBeVisible();
+  });
+
+  it("stays out of the way when it cannot be read", async () => {
+    withProfile([], {
+      GetBankCoverage: { data: null, errors: [new GraphQLError("no")] },
+    });
+    await screen.findByText("Accuracy by Domain");
+    expect(screen.queryByText("Questions Seen")).toBeNull();
+  });
+});
+
 describe("ProfilePage — access", () => {
   /**
    * The page used to render the backend's "Authorization header must be
