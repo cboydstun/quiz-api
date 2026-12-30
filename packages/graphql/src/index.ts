@@ -9,6 +9,7 @@ export {
   QUESTIONS_PER_LEG,
   type TrailLegPlan,
 } from "./trail/route";
+export { dealAnswers } from "./answer-order";
 export * from "./errors";
 export { signToken, verifyToken, type TokenPayload } from "./auth/jwt";
 export { hashPassword, verifyPassword } from "./auth/password";

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { questions, users } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
@@ -7,6 +8,7 @@ import {
   requireWithinRateLimit,
   QUESTION_EDITOR_ROLES,
 } from "../auth/guards";
+import { dealAnswers } from "../answer-order";
 import { PUBLIC_RULE } from "../rate-limit";
 import { badInput, notFound } from "../errors";
 import type { QuestionModel } from "../models";
@@ -89,7 +91,7 @@ export const questionResolvers: Resolvers = {
       await requireWithinRateLimit(context, "sample", PUBLIC_RULE);
       const size = clamp(limit ?? DEFAULT_RUN_SIZE, 1, MAX_RUN_SIZE);
 
-      return context.db
+      const rows = await context.db
         .select({
           id: questions.id,
           prompt: questions.prompt,
@@ -103,6 +105,12 @@ export const questionResolvers: Resolvers = {
         .where(domain ? eq(questions.domain, domain) : undefined)
         .orderBy(sql`random()`)
         .limit(size);
+
+      const run = randomUUID();
+      return rows.map((row) => ({
+        ...row,
+        answers: dealAnswers(row.answers, row.id, run),
+      }));
     },
 
     /**
@@ -114,7 +122,7 @@ export const questionResolvers: Resolvers = {
     publishedQuestions: async (_parent, { domain, limit }, context) => {
       await requireWithinRateLimit(context, "published", PUBLIC_RULE);
 
-      return context.db
+      const rows = await context.db
         .select({
           id: questions.id,
           questionText: questions.questionText,
@@ -128,6 +136,11 @@ export const questionResolvers: Resolvers = {
         .where(eq(questions.domain, domain))
         .orderBy(asc(questions.createdAt))
         .limit(clamp(limit ?? DEFAULT_PUBLISHED_SIZE, 1, MAX_PUBLISHED_SIZE));
+
+      return rows.map((row) => ({
+        ...row,
+        answers: dealAnswers(row.answers, row.id),
+      }));
     },
 
     // Drives the flash-card domain filter and the study-page index. Public:
