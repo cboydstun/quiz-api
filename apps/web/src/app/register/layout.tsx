@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { alternatesFor } from "@/lib/i18n/locale";
 
 /**
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
   description:
     "Create a free account to record your Part 107 practice runs, track accuracy by domain, and appear in the standings.",
   alternates: alternatesFor("/register", "en"),
-  openGraph: {
+  ...linkPreview({
     title: "Create Account",
     description:
       "Create a free account to record your Part 107 practice runs, track accuracy by domain, and appear in the standings.",
     url: "/register",
-  },
+  }),
 };
 
 export default function RegisterLayout({

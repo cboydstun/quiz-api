@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
@@ -60,12 +61,13 @@ export async function practiceDomainMetadata(
     title,
     description,
     alternates: alternatesFor(path, locale),
-    openGraph: {
+    ...linkPreview({
       title,
       description,
       url: localePath(path, locale),
       type: "article",
-    },
+      locale,
+    }),
   };
 }
 

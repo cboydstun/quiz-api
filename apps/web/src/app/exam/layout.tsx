@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { alternatesFor } from "@/lib/i18n/locale";
 
 const title = "Part 107 Practice Exam";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: alternatesFor("/exam", "en"),
-  openGraph: { title, description, url: "/exam" },
+  ...linkPreview({ title, description, url: "/exam" }),
 };
 
 export default function ExamLayout({
