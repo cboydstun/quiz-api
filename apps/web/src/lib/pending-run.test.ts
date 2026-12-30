@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  claimPendingRuns,
   clearPendingRun,
   readPendingRuns,
   storePendingRun,
@@ -51,6 +52,14 @@ describe("pending runs", () => {
     const [current] = readPendingRuns();
     expect(current).toBeDefined();
     clearPendingRun(current!.runId);
+    expect(readPendingRuns()).toEqual([]);
+  });
+
+  it("belongs to the first person it is offered to", () => {
+    storePendingRun({ kind: "quiz", answers });
+    expect(claimPendingRuns("1")).toHaveLength(1);
+    expect(claimPendingRuns("1")).toHaveLength(1);
+    expect(claimPendingRuns("2")).toEqual([]);
     expect(readPendingRuns()).toEqual([]);
   });
 

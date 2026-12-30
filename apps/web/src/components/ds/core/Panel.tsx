@@ -61,7 +61,7 @@ export function Panel({
             {tag && <span className="text-signal">{tag}</span>}
             {label}
           </div>
-          {meta && <div className="label-mono whitespace-nowrap text-mute-500">{meta}</div>}
+          {meta && <div className="label-mono text-mute-500">{meta}</div>}
         </div>
       )}
       <div className={PADDING[padding]}>{children}</div>

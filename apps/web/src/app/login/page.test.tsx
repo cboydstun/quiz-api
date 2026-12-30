@@ -10,7 +10,7 @@ import {
   STASH_GOOGLE_RETURN,
   withGoogleState,
 } from "@/lib/google-state";
-import { remembersDevice } from "@/lib/token";
+import { rememberDevice, remembersDevice } from "@/lib/token";
 import LoginPage from "./page";
 
 const authLogin = vi.fn();
@@ -210,6 +210,22 @@ it("only remembers the device when asked to", async () => {
   expect(remembersDevice()).toBe(true);
   await userEvent.click(box);
   expect(remembersDevice()).toBe(false);
+});
+
+it("shows the choice made before a trip to Google that failed", async () => {
+  rememberDevice(false);
+  arrive("?code=abc&state=forged");
+  const { Provider } = createRecordingClient(() => ({ data: null }));
+  render(
+    <Provider>
+      <LoginPage />
+    </Provider>,
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole("checkbox", { name: "Remember this device" }),
+    ).not.toBeChecked(),
+  );
 });
 
 describe("LoginPage — in Spanish", () => {

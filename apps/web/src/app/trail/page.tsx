@@ -272,6 +272,15 @@ export default function TrailPage() {
     [],
   );
 
+  /**
+   * A run begun signed out stays one if they sign in halfway: its first answers
+   * are not on any record, and `SavePendingRun` sends them all together.
+   */
+  const heldHere = useCallback(
+    () => !currentUser || chosenRef.current.length > 0,
+    [currentUser],
+  );
+
   const finish = useCallback(
     async (finished: TrailState) => {
       if (!trail) return;
@@ -284,18 +293,19 @@ export default function TrailPage() {
         correct: outcome.correct,
       });
 
-      if (!currentUser) {
-        window.localStorage.setItem(
-          flownKey(trail.date),
-          JSON.stringify(outcome),
+      if (heldHere()) {
+        if (!currentUser) {
+          window.localStorage.setItem(
+            flownKey(trail.date),
+            JSON.stringify(outcome),
+          );
+          trackEvent("quiz_signup_prompt");
+        }
+        storePendingRun(
+          { kind: "trail", answers: chosenRef.current, trail: outcome },
+          currentUser?.id ?? null,
         );
-        storePendingRun({
-          kind: "trail",
-          answers: chosenRef.current,
-          trail: outcome,
-        });
         clearTrailSession();
-        trackEvent("quiz_signup_prompt");
         return;
       }
 
@@ -314,7 +324,15 @@ export default function TrailPage() {
         setNotice(errorText(err, "The run finished but could not be filed."));
       }
     },
-    [trail, currentUser, outcomeFor, recordTrailRun, refetchMyRun, errorText],
+    [
+      trail,
+      currentUser,
+      heldHere,
+      outcomeFor,
+      recordTrailRun,
+      refetchMyRun,
+      errorText,
+    ],
   );
 
   const keep = useCallback(
@@ -388,7 +406,7 @@ export default function TrailPage() {
         let graded: Graded | null = null;
 
         if (answer !== null) {
-          if (currentUser) {
+          if (!heldHere()) {
             const result = await submitAnswer({
               variables: { questionId: question.id, selectedAnswer: answer },
             });
@@ -463,7 +481,7 @@ export default function TrailPage() {
       state,
       question,
       grading,
-      currentUser,
+      heldHere,
       submitAnswer,
       gradeAnswers,
       leg,

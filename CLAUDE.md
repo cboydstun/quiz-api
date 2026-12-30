@@ -312,8 +312,10 @@ from `@apollo/client/react`; `MockedProvider` from `@apollo/client/testing/react
 `src/contexts/AuthContext.tsx` is the single source of user state; the JWT lives
 only in browser storage, so there is no cookie and no server-side auth. Reach it through
 `src/lib/token.ts` alone: it is in `localStorage`, or in `sessionStorage` when
-"Remember this device" was unticked. When another tab changes who is signed in,
-the page reloads. The `me`
+"Remember this device" was unticked. The page reloads only when
+another tab signs somebody *else* in or presses Sign Out: a reload loses a quiz in
+progress, so a session that ran out elsewhere keeps its unfinished runs, which carry
+their owner's id. A refused request drops only the token it was sent with (`dropToken`). The `me`
 query is skipped until the token is read in a mount effect, so `loading` is
 briefly false with `user === null` — always gate on `loading`. `error` with no
 user means the request failed, not that nobody is signed in: show
