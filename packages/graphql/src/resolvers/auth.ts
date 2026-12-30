@@ -25,7 +25,7 @@ import {
   RESET_ADDRESS_RULE,
   RESET_CALLER_RULE,
 } from "../rate-limit";
-import { findUserById } from "../shared";
+import { findUserById, isUniqueViolation } from "../shared";
 
 const MIN_PASSWORD_LENGTH = 8;
 const MIN_USERNAME_LENGTH = 3;
@@ -37,22 +37,6 @@ const MIN_USERNAME_LENGTH = 3;
  * anything that is not a browser — and without this "a" registered fine.
  */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/**
- * Postgres unique_violation. The check-then-insert above cannot be atomic —
- * neon-http has no transactions — so two simultaneous registrations for the
- * same address both pass the check and the loser hits the constraint. Yoga
- * masks anything that is not a GraphQLError, so without this the second caller
- * is told "Unexpected error." instead of what actually happened.
- */
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "23505"
-  );
-}
 
 export const authResolvers: Resolvers = {
   Query: {
