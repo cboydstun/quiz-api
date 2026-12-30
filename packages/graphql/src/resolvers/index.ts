@@ -1,5 +1,6 @@
 import type { Resolvers } from "../generated/types";
 import { authResolvers } from "./auth";
+import { blogResolvers } from "./blog";
 import { leaderboardResolvers } from "./leaderboard";
 import { questionResolvers } from "./questions";
 import { responseResolvers } from "./responses";
@@ -16,6 +17,7 @@ const modules: Resolvers[] = [
   leaderboardResolvers,
   statsResolvers,
   trailResolvers,
+  blogResolvers,
   typeResolvers,
 ];
 

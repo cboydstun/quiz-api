@@ -10,7 +10,8 @@ it("gives a shared page its own title, and the picture", () => {
 });
 
 // Setting openGraph by hand drops the site's picture without an error. The
-// root layout holds the defaults, and a score card draws its own picture.
+// root layout holds the defaults, a score card draws its own picture, and a
+// post adds its dates to what linkPreview gave it.
 it("leaves no page setting its preview by hand", () => {
   const src = join(__dirname, "..");
   const byHand = readdirSync(src, { recursive: true, encoding: "utf8" })
@@ -19,6 +20,7 @@ it("leaves no page setting its preview by hand", () => {
       /^\s*openGraph:/m.test(readFileSync(join(src, file), "utf8")),
     );
   expect(byHand.sort()).toEqual([
+    "app/blog/[slug]/page.tsx",
     "app/layout.tsx",
     "lib/i18n/metadata.ts",
     "views/ShareView.tsx",

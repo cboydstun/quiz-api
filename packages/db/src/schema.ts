@@ -3,6 +3,7 @@ import {
   boolean,
   date,
   index,
+  uniqueIndex,
   integer,
   pgEnum,
   pgTable,
@@ -204,6 +205,36 @@ export const trailRuns = pgTable(
   ],
 );
 
+/**
+ * Blog posts. `publishAt` is the whole workflow: null is a draft, a time in the
+ * future is queued, and one in the past is live. Nothing has to run for a post
+ * to come out; the pages ask what is due.
+ */
+export const blogPosts = pgTable(
+  "blog_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The address. It does not change once the post is live. */
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    /** For search results and the list. */
+    description: text("description").notNull(),
+    /** Markdown. */
+    body: text("body").notNull(),
+    publishAt: timestamp("publish_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  // Unique so that two posts queued at once cannot take the same week. Any
+  // number may be null: those are drafts.
+  (table) => [uniqueIndex("blog_posts_publish_at_key").on(table.publishAt)],
+);
+
+export type BlogPostRow = typeof blogPosts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type NewUserRow = typeof users.$inferInsert;
 export type QuestionRow = typeof questions.$inferSelect;

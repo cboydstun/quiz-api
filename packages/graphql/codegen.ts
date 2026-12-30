@@ -14,6 +14,7 @@ const config: CodegenConfig = {
           User: "../models#UserModel",
           QuestionAuthor: "../models#UserModel",
           Question: "../models#QuestionModel",
+          BlogPost: "../models#BlogPostModel",
         },
         enumsAsTypes: true,
         scalars: { ID: "string" },

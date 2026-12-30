@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { countByDomain } from "@/lib/server/bank";
+import { listPosts } from "@/lib/server/blog";
 import { localePath } from "@/lib/i18n/locale";
 import { hasLiveOffers } from "@/lib/offers";
 import {
@@ -25,7 +26,8 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = siteOrigin();
-  const practice = Object.entries(await countByDomain())
+  const [counts, posts] = await Promise.all([countByDomain(), listPosts()]);
+  const practice = Object.entries(counts)
     .sort()
     .flatMap(([domain, total]) =>
       Array.from({ length: practicePages(total) }, (_, i) =>
@@ -85,6 +87,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...(posts[0]
+      ? [
+          {
+            url: `${origin}/blog`,
+            lastModified: posts[0].publishAt,
+            changeFrequency: "weekly" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
+    ...posts.map((post) => ({
+      url: `${origin}/blog/${post.slug}`,
+      lastModified:
+        post.updatedAt > post.publishAt ? post.updatedAt : post.publishAt,
+      priority: 0.7,
+    })),
     ...translated.map((path) => ({
       url: `${origin}${localePath(path, "es")}`,
       changeFrequency: "weekly" as const,

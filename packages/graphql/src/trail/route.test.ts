@@ -106,8 +106,10 @@ describe("buildRoute", () => {
       Array.from(
         { length: 14 },
         (_, i) =>
-          buildRoute(`2026-08-${String(i + 1).padStart(2, "0")}`, ALL_DOMAINS)[0]
-            ?.domain,
+          buildRoute(
+            `2026-08-${String(i + 1).padStart(2, "0")}`,
+            ALL_DOMAINS,
+          )[0]?.domain,
       ),
     );
     expect(openings.size).toBeGreaterThan(3);

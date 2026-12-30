@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminSidebar, type AdminTab } from "@/components/ds";
-import { USER_ADMIN_ROLES, type User } from "@/types";
+import { BLOG_ROLES, USER_ADMIN_ROLES, type User } from "@/types";
 
 interface SidebarProps {
   activeTab: string;
@@ -28,6 +28,7 @@ export default function Sidebar({
         username={user.username}
         role={user.role}
         canManageUsers={USER_ADMIN_ROLES.includes(user.role)}
+        canManagePosts={BLOG_ROLES.includes(user.role)}
       />
     </div>
   );

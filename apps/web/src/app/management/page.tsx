@@ -24,6 +24,7 @@ import {
   type User,
 } from "@/types";
 
+import BlogManagement from "./BlogManagement";
 import Sidebar from "./Sidebar";
 import QuestionManagement from "./QuestionManagement";
 import UserManagement from "./UserManagement";
@@ -289,6 +290,8 @@ const MainContent: React.FC<MainContentProps> = ({
           />
         </>
       );
+    case "posts":
+      return <BlogManagement />;
     default:
       return (
         <Alert tone="info" kicker="NOTICE">
@@ -554,7 +557,7 @@ const ManagementPage: React.FC = () => {
           Control
         </Label>
         <h1 className="m-0 mb-8 text-2xl font-medium tracking-tight text-bone-100">
-          {activeTab === "users" ? "Operators" : "Question bank"}
+          {{ users: "Operators", posts: "Blog" }[activeTab] ?? "Question bank"}
         </h1>
         {feedback && (
           <Banner
