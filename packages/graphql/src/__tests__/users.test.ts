@@ -161,6 +161,30 @@ describe("user queries and mutations", () => {
     expect(short.errors[0]?.message).toMatch(/at least 3/i);
   });
 
+  it.each([
+    ["an email address", "me@example.com", /cannot contain @/i],
+    ["31 characters", "x".repeat(31), /at most 30/i],
+    ["an invisible character", "chi\u200bef", /cannot be used/i],
+    ["another's name in capitals", "SomeBody", /already taken/i],
+  ])("does not take %s as a new name", async (_what, username, reason) => {
+    await h.createUser({ username: "somebody" }).catch(() => undefined);
+    const user = await h.createUser();
+    const res = await h.execute(
+      `mutation U($username: String!) { updateUsername(username: $username) { id } }`,
+      { token: h.tokenFor(user), variables: { username } },
+    );
+    expect(res.errors[0]?.message).toMatch(reason);
+  });
+
+  it("lets somebody change the capitals of their own name", async () => {
+    const user = await h.createUser({ username: "lowercase" });
+    const res = await h.execute<{ updateUsername: { username: string } }>(
+      `mutation { updateUsername(username: "LowerCase") { username } }`,
+      { token: h.tokenFor(user) },
+    );
+    expect(res.data?.updateUsername.username).toBe("LowerCase");
+  });
+
   it("changes a password only when the current one is right", async () => {
     const user = await h.createUser({ password: "old-password" });
 

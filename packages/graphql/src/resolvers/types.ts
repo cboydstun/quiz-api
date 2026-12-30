@@ -2,7 +2,7 @@ import { currentStreak } from "../streak";
 import { users, type UserRow } from "@quiz/db";
 import type { GraphQLContext } from "../context";
 import type { QuestionModel } from "../models";
-import { displayName, toIso } from "../shared";
+import { displayName, publicName, toIso } from "../shared";
 import { requireRole, QUESTION_EDITOR_ROLES } from "../auth/guards";
 import { eq } from "drizzle-orm";
 import type { Resolvers } from "../generated/types";
@@ -26,7 +26,7 @@ export const typeResolvers: Resolvers = {
   // Its own resolver, not User's: the column is nullable and the field is not,
   // so an author with no username would otherwise null the whole list.
   QuestionAuthor: {
-    username: (user) => displayName(user),
+    username: (user) => publicName(user),
   },
 
   Question: {
@@ -36,11 +36,9 @@ export const typeResolvers: Resolvers = {
     /**
      * The answer key, refused in bulk to anyone who is not an editor.
      *
-     * Flash cards fetch one question at a time and need the back of the card,
-     * so a single fetch stays open to any signed-in user. Asking the list
-     * query for it is a different thing — that is the entire bank's answers in
-     * one response, which is what makes a score-ranked leaderboard farmable.
-     * Editors keep it because /management edits it.
+     * This keeps the key out of queries that have no need of it. It is not a
+     * secret: `publishedQuestions` and `flashCards` give every answer to anyone,
+     * so it does not stop somebody from farming the leaderboard.
      */
     correctAnswer: async (question: QuestionModel, _args, context) => {
       if (question.fromBulkList) {

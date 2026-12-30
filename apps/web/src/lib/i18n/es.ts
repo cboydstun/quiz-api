@@ -617,6 +617,13 @@ export const ES = {
   "Username is already taken": "Ese nombre de usuario ya está en uso",
   "Enter a valid email address": "Escriba un correo electrónico válido",
   "Current password is incorrect": "La contraseña actual no es correcta",
+  "Username must be at most 30 characters long":
+    "El nombre de usuario puede tener 30 caracteres como máximo",
+  "Username cannot contain @. It is shown to everyone in the standings":
+    "El nombre de usuario no puede contener @. Todos lo ven en la clasificación",
+  "Username contains a character that cannot be used":
+    "El nombre de usuario contiene un carácter no permitido",
+  "Shown to everyone in the standings": "Todos lo ven en la clasificación",
   "Username must be at least 3 characters long":
     "El nombre de usuario debe tener al menos 3 caracteres",
   "Password must be at least 8 characters long":

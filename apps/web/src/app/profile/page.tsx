@@ -434,6 +434,8 @@ export default function ProfilePage() {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              maxLength={30}
+              hint={t("Shown to everyone in the standings")}
             />
             <Button type="submit" variant="outline" size="sm" fullWidth>
               {t("Update Username")}

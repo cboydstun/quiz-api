@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Resolvers } from "../generated/types";
-import { standInName } from "../shared";
+import { publicName } from "../shared";
 
 interface RankedRow extends Record<string, unknown> {
   id: string;
@@ -108,7 +108,7 @@ export const leaderboardResolvers: Resolvers = {
           // not chosen a name is called one thing everywhere. Anyone who signed
           // in with Google lands here until they use updateUsername, so on a
           // public endpoint this is the common case, not the edge one.
-          username: row.username ?? standInName(row.id),
+          username: publicName(row),
           score: row.score,
         },
       });

@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { questions, users } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
 import {
@@ -12,10 +12,14 @@ import { signToken } from "../auth/jwt";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { badInput, forbidden, notFound } from "../errors";
 import { AUTH_RULE, PUBLIC_RULE } from "../rate-limit";
-import { findUserById } from "../shared";
+import {
+  findUserById,
+  isUniqueViolation,
+  sameUsername,
+  usableUsername,
+} from "../shared";
 import { advanceStreak } from "../streak";
 
-const MIN_USERNAME_LENGTH = 3;
 const MIN_PASSWORD_LENGTH = 8;
 /**
  * One page of the user list. Control asks for no particular number and shows
@@ -153,21 +157,15 @@ export const userResolvers: Resolvers = {
 
     updateUsername: async (_parent, { username }, context) => {
       const viewer = await requireAuth(context);
-      const trimmed = username.trim();
-
-      if (trimmed.length < MIN_USERNAME_LENGTH) {
-        throw badInput(
-          `Username must be at least ${MIN_USERNAME_LENGTH} characters long`,
-        );
-      }
+      const trimmed = usableUsername(username);
 
       const [taken] = await context.db
         .select({ id: users.id })
         .from(users)
-        .where(eq(users.username, trimmed))
+        .where(and(sameUsername(trimmed), ne(users.id, viewer.id)))
         .limit(1);
 
-      if (taken && taken.id !== viewer.id) {
+      if (taken) {
         throw badInput("Username is already taken");
       }
 
@@ -175,7 +173,13 @@ export const userResolvers: Resolvers = {
         .update(users)
         .set({ username: trimmed, updatedAt: new Date() })
         .where(eq(users.id, viewer.id))
-        .returning();
+        .returning()
+        .catch((error: unknown) => {
+          // Somebody else took it since the check above.
+          if (isUniqueViolation(error))
+            throw badInput("Username is already taken");
+          throw error;
+        });
 
       if (!updated) throw notFound("User not found");
       return updated;

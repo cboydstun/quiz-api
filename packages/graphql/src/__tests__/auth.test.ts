@@ -152,6 +152,23 @@ describe("authentication", () => {
     expect(res.errors[0]?.message).toMatch(/already exists/i);
   });
 
+  it.each([
+    ["an email address", "me@example.com", /cannot contain @/i],
+    ["a name taken in other capitals", "TakenName", /already exists/i],
+  ])("does not register %s as a username", async (_what, username, reason) => {
+    const res = await h.execute(REGISTER, {
+      variables: {
+        input: {
+          username,
+          email: "someone-new@example.com",
+          password: "password123",
+          role: "USER",
+        },
+      },
+    });
+    expect(res.errors[0]?.message).toMatch(reason);
+  });
+
   it("tells the slower of two simultaneous registrations why it failed", async () => {
     const register = (username: string) =>
       h.execute(REGISTER, {
