@@ -74,6 +74,9 @@ export const metadata: Metadata = {
       "needed to start.",
   },
   robots: { index: true, follow: true },
+  // Proves ownership to Search Console. Google re-checks it, so removing it
+  // loses the property.
+  verification: { google: "Tyg0OqCkHRfN-ZqCuWED1hjt3nj1_S1d1Vz9zlnS_j0" },
 };
 
 export default function RootLayout({
