@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonClass, Label, Panel, Readout, Status } from "@/components/ds";
+import { Offers } from "@/components/Offers";
 import { ShareScore } from "@/components/ShareScore";
 import type { TrailState } from "../engine";
 import type { DebriefEntry, TrailLeg } from "../types";
@@ -169,6 +170,7 @@ export function Debrief({
           )}
         </div>
       </Panel>
+      <Offers placement="trail_debrief" passed={arrived} className="mt-8" />
     </div>
   );
 }

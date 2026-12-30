@@ -14,6 +14,14 @@ import { setReducedMotion } from "../../../vitest.setup";
 import TrailPage from "./page";
 import { TRAIL_RULES } from "./engine";
 
+vi.mock("@/lib/offers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/offers")>();
+  const { TEST_OFFERS } = await import("@/test-utils/offers");
+  const offersFor: typeof actual.offersFor = (placement, options) =>
+    actual.offersFor(placement, options, TEST_OFFERS);
+  return { ...actual, offersFor };
+});
+
 const me = {
   __typename: "User",
   id: "1",
@@ -388,6 +396,26 @@ describe("TrailPage", () => {
 
     await user.click(screen.getByRole("button", { name: "Debrief" }));
     expect(await screen.findByText("Reached")).toBeInTheDocument();
+  });
+
+  it("holds its offer until the debrief", async () => {
+    const user = userEvent.setup();
+    renderTrail();
+    const offer = () => screen.queryByText(/earn a commission/i);
+
+    await launch(user);
+    expect(offer()).not.toBeInTheDocument();
+    await answer(user, "Fog");
+    await cross(user);
+    await answer(user, "Class B");
+    expect(offer()).not.toBeInTheDocument();
+
+    await user.click(await screen.findByRole("button", { name: "Debrief" }));
+    // The run arrived, so the offer is equipment rather than a course.
+    expect(
+      await screen.findByRole("link", { name: /drone co/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy Link" })).toBeVisible();
   });
 
   it("records a signed-in run so the day is spent", async () => {

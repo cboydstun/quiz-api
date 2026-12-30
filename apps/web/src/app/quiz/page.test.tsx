@@ -5,6 +5,14 @@ import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
 import QuizPage from "./page";
 
+vi.mock("@/lib/offers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/offers")>();
+  const { TEST_OFFERS } = await import("@/test-utils/offers");
+  const offersFor: typeof actual.offersFor = (placement, options) =>
+    actual.offersFor(placement, options, TEST_OFFERS);
+  return { ...actual, offersFor };
+});
+
 const me = {
   __typename: "User",
   id: "1",
@@ -381,5 +389,55 @@ describe("QuizPage", () => {
     expect(
       await screen.findByText("What reduces visibility most?"),
     ).toBeVisible();
+  });
+
+  it("shows an offer after the run and never during it", async () => {
+    const user = userEvent.setup();
+    renderQuiz(gradeStrictly, { signedIn: false });
+    const noOffer = () =>
+      expect(screen.queryByText(/earn a commission/i)).not.toBeInTheDocument();
+
+    await screen.findByRole("button", { name: "EASY" });
+    noOffer();
+    await startEasyQuiz(user);
+    noOffer();
+    await user.click(screen.getByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("What reduces visibility most?");
+    noOffer();
+    await user.click(screen.getByLabelText("Sunshine"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+
+    // 1 / 2 is under the 70% line, so the offer is a course.
+    await screen.findByText("1 / 2");
+    expect(screen.getByRole("link", { name: /course co/i })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy Link" })).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: /drone co/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers equipment after a passed run", async () => {
+    const user = userEvent.setup();
+    renderQuiz(() => ({
+      data: {
+        submitAnswer: {
+          __typename: "SubmitAnswerResponse",
+          success: true,
+          isCorrect: true,
+          correctAnswer: "whatever",
+          explanation: null,
+        },
+      },
+    }));
+    await startEasyQuiz(user);
+    await user.click(screen.getByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("What reduces visibility most?");
+    await user.click(screen.getByLabelText("Fog"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+
+    await screen.findByText("2 / 2");
+    expect(screen.getByRole("link", { name: /drone co/i })).toBeVisible();
   });
 });

@@ -56,6 +56,7 @@ const SECTIONS = [
     body: [
       "Questions, explanations and the interface belong to the operator of this site. The FAA study guide linked from the study materials page is a US government publication and is in the public domain.",
       "You may use the questions to study. You may not republish the bank as your own.",
+      "Some pages may carry affiliate links, marked as such. We may earn a commission if you buy through one. They have no bearing on the questions, the answers or your score.",
     ],
   },
   {

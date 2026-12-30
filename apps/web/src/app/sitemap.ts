@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listDomains } from "@/lib/server/bank";
+import { hasLiveOffers } from "@/lib/offers";
 import { domainSlug, siteOrigin } from "@/lib/site";
 
 /**
@@ -31,6 +32,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    ...(hasLiveOffers()
+      ? [
+          {
+            url: `${origin}/gear`,
+            changeFrequency: "monthly" as const,
+            priority: 0.5,
+          },
+        ]
+      : []),
     { url: `${origin}/leaderboard`, changeFrequency: "daily", priority: 0.5 },
     { url: `${origin}/register`, changeFrequency: "yearly", priority: 0.4 },
     {

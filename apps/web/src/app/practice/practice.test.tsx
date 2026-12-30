@@ -20,6 +20,14 @@ vi.mock("next/navigation", async () => ({
   notFound: () => notFound(),
 }));
 
+vi.mock("@/lib/offers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/offers")>();
+  const { TEST_OFFERS } = await import("@/test-utils/offers");
+  const offersFor: typeof actual.offersFor = (placement, options) =>
+    actual.offersFor(placement, options, TEST_OFFERS);
+  return { ...actual, offersFor };
+});
+
 import PracticeIndexPage from "./page";
 import PracticeDomainPage from "./[domain]/page";
 
@@ -207,5 +215,22 @@ describe("the published practice pages", () => {
     expect(
       screen.getByText(/no questions have been classified yet/i),
     ).toBeInTheDocument();
+  });
+
+  it("puts study offers after the questions", async () => {
+    render(
+      await PracticeDomainPage({
+        params: Promise.resolve({ domain: "regulations" }),
+      }),
+    );
+
+    const offer = screen.getByRole("link", { name: /course co/i });
+    expect(
+      screen.getByText(QUESTION.questionText).compareDocumentPosition(offer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("link", { name: /drone co/i }),
+    ).not.toBeInTheDocument();
   });
 });

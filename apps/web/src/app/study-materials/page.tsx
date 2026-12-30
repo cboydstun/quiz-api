@@ -1,4 +1,5 @@
 import { buttonClass, Label, Panel } from "@/components/ds";
+import { Offers } from "@/components/Offers";
 
 const PDF_URL =
   "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/remote_pilot_study_guide.pdf";
@@ -113,6 +114,8 @@ export default function StudyMaterialsPage() {
           />
         </div>
       </Panel>
+
+      <Offers placement="study_materials" className="mt-8" />
     </div>
   );
 }
