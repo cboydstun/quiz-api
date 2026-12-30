@@ -486,6 +486,8 @@ export const ES = {
   "Study Guide Preview": "Vista previa de la guía",
   "FAA Remote Pilot Study Guide PDF":
     "PDF de la guía de estudio para pilotos remotos de la FAA",
+  "Your account could not be loaded. You are still signed in.":
+    "No se pudo cargar su cuenta. Su sesión sigue abierta.",
 
   // What the server answers, word for word
   "Username or email already exists":

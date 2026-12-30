@@ -14,12 +14,29 @@ import { useApolloClient, useQuery } from "@apollo/client/react";
 import { clearExam } from "@/lib/exam-session";
 import { clearTrailSession } from "@/lib/trail-session";
 import { clearAllPendingRuns } from "@/lib/pending-run";
+import { reloadPage } from "@/lib/reload";
+import {
+  clearToken,
+  readToken,
+  storeToken,
+  subscribeToken,
+  userIdOf,
+} from "@/lib/token";
 import type { User } from "@/types";
+
+/** A run that failed to save belongs to whoever is leaving. */
+function forgetRuns() {
+  clearAllPendingRuns();
+  clearExam();
+  clearTrailSession();
+}
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  /** Set when asking who is signed in failed, which is not "nobody". */
   error: Error | null | undefined;
+  retry: () => void;
   login: (token: string) => void;
   logout: () => void;
 }
@@ -55,10 +72,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const client = useApolloClient();
 
   useEffect(() => {
-    // Check for token in localStorage only on the client side
-    const storedToken =
-      typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    setToken(storedToken);
+    setToken(readToken());
     setInitializing(false);
   }, []);
 
@@ -72,6 +86,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     fetchPolicy: "network-only",
   });
 
+  // Requests read the stored token, so once another tab has signed somebody
+  // else in, this one would go on showing one person and acting as another.
+  useEffect(
+    () =>
+      subscribeToken(() => {
+        const next = readToken();
+        if (next === token) return;
+        if (next && userIdOf(next) === userIdOf(token)) {
+          setToken(next);
+          return;
+        }
+        // Somebody was here, and what they left unfinished is theirs.
+        if (token) forgetRuns();
+        reloadPage();
+      }),
+    [token],
+  );
+
   // Derived, not copied into state by an effect. A copy is one render late, and
   // in that render `loading` is false with no user, which every protected page
   // takes to mean "send them to /login".
@@ -79,9 +111,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
   const login = useCallback(
     (newToken: string) => {
-      if (typeof window !== "undefined") {
-        localStorage.setItem("token", newToken);
-      }
+      storeToken(newToken);
       setToken(newToken);
       refetch();
     },
@@ -89,13 +119,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   );
 
   const logout = useCallback(() => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("token");
-      // One that failed to save belongs to whoever is leaving.
-      clearAllPendingRuns();
-      clearExam();
-      clearTrailSession();
-    }
+    clearToken();
+    forgetRuns();
     setToken(null);
     client.resetStore();
   }, [client]);
@@ -105,7 +130,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       value={{
         user,
         loading: initializing || queryLoading,
-        error,
+        error: token ? error : null,
+        retry: () => void refetch(),
         login,
         logout,
       }}

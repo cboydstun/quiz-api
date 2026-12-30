@@ -281,7 +281,7 @@ it, are the same components as the English pages; the address is the only thing 
 
 `ApolloWrapper.tsx` holds the client. Link chain is `[errorLink, authLink, httpLink]`:
 
-- `authLink` reads `localStorage.getItem("token")` per request.
+- `authLink` reads the stored token (`readToken()`) per request.
 - `errorLink` does the message matching described above.
 - The endpoint is **relative** (`/v1/graphql`), same-origin. `NEXT_PUBLIC_API_URL`
   only exists to point at some other backend.
@@ -304,12 +304,17 @@ from `@apollo/client/react`; `MockedProvider` from `@apollo/client/testing/react
 ### Auth, routes, roles
 
 `src/contexts/AuthContext.tsx` is the single source of user state; the JWT lives
-only in `localStorage`, so there is no cookie and no server-side auth. The `me`
+only in browser storage, so there is no cookie and no server-side auth. Reach it through
+`src/lib/token.ts` alone: it is in `localStorage`, or in `sessionStorage` when
+"Remember this device" was unticked. When another tab changes who is signed in,
+the page reloads. The `me`
 query is skipped until the token is read in a mount effect, so `loading` is
-briefly false with `user === null` — always gate on `loading`.
+briefly false with `user === null` — always gate on `loading`. `error` with no
+user means the request failed, not that nobody is signed in: show
+`AccountUnavailable`, do not redirect.
 
 There is no middleware and no guard component: **each protected page guards
-itself** with an effect that pushes to `/login` when `!loading && !user`.
+itself** with an effect that pushes to `/login` when `!loading && !user && !error`.
 Replicate that on new protected pages.
 
 Roles are `USER | EDITOR | ADMIN | SUPER_ADMIN`. Client-side role checks are

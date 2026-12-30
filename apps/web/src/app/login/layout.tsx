@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { STASH_GOOGLE_RETURN } from "@/lib/google-state";
 
 /**
  * The page itself is a client component and cannot export metadata, so the
@@ -16,5 +17,10 @@ export default function LoginLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: STASH_GOOGLE_RETURN }} />
+      {children}
+    </>
+  );
 }

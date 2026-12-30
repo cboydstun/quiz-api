@@ -37,3 +37,28 @@ export function claimGoogleState(search: string): boolean {
     return false;
   }
 }
+
+declare global {
+  interface Window {
+    __googleReturn?: string;
+  }
+}
+
+/**
+ * Takes Google's answer out of the address before analytics can report it: it
+ * holds the code and, for a school or work account, its domain.
+ */
+export const STASH_GOOGLE_RETURN = `(function () {
+  if (!new URLSearchParams(location.search).has("code")) return;
+  window.__googleReturn = location.search;
+  history.replaceState(null, "", location.pathname);
+})();`;
+
+/** Google's answer, or "". Kept until it is used, across a change of language. */
+export function readGoogleReturn(): string {
+  return window.__googleReturn ?? "";
+}
+
+export function forgetGoogleReturn(): void {
+  delete window.__googleReturn;
+}

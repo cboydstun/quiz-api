@@ -1,4 +1,5 @@
 import type { GradedEntry } from "./grading";
+import { readToken, userIdOf } from "./token";
 import type { RunAnswer } from "./pending-run";
 
 /**
@@ -152,15 +153,7 @@ export function answersToGrade(exam: ExamSession): RunAnswer[] {
  * decides whether to send.
  */
 export function tokenUserId(): string | null {
-  try {
-    const claims = localStorage.getItem("token")!.split(".")[1]!;
-    const { _id } = JSON.parse(
-      atob(claims.replace(/-/g, "+").replace(/_/g, "/")),
-    ) as { _id?: unknown };
-    return typeof _id === "string" ? _id : null;
-  } catch {
-    return null;
-  }
+  return userIdOf(readToken());
 }
 
 /** Right and total for each area, in the order the FAA lists them. */

@@ -10,6 +10,7 @@ import {
   type TypedDocumentNode,
 } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Banner, { type BannerKind } from "@/components/Banner";
 import { Alert, Label, Spinner } from "@/components/ds";
@@ -273,7 +274,7 @@ const canManageUsers = (role: Role | undefined) =>
 
 const ManagementPage: React.FC = () => {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, error: authError, retry } = useAuth();
   const [activeTab, setActiveTab] = useState<string>("questions");
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -437,7 +438,7 @@ const ManagementPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!authLoading && !user && !authError) {
       router.push("/login");
       return;
     }
@@ -449,7 +450,7 @@ const ManagementPage: React.FC = () => {
     } else if (activeTab === "users") {
       setActiveTab("questions");
     }
-  }, [authLoading, user, router, activeTab, refetchUsers]);
+  }, [authLoading, authError, user, router, activeTab, refetchUsers]);
 
   const handleChangeUserRole = async (userId: string, newRole: Role) => {
     try {
@@ -492,7 +493,7 @@ const ManagementPage: React.FC = () => {
   };
 
   if (authLoading) return <Spinner label="Loading control" />;
-  if (!user) return null;
+  if (!user) return authError ? <AccountUnavailable onRetry={retry} /> : null;
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row border-t border-line-hairline">
