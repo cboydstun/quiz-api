@@ -305,14 +305,14 @@ export default function ProfilePage() {
           <div className="bg-ink-800">
             <Readout
               label={t("Lifetime")}
-              value={profileUser.score.toLocaleString()}
+              value={profileUser.score.toLocaleString(locale)}
               unit={t("pts")}
             />
           </div>
           <div className="bg-ink-800">
             <Readout
               label={t("Answered")}
-              value={profileUser.questionsAnswered.toLocaleString()}
+              value={profileUser.questionsAnswered.toLocaleString(locale)}
             />
           </div>
           <div className="bg-ink-800">
@@ -373,7 +373,7 @@ export default function ProfilePage() {
                     <span className="text-sm text-mute-400 group-hover:text-bone-100">
                       {name(d.domain)}
                     </span>
-                    <span className="font-mono text-3xs tracking-mono text-mute-500">
+                    <span className="font-mono text-3xs whitespace-nowrap tracking-mono text-mute-500">
                       <span className={BAR[toneFor(d.accuracy)].text}>
                         {d.accuracy}%
                       </span>

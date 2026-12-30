@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
 import LeaderboardPage from "./page";
@@ -160,5 +166,16 @@ describe("LeaderboardPage", () => {
     expect(
       await screen.findByRole("button", { name: /end of standings/i }),
     ).toBeDisabled();
+  });
+
+  it("keeps the board on screen while the next one loads", async () => {
+    signedOut();
+    renderPage(() => ({ data: { getLeaderboard: board(10) } }));
+    await screen.findByText("pilot1");
+    const button = screen.getByRole("button", { name: "Month" });
+    // No wait after it: this is what is on screen before the reply.
+    fireEvent.click(button);
+    expect(screen.getByText("pilot1")).toBeInTheDocument();
+    expect(button).toBeInTheDocument();
   });
 });

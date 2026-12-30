@@ -1,6 +1,7 @@
 "use client";
 
-import { messageFrom } from "@/lib/errors";
+import type { Message } from "@/lib/i18n/translate";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useState } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
@@ -84,7 +85,7 @@ interface GetLeaderboardVars {
  * only know about answers recorded since the cutover — which is why the page
  * says so under an empty one rather than implying nobody has played.
  */
-const PERIODS: { value: LeaderboardPeriod; label: string }[] = [
+const PERIODS: { value: LeaderboardPeriod; label: Message }[] = [
   { value: "ALL_TIME", label: "All Time" },
   { value: "MONTHLY", label: "Month" },
   { value: "WEEKLY", label: "Week" },
@@ -105,18 +106,23 @@ export default function LeaderboardPage() {
   const [limit, setLimit] = useState(PAGE);
   const [period, setPeriod] = useState<LeaderboardPeriod>("ALL_TIME");
   const { user } = useAuth();
-  const { loading, error, data } = useQuery(GET_LEADERBOARD, {
+  const { locale, t, errorText } = useLocale();
+  const { loading, error, data, previousData } = useQuery(GET_LEADERBOARD, {
     variables: { limit, period },
   });
   const { data: meData } = useQuery(GET_MY_ACCURACY, { skip: !user });
 
-  if (loading) return <Spinner label="Loading standings" />;
+  // The last board stays up while the next one loads. A spinner in its place
+  // threw away the reader's scroll position and keyboard focus.
+  const board = (data ?? (loading ? previousData : undefined))?.getLeaderboard;
+
+  if (loading && !board) return <Spinner label={t("Loading standings")} />;
 
   if (error) {
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <Alert tone="abort">
-          {messageFrom(
+          {errorText(
             error,
             "Standings could not be loaded. Try again shortly.",
           )}
@@ -127,17 +133,17 @@ export default function LeaderboardPage() {
 
   // errorPolicy is "all" (see ApolloWrapper), so data can be absent without
   // `error` being set on a partial response.
-  if (!data?.getLeaderboard) {
+  if (!board) {
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
-        <Alert tone="info" kicker="NOTICE">
-          No standings recorded yet.
+        <Alert tone="info" kicker={t("NOTICE")}>
+          {t("No standings recorded yet.")}
         </Alert>
       </div>
     );
   }
 
-  const { leaderboard, currentUserEntry } = data.getLeaderboard;
+  const { leaderboard, currentUserEntry } = board;
   const me = meData?.me;
 
   const accuracy =
@@ -148,7 +154,7 @@ export default function LeaderboardPage() {
   const rows = leaderboard.map((entry) => [
     String(entry.position).padStart(2, "0"),
     entry.user.username,
-    entry.score.toLocaleString(),
+    entry.score.toLocaleString(locale),
   ]);
 
   const highlightIndex = currentUserEntry
@@ -156,15 +162,15 @@ export default function LeaderboardPage() {
     : -1;
 
   // The page is full when the server returned everything it was asked for.
-  const exhausted = leaderboard.length < limit;
+  const exhausted = !loading && leaderboard.length < limit;
 
   return (
     <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
       <Label tag="///" className="mb-6">
-        Standings
+        {t("Standings")}
       </Label>
       <h1 className="m-0 mb-8 text-2xl font-medium tracking-tight text-bone-100">
-        Leaderboard
+        {t("Leaderboard")}
       </h1>
 
       {/*
@@ -184,7 +190,7 @@ export default function LeaderboardPage() {
               setLimit(PAGE);
             }}
           >
-            {option.label}
+            {t(option.label)}
           </Button>
         ))}
       </div>
@@ -193,52 +199,61 @@ export default function LeaderboardPage() {
         <div className="mb-8 grid grid-cols-1 gap-px border border-line-hairline bg-line-hairline sm:grid-cols-3">
           <div className="bg-ink-800">
             <Readout
-              label="Your Position"
+              label={t("Your Position")}
               value={String(currentUserEntry.position).padStart(2, "0")}
               tone="signal"
             />
           </div>
           <div className="bg-ink-800">
             <Readout
-              label="Your Score"
-              value={currentUserEntry.score.toLocaleString()}
-              unit="pts"
+              label={t("Your Score")}
+              value={currentUserEntry.score.toLocaleString(locale)}
+              unit={t("pts")}
             />
           </div>
           <div className="bg-ink-800">
             <Readout
-              label="Accuracy"
+              label={t("Accuracy")}
               value={accuracy === null ? "—" : accuracy}
               unit={accuracy === null ? undefined : "%"}
-              tone={accuracy !== null && accuracy >= 70 ? "go" : "caution"}
+              tone={
+                accuracy === null ? "muted" : accuracy >= 70 ? "go" : "caution"
+              }
             />
           </div>
         </div>
       )}
 
       <Panel
-        label="Top Operators"
-        meta={`${PERIODS.find((p) => p.value === period)?.label} · ${leaderboard.length} shown`}
+        label={t("Top Operators")}
+        meta={t("{period} · {n} shown", {
+          period: t(PERIODS.find((p) => p.value === period)!.label),
+          n: leaderboard.length,
+        })}
         padding="none"
       >
-        <DataTable
-          columns={["Pos", "Operator", "Score"]}
-          rows={rows}
-          highlightIndex={highlightIndex}
-          empty={
-            period === "ALL_TIME"
-              ? "No operators ranked yet."
-              : "Nobody has answered anything in this window yet."
-          }
-        />
+        <div aria-busy={loading}>
+          <DataTable
+            columns={[t("Pos"), t("Operator"), t("Score")]}
+            rows={rows}
+            highlightIndex={highlightIndex}
+            empty={t(
+              period === "ALL_TIME"
+                ? "No operators ranked yet."
+                : "Nobody has answered anything in this window yet.",
+            )}
+          />
+        </div>
         <div className="border-t border-line-hairline p-4">
           <Button
             variant="ghost"
             size="sm"
             disabled={exhausted}
-            onClick={() => setLimit((prev) => prev + PAGE)}
+            onClick={() => {
+              if (!loading) setLimit((prev) => prev + PAGE);
+            }}
           >
-            {exhausted ? "End of Standings" : "Load More"}
+            {t(exhausted ? "End of Standings" : "Load More")}
           </Button>
         </div>
       </Panel>
