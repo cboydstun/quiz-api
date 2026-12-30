@@ -397,6 +397,40 @@ export const ES = {
   "Load More": "Ver más",
   "End of Standings": "Fin de la tabla",
 
+  // Flash cards
+  "Loading deck": "Cargando tarjetas",
+  "Loading card": "Cargando tarjeta",
+  "The deck could not be loaded. Try again shortly.":
+    "No se pudieron cargar las tarjetas. Inténtelo en un momento.",
+  "This card could not be loaded.": "No se pudo cargar esta tarjeta.",
+  "Recall Drill": "Repaso de memoria",
+  Topic: "Tema",
+  Mastered: "Aprendidas",
+  Requeued: "Por repetir",
+  Reviewed: "Repasadas",
+  Progress: "Progreso",
+  "Empty Deck": "Sin tarjetas",
+  "No questions in this domain yet.": "Todavía no hay preguntas de este tema.",
+  "Deck Cleared": "Terminado",
+  "Deck cleared: {n} of {n}": "Tarjetas completadas: {n} de {n}",
+  "{seen} reviews, {again} cards needed another pass. Recorded in your accuracy by topic.":
+    "Repasos: {seen}. Tarjetas que necesitó repetir: {again}. Se guardó en su precisión por tema.",
+  Complete: "Completo",
+  "Test It In A Run": "Ponerlo a prueba",
+  "Run Again": "Otra vez",
+  "No answer recorded": "Sin respuesta registrada",
+  Again: "Repetir",
+  "Got It": "La sé",
+  Reveal: "Mostrar",
+  "Hide Answer": "Ocultar respuesta",
+  Restart: "Reiniciar",
+  Keys: "Teclas",
+  Space: "Espacio",
+  "Reveal / hide": "Mostrar u ocultar",
+  Prompt: "Pregunta",
+  "Tap or Space to reveal": "Toque o Espacio para mostrar",
+  "Tap or Space to return": "Toque o Espacio para volver",
+
   // What the server answers, word for word
   "Username or email already exists":
     "Ese nombre de usuario o correo electrónico ya está en uso",
