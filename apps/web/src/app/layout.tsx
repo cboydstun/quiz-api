@@ -105,7 +105,9 @@ export default function RootLayout({
           // `config` is called here and not in an effect that looks for
           // `window.gtag`: such an effect finds nothing on a cold load and never
           // retries, which dropped the landing hit. dataLayer keeps the call
-          // until the library arrives.
+          // until the library arrives. The address goes with it, or a visitor
+          // who has moved on by then is recorded as landing on the second page.
+          // Not the part after #, which on /reset-password is the token.
           //
           // The library is added by hand and not with <Script src>: Next would
           // preload that one, and its 180 KB then competed with the page's own
@@ -115,7 +117,9 @@ export default function RootLayout({
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', '${GA_MEASUREMENT_ID}');
+              gtag('config', '${GA_MEASUREMENT_ID}', {
+                page_location: location.origin + location.pathname + location.search
+              });
               var library = document.createElement('script');
               library.async = true;
               library.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';

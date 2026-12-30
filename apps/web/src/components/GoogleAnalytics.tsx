@@ -27,6 +27,8 @@ export default function GoogleAnalytics() {
     }
 
     window.gtag?.("config", GA_MEASUREMENT_ID, {
+      // The landing address was set by hand, and stays until it is replaced.
+      page_location: window.location.origin + pathname + window.location.search,
       page_path: pathname + window.location.search,
     });
   }, [GA_MEASUREMENT_ID, pathname]);

@@ -248,6 +248,20 @@ describe("FlashCardsPage — domain filter", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("shows every card for a link to a topic that is not there", async () => {
+    window.history.replaceState(null, "", "/flash-cards?domain=Renamed");
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    expect(screen.getByRole("option", { name: "All" })).toHaveProperty(
+      "selected",
+      true,
+    );
+    // And is not where the next visit opens.
+    await waitFor(() =>
+      expect(sessionStorage.getItem("flash-decks")).not.toContain("Renamed"),
+    );
+  });
+
   it("refetches for the chosen domain and restarts the session", async () => {
     const user = userEvent.setup();
     const { operations } = renderPage();
