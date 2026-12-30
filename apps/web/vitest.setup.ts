@@ -58,3 +58,6 @@ afterEach(() => {
   pathname = "/";
   Object.values(routerMock).forEach((fn) => fn.mockClear());
 });
+
+// jsdom has no layout, so it only prints that scrolling is not implemented.
+window.scrollTo = () => {};

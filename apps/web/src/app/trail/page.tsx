@@ -5,6 +5,7 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Alert } from "@/components/ds";
 import { PageIntro } from "@/components/PageIntro";
+import { useScreenTop } from "@/lib/use-screen-top";
 import { trackEvent } from "@/lib/analytics";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import {
@@ -234,6 +235,7 @@ export default function TrailPage() {
   const leg = state ? currentLeg(state, legs) : undefined;
   const question = leg?.questions[state?.questionIndex ?? 0];
   const flying = state?.status === "FLYING";
+  useScreenTop(state && !flying && endingSeen ? "debrief" : null);
 
   /**
    * Anything on screen that is not a question. Daylight must not burn while
