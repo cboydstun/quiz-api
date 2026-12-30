@@ -615,4 +615,16 @@ export const ES = {
     "La contraseña debe tener al menos 8 caracteres",
   Pages: "Páginas",
   "Page {n}": "Página {n}",
+  "Delete Account": "Eliminar cuenta",
+  "Delete your account?": "¿Eliminar su cuenta?",
+  "Your account, points, answer history and trail runs are deleted at once. This cannot be undone.":
+    "Su cuenta, sus puntos, su historial de respuestas y sus rutas se eliminan de inmediato. No se puede deshacer.",
+  "Your email address, to confirm": "Su correo electrónico, para confirmar",
+  "Your password, to confirm": "Su contraseña, para confirmar",
+  "The account could not be deleted. Try again.":
+    "No se pudo eliminar la cuenta. Inténtelo de nuevo.",
+  "That is not this account's email address":
+    "Ese no es el correo electrónico de esta cuenta",
+  "This account wrote questions in the bank. An admin has to delete those first":
+    "Esta cuenta escribió preguntas del banco. Un administrador debe eliminarlas primero",
 } as const satisfies Record<string, string>;

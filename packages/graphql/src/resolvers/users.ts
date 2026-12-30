@@ -113,6 +113,43 @@ export const userResolvers: Resolvers = {
       return true;
     },
 
+    /**
+     * The owner's way out, so nobody has to be asked. A signed-in session is
+     * not enough: it may be a borrowed or forgotten one, and this is for good.
+     */
+    deleteMyAccount: async (_parent, { confirmation }, context) => {
+      const viewer = await requireAuth(context);
+      await requireWithinRateLimit(context, "delete-account", AUTH_RULE);
+
+      if (viewer.password) {
+        if (!(await verifyPassword(confirmation, viewer.password))) {
+          throw badInput("Current password is incorrect");
+        }
+      } else if (
+        confirmation.trim().toLowerCase() !== viewer.email.toLowerCase()
+      ) {
+        throw badInput("That is not this account's email address");
+      }
+
+      // Granted only in the database, so it could not be given back.
+      if (viewer.role === "SUPER_ADMIN") {
+        throw forbidden("cannot delete a SUPER_ADMIN");
+      }
+      const [authored] = await context.db
+        .select({ id: questions.id })
+        .from(questions)
+        .where(eq(questions.createdBy, viewer.id))
+        .limit(1);
+      if (authored) {
+        throw forbidden(
+          "This account wrote questions in the bank. An admin has to delete those first",
+        );
+      }
+
+      await context.db.delete(users).where(eq(users.id, viewer.id));
+      return true;
+    },
+
     updateUsername: async (_parent, { username }, context) => {
       const viewer = await requireAuth(context);
       const trimmed = username.trim();

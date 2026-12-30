@@ -11,6 +11,7 @@ import { readToken, replaceToken } from "@/lib/token";
 import { formatDate } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/use-locale";
 import type { Role } from "@/types";
+import { DeleteAccount } from "./DeleteAccount";
 import {
   Alert,
   Button,
@@ -508,6 +509,14 @@ export default function ProfilePage() {
               </span>
             </div>
           </div>
+
+          {/* The server refuses this one: the role cannot be granted again. */}
+          {profileUser.role !== "SUPER_ADMIN" && (
+            <>
+              <Rule className="my-6" />
+              <DeleteAccount hasPassword={profileUser.hasPassword} />
+            </>
+          )}
         </div>
       </div>
     </div>
