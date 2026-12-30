@@ -656,4 +656,7 @@ export const ES = {
     "Según su última respuesta a cada pregunta, con el peso de cada área en el examen real. No cuentan las respuestas dadas menos de un día después de ver la misma pregunta. No es una predicción: las preguntas de la FAA son otras.",
   "{n} of {total} answered": "{n} de {total} respondidas",
   "{n} on the exam": "{n} en el examen",
+  "Keys: a letter to choose, Enter for the next question":
+    "Teclas: una letra para elegir, Enter para la siguiente pregunta",
+  "Keys: a letter to choose": "Teclas: una letra para elegir",
 } as const satisfies Record<string, string>;
