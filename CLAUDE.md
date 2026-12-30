@@ -293,7 +293,7 @@ durations), and five `@utility` definitions — `label-mono`, `transition-fast`,
 own `black` and `gray-*`. The type
 ramp deliberately overrides Tailwind's defaults (`text-base` is 15px).
 
-The **18 components live in `apps/web/src/components/ds/`** and are re-exported
+The **19 components live in `apps/web/src/components/ds/`** and are re-exported
 from `@/components/ds`. Reach for them before writing new markup. They are
 Tailwind rewrites of the design's JSX: hover is a `hover:` variant, never
 `useState`, so most of them are server-safe — only `Modal`, `FlipCard`, `Navbar`
@@ -302,6 +302,13 @@ and `AdminSidebar` carry `"use client"`. `ds/Navbar`, `ds/Footer` and
 context stay at `src/components/Navbar.tsx`, `src/components/Footer.tsx` and
 `src/app/management/Sidebar.tsx`. Never nest a `Button` inside a `next/link` —
 use the exported `buttonClass()` on the link itself.
+
+The logo is a quadcopter from above, drawn once as `MARK_PATH` in
+`src/lib/brand.ts`; render it through `ds/Logo`. That file also holds
+`BRAND_COLORS`, hex copies of the `global.css` tokens for what cannot read CSS
+(share cards, manifest, icons), and `brand.test.ts` fails if the two disagree.
+After changing either, run `pnpm --filter @quiz/web brand:assets` and commit the
+icon files it writes. `/trail` keeps its own side-view aircraft on purpose.
 
 Fonts are Archivo + JetBrains Mono via `next/font/google` in `layout.tsx`, both
 variable so no `weight` is passed. Nothing in the system is heavier than 600.

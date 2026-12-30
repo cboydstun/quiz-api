@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BRAND_COLORS, MARK_PATH, MARK_VIEWBOX } from "@/lib/brand";
 import { SITE_NAME } from "@/lib/site";
 
 export const CARD_SIZE = { width: 1200, height: 630 };
@@ -29,16 +30,18 @@ export function CardFrame({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#0a0a0b",
+        background: BRAND_COLORS["ink-900"],
         padding: 72,
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div style={{ width: 16, height: 16, background: "#ff5c1a" }} />
+        <svg width={32} height={32} viewBox={MARK_VIEWBOX}>
+          <path d={MARK_PATH} fill={BRAND_COLORS.signal} />
+        </svg>
         <div
           style={{
-            color: "#e8e6e3",
+            color: BRAND_COLORS["bone-100"],
             fontSize: 26,
             letterSpacing: 6,
             textTransform: "uppercase",
@@ -51,7 +54,7 @@ export function CardFrame({
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         <div
           style={{
-            color: "#ff5c1a",
+            color: BRAND_COLORS.signal,
             fontSize: 22,
             letterSpacing: 4,
             textTransform: "uppercase",
@@ -66,9 +69,9 @@ export function CardFrame({
         style={{
           display: "flex",
           gap: 48,
-          borderTop: "1px solid #26262a",
+          borderTop: `1px solid ${BRAND_COLORS["ink-600"]}`,
           paddingTop: 28,
-          color: "#8a8a8f",
+          color: BRAND_COLORS["mute-400"],
           fontSize: 24,
           letterSpacing: 3,
           textTransform: "uppercase",

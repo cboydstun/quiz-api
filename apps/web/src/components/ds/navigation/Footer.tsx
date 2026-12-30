@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site";
+import { Logo } from "../core/Logo";
 
 export interface FooterColumn {
   title: string;
@@ -48,12 +50,7 @@ export function Footer({
       <div className="mx-auto max-w-shell px-4 sm:px-8 pt-16 pb-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
           <div>
-            <div className="mb-4 flex items-center gap-3">
-              <span className="inline-block size-2 bg-signal" />
-              <span className="text-sm font-semibold uppercase tracking-label text-bone-100">
-                Drone Pilot Quiz
-              </span>
-            </div>
+            <Logo className="mb-4" />
             <p className="max-w-[34ch] text-sm leading-normal text-mute-500">
               {note}
             </p>
@@ -77,7 +74,9 @@ export function Footer({
           ))}
         </div>
         <div className="mt-16 flex justify-between border-t border-line-hairline pt-4 font-mono text-3xs uppercase tracking-label text-mute-500">
-          <span>&copy; {year} Drone Pilot Quiz</span>
+          <span>
+            &copy; {year} {SITE_NAME}
+          </span>
           <span>Part 107 &middot; Remote Pilot</span>
         </div>
       </div>

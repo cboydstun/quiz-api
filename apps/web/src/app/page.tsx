@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TRAIL_LEGS } from "@quiz/graphql";
 import { buttonClass, Label, Readout, Rule } from "@/components/ds";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { publisher, serializeJsonLd } from "@/lib/json-ld";
 import { countQuestions, listDomains } from "@/lib/server/bank";
 import { orNull } from "@/lib/server/cache";
 import { countUsers } from "@/lib/server/users";
@@ -66,7 +66,7 @@ export default async function Home() {
     url: siteOrigin(),
     description:
       "Free Part 107 practice tests for the FAA remote pilot certificate.",
-    publisher: { "@type": "Organization", name: SITE_NAME },
+    publisher: publisher(),
   };
 
   return (

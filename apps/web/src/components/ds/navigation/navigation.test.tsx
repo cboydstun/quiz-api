@@ -22,6 +22,13 @@ describe("Navbar", () => {
     ).not.toHaveLength(0);
   });
 
+  it("names the home link after the site, with the mark kept silent", () => {
+    render(<Navbar links={LINKS} />);
+    const home = screen.getByRole("link", { name: "Drone Pilot Quiz" });
+    expect(home).toHaveAttribute("href", "/");
+    expect(home.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("marks the active link as the current page", () => {
     render(<Navbar links={LINKS} activeHref="/quiz" />);
     const active = screen
