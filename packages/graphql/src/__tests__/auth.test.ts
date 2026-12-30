@@ -152,6 +152,27 @@ describe("authentication", () => {
     expect(res.errors[0]?.message).toMatch(/already exists/i);
   });
 
+  it("tells the slower of two simultaneous registrations why it failed", async () => {
+    const register = (username: string) =>
+      h.execute(REGISTER, {
+        variables: {
+          input: {
+            username,
+            email: "same-moment@example.com",
+            password: "correct horse",
+            role: "USER",
+          },
+        },
+      });
+    const results = await Promise.all([
+      register("firstrunner"),
+      register("secondrunner"),
+    ]);
+    expect(results.flatMap((r) => r.errors.map((e) => e.message))).toEqual([
+      "Username or email already exists",
+    ]);
+  });
+
   it("logs in with the right password", async () => {
     const user = await h.createUser({
       email: "login@example.com",

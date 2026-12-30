@@ -162,7 +162,12 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{
+    tone: "go" | "abort";
+    text: string;
+  } | null>(null);
+  const succeed = (text: string) => setMessage({ tone: "go", text });
+  const fail = (text: string) => setMessage({ tone: "abort", text });
 
   const { loading, error, data, refetch } = useQuery(GET_USER_PROFILE);
   const [updateUsername] = useMutation(UPDATE_USERNAME);
@@ -203,36 +208,38 @@ export default function ProfilePage() {
       if (!updated) {
         // errorPolicy "all" resolves rather than throws, so "Username is
         // already taken" arrives here and never reached the catch below.
-        setMessage(messageFrom(result.error, "Failed to update username"));
+        fail(messageFrom(result.error, "Failed to update username"));
         return;
       }
-      setMessage(`Username updated successfully: ${updated.username}`);
+      succeed(`Username updated successfully: ${updated.username}`);
       setUsername("");
       refetch();
     } catch (err) {
-      setMessage(messageFrom(err, "Failed to update username"));
+      fail(messageFrom(err, "Failed to update username"));
     }
   };
 
   const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      setMessage("New passwords do not match");
+      fail("New passwords do not match");
       return;
     }
     try {
       const result = await updatePassword({
         variables: { currentPassword, newPassword },
       });
-      setMessage(
-        result.data?.updatePassword?.message ??
-          messageFrom(result.error, "Failed to update password"),
-      );
+      const updated = result.data?.updatePassword;
+      if (!updated?.success) {
+        fail(messageFrom(result.error, "Failed to update password"));
+        return;
+      }
+      succeed(updated.message);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      setMessage(messageFrom(err, "Failed to update password"));
+      fail(messageFrom(err, "Failed to update password"));
     }
   };
 
@@ -284,11 +291,8 @@ export default function ProfilePage() {
 
       {message && (
         <div className="mb-8">
-          <Alert
-            tone={/fail|not match/i.test(message) ? "abort" : "go"}
-            onDismiss={() => setMessage("")}
-          >
-            {message}
+          <Alert tone={message.tone} onDismiss={() => setMessage(null)}>
+            {message.text}
           </Alert>
         </div>
       )}
@@ -345,9 +349,8 @@ export default function ProfilePage() {
 
           {domains.length === 0 ? (
             <p className="m-0 max-w-[46ch] text-sm leading-normal text-mute-500">
-              No classified answers yet. Questions carry a domain only once an
-              editor assigns one, so a run against unclassified items does not
-              appear here.
+              No answers yet. Finish a run and your accuracy in each topic
+              appears here.
             </p>
           ) : (
             /*

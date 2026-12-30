@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { joinAnswers, splitAnswers } from "@/lib/questions";
+import { joinAnswers } from "@/lib/questions";
 import type { Question, User } from "@/types";
 import {
+  cn,
   Button,
   DataTable,
   Label,
@@ -140,42 +141,68 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
     if (!isEditableField(field)) return "";
 
     if (editingQuestion?.id === question.id) {
+      const shared = {
+        "aria-label": field,
+        className:
+          "w-full border border-line-hairline bg-ink-950 px-2 py-1 font-mono text-sm tracking-mono text-bone-100 outline-hidden transition-fast focus:border-signal focus:shadow-glow-focus",
+      };
+      if (field === "points")
+        return (
+          <input
+            {...shared}
+            type="number"
+            className={cn(shared.className, "min-w-[8ch]")}
+            value={editingQuestion.points}
+            onChange={(e) =>
+              // An emptied number input yields NaN, which the backend rejects
+              // and React warns about as an uncontrolled value.
+              setEditingQuestion({
+                ...editingQuestion,
+                points: parseInt(e.target.value, 10) || 0,
+              })
+            }
+          />
+        );
       return (
-        <input
-          type={field === "points" ? "number" : "text"}
-          aria-label={field}
+        // Several lines, and not an <input>, which drops the line breaks in a
+        // prompt as soon as it shows it.
+        <textarea
+          {...shared}
+          rows={field === "domain" ? 2 : 6}
+          className={cn(
+            shared.className,
+            field === "domain" ? "min-w-[16ch]" : "min-w-[32ch]",
+          )}
           value={
             field === "answers"
               ? joinAnswers(editingQuestion.answers)
-              : String(editingQuestion[field] ?? "")
+              : (editingQuestion[field] ?? "")
           }
-          onChange={(e) => {
-            const raw = e.target.value;
-            const parsedPoints = parseInt(raw, 10);
+          onChange={(e) =>
             setEditingQuestion({
               ...editingQuestion,
               [field]:
                 field === "answers"
-                  ? splitAnswers(raw)
-                  : field === "points"
-                    ? // An emptied number input yields NaN, which the backend
-                      // rejects and React warns about as an uncontrolled value.
-                      Number.isNaN(parsedPoints)
-                      ? 0
-                      : parsedPoints
-                    : raw,
-            });
-          }}
-          className="w-full border border-line-hairline bg-ink-950 px-2 py-1 font-mono text-sm tracking-mono text-bone-100 outline-hidden transition-fast focus:border-signal focus:shadow-glow-focus"
+                  ? e.target.value.split("\n")
+                  : e.target.value,
+            })
+          }
         />
       );
     }
 
-    if (field === "answers") return joinAnswers(question.answers);
+    if (field === "answers")
+      return (
+        <ul className="m-0 list-none p-0">
+          {question.answers.map((answer) => (
+            <li key={answer}>{answer}</li>
+          ))}
+        </ul>
+      );
     if (field === "domain") {
       return (
         question.domain ?? (
-          <span className="font-mono text-3xs uppercase tracking-label text-mute-600">
+          <span className="font-mono text-3xs uppercase tracking-label text-mute-500">
             Unassigned
           </span>
         )
@@ -193,13 +220,22 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
     question.createdBy?.username ?? "—",
     <div key="actions" className="flex gap-2">
       {editingQuestion?.id === question.id ? (
-        <Button
-          variant="go"
-          size="sm"
-          onClick={() => handleUpdateQuestion(question.id, editingQuestion)}
-        >
-          Save
-        </Button>
+        <>
+          <Button
+            variant="go"
+            size="sm"
+            onClick={() => handleUpdateQuestion(question.id, editingQuestion)}
+          >
+            Save
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setEditingQuestion(null)}
+          >
+            Cancel
+          </Button>
+        </>
       ) : (
         <Button
           variant="outline"
@@ -227,6 +263,7 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
             name="prompt"
             label="Prompt"
             placeholder="Prompt"
+            rows={3}
             required
           />
           <TextField
@@ -238,8 +275,9 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
           <TextField
             name="answers"
             label="Answers"
-            placeholder="Answers (comma-separated)"
-            hint="Comma-separated"
+            placeholder="Answers"
+            hint="One on each line"
+            rows={4}
             required
           />
           <TextField
@@ -257,6 +295,7 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
           <TextField
             name="explanation"
             label="Explanation"
+            rows={3}
             placeholder="Why the correct answer is correct (optional)"
             hint="Shown after grading and on the public practice pages"
           />

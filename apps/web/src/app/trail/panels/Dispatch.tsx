@@ -35,9 +35,9 @@ export function Dispatch({ leg, legCount, onContinue }: DispatchProps) {
       </div>
 
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="signal-in m-0 font-mono text-3xl font-medium tracking-tight text-bone-100">
+        <h2 className="signal-in m-0 font-mono text-3xl font-medium tracking-tight text-bone-100">
           {leg.terrain}
-        </h1>
+        </h2>
         {leg.hazard && (
           <Status tone="abort" filled>
             Hazard

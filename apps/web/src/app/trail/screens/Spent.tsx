@@ -12,10 +12,14 @@ export interface SpentProps {
 export function Spent({ run, legCount }: SpentProps) {
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+      <h1 className="sr-only">Today&apos;s trail, flown</h1>
       <Panel label="Trail Flown" tag="///" meta={run.trailDate} padding="none">
         <div className="grid grid-cols-2 gap-px border-b border-line-hairline bg-line-hairline sm:grid-cols-4">
           <div className="bg-ink-800">
-            <Readout label="Reached" value={`${run.legsReached} / ${legCount}`} />
+            <Readout
+              label="Reached"
+              value={`${run.legsReached} / ${legCount}`}
+            />
           </div>
           <div className="bg-ink-800">
             <Readout

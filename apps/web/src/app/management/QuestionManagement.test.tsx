@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -177,5 +178,44 @@ describe("QuestionManagement editing", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(handleUpdateQuestion).toHaveBeenCalledWith(editing.id, editing);
+  });
+});
+
+describe("QuestionManagement editing", () => {
+  it("leaves commas and line breaks as they are, and lets one be added", async () => {
+    const user = userEvent.setup();
+    const question = makeQuestion({
+      prompt: "The rule.\n\nSource: x",
+      answers: ["Yes, at night", "No"],
+    });
+    const save = vi.fn();
+    function Table() {
+      const [editing, setEditing] = useState<Question | null>(question);
+      return (
+        <QuestionManagement
+          user={{ ...editor, role: "ADMIN" }}
+          questionsData={{ questions: [question] }}
+          handleCreateQuestion={noop}
+          handleUpdateQuestion={save}
+          handleDeleteQuestion={noop}
+          editingQuestion={editing}
+          setEditingQuestion={setEditing}
+        />
+      );
+    }
+    render(<Table />);
+    expect(screen.getByRole("textbox", { name: "prompt" })).toHaveValue(
+      question.prompt,
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "answers" }),
+      "{Enter}Yes, in Class G",
+    );
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(save.mock.calls[0]![1].answers).toEqual([
+      "Yes, at night",
+      "No",
+      "Yes, in Class G",
+    ]);
   });
 });

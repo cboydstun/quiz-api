@@ -1,4 +1,9 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from "react";
 import { cn } from "../cn";
 
 export interface TextFieldProps extends Omit<
@@ -9,6 +14,8 @@ export interface TextFieldProps extends Omit<
   /** Terse mono note under the field: "Minimum 8 characters". */
   hint?: ReactNode;
   error?: boolean;
+  /** Lines tall. Given, the field takes several lines and keeps them. */
+  rows?: number;
   /** Class for the wrapper, not the input. */
   className?: string;
 }
@@ -17,6 +24,7 @@ export function TextField({
   label,
   hint,
   error = false,
+  rows,
   id,
   required,
   className,
@@ -26,6 +34,22 @@ export function TextField({
   const fallbackId = useId();
   const fieldId = id ?? fallbackId;
   const hintId = `${fieldId}-hint`;
+
+  const field = {
+    id: fieldId,
+    "aria-describedby": hint ? hintId : undefined,
+    required,
+    "aria-invalid": error || undefined,
+    className: cn(
+      "block w-full border bg-ink-950 px-3.5 py-3",
+      "font-mono text-sm tracking-mono text-bone-100",
+      "placeholder:text-mute-600 outline-hidden transition-fast",
+      error
+        ? "border-abort"
+        : "border-line-hairline focus:border-signal focus:shadow-glow-focus",
+    ),
+    ...rest,
+  };
 
   return (
     // `group` so the label can pick up the signal colour on focus without state.
@@ -55,21 +79,14 @@ export function TextField({
           )}
         </div>
       )}
-      <input
-        id={fieldId}
-        aria-describedby={hint ? hintId : undefined}
-        required={required}
-        aria-invalid={error || undefined}
-        className={cn(
-          "block w-full border bg-ink-950 px-3.5 py-3",
-          "font-mono text-sm tracking-mono text-bone-100",
-          "placeholder:text-mute-600 outline-hidden transition-fast",
-          error
-            ? "border-abort"
-            : "border-line-hairline focus:border-signal focus:shadow-glow-focus",
-        )}
-        {...rest}
-      />
+      {rows ? (
+        <textarea
+          {...(field as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+          rows={rows}
+        />
+      ) : (
+        <input {...field} />
+      )}
       {hint && (
         <div
           id={hintId}

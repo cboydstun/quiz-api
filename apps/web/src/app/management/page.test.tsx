@@ -39,7 +39,7 @@ it("tells the admin why the server refused", async () => {
   const type = userEvent.setup();
   await type.type(await screen.findByLabelText("Prompt"), "AC 107-2A");
   await type.type(screen.getByLabelText("Question Text"), "Which one?");
-  await type.type(screen.getByLabelText("Answers"), "A, B");
+  await type.type(screen.getByLabelText("Answers"), "A{Enter}B");
   await type.type(screen.getByLabelText("Correct Answer"), "C");
   await type.clear(screen.getByLabelText("Points"));
   await type.type(screen.getByLabelText("Points"), "1");

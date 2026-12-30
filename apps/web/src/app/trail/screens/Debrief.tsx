@@ -36,6 +36,7 @@ export function Debrief({
 
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+      <h1 className="sr-only">Daily trail debrief</h1>
       <Panel
         label={arrived ? "Arrived" : "Down"}
         tag="///"

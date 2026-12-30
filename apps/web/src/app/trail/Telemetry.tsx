@@ -15,7 +15,8 @@ export interface TelemetryProps {
 
 function baseFrom(seed: string): { alt: number; hdg: number; link: number } {
   let h = 0;
-  for (let i = 0; i < seed.length; i += 1) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  for (let i = 0; i < seed.length; i += 1)
+    h = (h * 31 + seed.charCodeAt(i)) | 0;
   const n = Math.abs(h);
   return { alt: 180 + (n % 200), hdg: n % 360, link: 82 + (n % 14) };
 }
@@ -46,18 +47,21 @@ export function Telemetry({ seed, className }: TelemetryProps) {
   // Deterministic wander rather than Math.random: a value that jumps by a
   // different amount every tick reads as broken instrumentation, not drift.
   const wobble = (n: number, range: number) =>
-    n + (Math.sin(drift * 0.7 + n) * range);
+    n + Math.sin(drift * 0.7 + n) * range;
 
   const readings = [
     ["ALT", `${Math.round(wobble(base.alt, 3))}ft`],
-    ["HDG", `${String(Math.round(wobble(base.hdg, 2)) % 360).padStart(3, "0")}°`],
+    [
+      "HDG",
+      `${String(Math.round(wobble(base.hdg, 2)) % 360).padStart(3, "0")}°`,
+    ],
     ["LINK", `${Math.round(wobble(base.link, 2))}%`],
   ];
 
   return (
     <div
       className={cn(
-        "flex flex-wrap gap-x-6 gap-y-1 font-mono text-3xs tracking-mono text-mute-600",
+        "flex flex-wrap gap-x-6 gap-y-1 font-mono text-3xs tracking-mono text-mute-500",
         className,
       )}
       // Decorative. A screen reader announcing a number that changes every

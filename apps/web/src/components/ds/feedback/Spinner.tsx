@@ -3,8 +3,13 @@ import { cn } from "../cn";
 export interface SpinnerProps {
   /** Pixel size of the rotating square. */
   size?: number;
-  /** Centres the spinner in a 200px-tall well. */
+  /** Centres the spinner in a well as tall as `within` needs. */
   centered?: boolean;
+  /**
+   * What it stands in for. A page's holds a screen's height, so the footer
+   * starts out of sight instead of jumping there when the page arrives.
+   */
+  within?: "page" | "panel";
   label?: string;
   className?: string;
 }
@@ -16,6 +21,7 @@ export interface SpinnerProps {
 export function Spinner({
   size = 40,
   centered = true,
+  within = "page",
   label = "Loading",
   className,
 }: SpinnerProps) {
@@ -34,7 +40,8 @@ export function Spinner({
   return (
     <div
       className={cn(
-        "flex min-h-[200px] items-center justify-center",
+        "flex items-center justify-center",
+        within === "page" ? "min-h-[calc(100dvh-4rem)]" : "min-h-[200px]",
         className,
       )}
     >

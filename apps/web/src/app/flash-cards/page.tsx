@@ -373,7 +373,7 @@ export default function FlashCardsPage() {
           </div>
         </Panel>
       ) : !card ? (
-        <Spinner label="Loading card" />
+        <Spinner within="panel" label="Loading card" />
       ) : (
         <>
           <FlipCard

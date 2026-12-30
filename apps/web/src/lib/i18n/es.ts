@@ -162,6 +162,7 @@ export const ES = {
   "Progress for this run will not be recorded.":
     "El progreso de esta práctica no se guardará.",
   "Run Complete": "Práctica terminada",
+  "Part 107 practice run": "Práctica de la Parte 107",
   Points: "Puntos",
   "A retry is not saved, but the run it came from can be.":
     "Un reintento no se guarda, pero la práctica original sí puede guardarse.",

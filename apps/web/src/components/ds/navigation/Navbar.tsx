@@ -152,7 +152,7 @@ export function Navbar({
               href={language.href}
               lang={language.lang}
               hrefLang={language.lang}
-              aria-label={language.name}
+              aria-label={`${language.code}: ${language.name}`}
               title={language.name}
               onClick={(event) => {
                 close();
