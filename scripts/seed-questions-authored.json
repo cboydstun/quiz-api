@@ -3323,5 +3323,210 @@
     "points": 1,
     "domain": "Airspace classification",
     "explanation": "A Terminal Area Chart shows the airspace designated as Class B at 1:250,000, twice the scale of a sectional chart at 1:500,000, so there is room for more detail. Both are revised every 56 days."
+  },
+  {
+    "prompt": "14 CFR 107.51: Part 107 sets how far below and how far to the side of a cloud a small unmanned aircraft must stay.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.51",
+    "questionText": "The sky is overcast, with the cloud base at 800 feet AGL over flat ground. How high may a small unmanned aircraft fly there?",
+    "answers": ["400 feet AGL", "500 feet AGL", "300 feet AGL", "800 feet AGL"],
+    "correctAnswer": "300 feet AGL",
+    "hint": "Two limits apply. Work out both and use the lower.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "The aircraft must stay at least 500 feet below the cloud, and 800 minus 500 is 300. The 400-foot limit still applies, but here the cloud sets the lower ceiling."
+  },
+  {
+    "prompt": "14 CFR 107.51: The distance required from a cloud beside the aircraft is not the same as the distance required from one above it.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.51",
+    "questionText": "Fog is drifting in from the coast. An aircraft hovers at 200 feet, at the same height as the fog bank and 1,200 feet from it. Does this meet part 107?",
+    "answers": [
+      "Yes, because it is more than 500 feet away",
+      "No, it must stay 2,000 feet to the side",
+      "Yes, because the aircraft is below 400 feet",
+      "No, it must stay 3 statute miles to the side"
+    ],
+    "correctAnswer": "No, it must stay 2,000 feet to the side",
+    "hint": "Ask which way the cloud lies from the aircraft.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "Fog is a cloud whose base is at the surface, so the cloud distances apply. The minimum is 500 feet below a cloud but 2,000 feet horizontally from it. The 3 statute miles is the separate limit for flight visibility, which the fog may soon break as well."
+  },
+  {
+    "prompt": "14 CFR 107.51: Flight visibility is a condition of the air around the control station, not a measure of how far the aircraft will go.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.51",
+    "questionText": "Haze has cut the flight visibility at the control station to 2 statute miles. The whole flight will stay within 500 feet of the pilot. May it go ahead without a waiver?",
+    "answers": [
+      "No, visibility must be at least 3 statute miles",
+      "Yes, because the aircraft stays in easy view",
+      "Yes, if a visual observer is also watching",
+      "No, visibility must be at least 5 statute miles"
+    ],
+    "correctAnswer": "No, visibility must be at least 3 statute miles",
+    "hint": "Ask where visibility is measured from, and whether the rule mentions the length of the flight.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.51(c) sets a minimum of 3 statute miles, observed from the control station, however short the flight. Seeing the drone is a separate rule: the pilot must also be able to see other aircraft coming."
+  },
+  {
+    "prompt": "14 CFR 107.51: The higher limit beside a structure depends on how close the aircraft is to it.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.51",
+    "questionText": "A small unmanned aircraft is flying 600 feet to the side of a 1,000-foot tower, over flat ground. How high may it fly at that distance?",
+    "answers": [
+      "1,000 feet AGL",
+      "1,400 feet AGL",
+      "600 feet AGL",
+      "400 feet AGL"
+    ],
+    "correctAnswer": "400 feet AGL",
+    "hint": "First check whether the aircraft is close enough for the exception.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "The exception applies only within a 400-foot radius of the structure. At 600 feet away the ordinary limit of 400 feet AGL applies. Moving in to 400 feet or less would allow up to 1,400 feet AGL."
+  },
+  {
+    "prompt": "14 CFR 107.51: The speed limit in part 107 is a groundspeed, so the wind counts.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.51",
+    "questionText": "An aircraft flies at an airspeed of 75 knots with a direct tailwind of 20 knots. Is it within the part 107 speed limit?",
+    "answers": [
+      "Yes, its airspeed is 75 knots",
+      "Yes, its groundspeed is 55 knots",
+      "No, its groundspeed is 95 knots",
+      "No, the limit is 55 knots in wind"
+    ],
+    "correctAnswer": "No, its groundspeed is 95 knots",
+    "hint": "Decide whether the wind helps or hinders, then compare with 87 knots.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "A tailwind adds to the speed over the ground: 75 plus 20 is 95 knots, above the limit of 87. Flying back into the same wind at the same airspeed, the groundspeed would be 55 knots."
+  },
+  {
+    "prompt": "14 CFR 107.27 and 91.17: The alcohol rule covers more of the crew than the person at the controls.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.27",
+    "questionText": "A visual observer drank one beer 5 hours before the flight and feels completely sober. May they serve?",
+    "answers": [
+      "Yes, the rule covers only the remote pilot",
+      "No, not until 8 hours after the drink",
+      "Yes, one drink is below the 0.04 limit",
+      "No, not until 24 hours after the drink"
+    ],
+    "correctAnswer": "No, not until 8 hours after the drink",
+    "hint": "There is a time limit as well as a blood alcohol limit, and it does not depend on how the person feels.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.27 applies 91.17 to the remote pilot in command, the person at the controls and the visual observer. 91.17 bars anyone within 8 hours of any alcoholic drink, whatever their blood alcohol concentration."
+  },
+  {
+    "prompt": "14 CFR 107.49: Before a flight the remote pilot in command must compare the power available with the time the flight will take.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.49",
+    "questionText": "A mapping flight is planned to take 25 minutes. The only charged battery will last 18. What does the preflight rule call for?",
+    "answers": [
+      "Shortening the flight to fit the battery, or waiting for enough power",
+      "Starting as planned, because the rule asks only for a fully charged battery",
+      "Starting as planned, with a visual observer watching the battery level",
+      "Starting as planned, because the power check applies only to flights at night"
+    ],
+    "correctAnswer": "Shortening the flight to fit the battery, or waiting for enough power",
+    "hint": "The check is about the flight as planned, before it begins.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.49(d) requires enough available power for the system to operate for the intended operational time. Either the plan or the power has to change before takeoff. A charged battery is not enough if it cannot last for the planned flight."
+  },
+  {
+    "prompt": "14 CFR 107.65; AC 107-2A, paragraph 6.7.2: Recurrent training is counted in calendar months, not in days.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.65",
+    "questionText": "A remote pilot passed the initial knowledge test on March 10, 2026. By when must recurrent training be completed to keep flying without a break?",
+    "answers": [
+      "March 10, 2028",
+      "March 31, 2027",
+      "December 31, 2028",
+      "March 31, 2028"
+    ],
+    "correctAnswer": "March 31, 2028",
+    "hint": "Count 24 months, then ask which day of that month matters.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.65 asks for the initial test or recurrent training within the previous 24 calendar months, and a calendar month runs to its last day. A test passed on any day in March 2026 is therefore good through the end of March 2028."
+  },
+  {
+    "prompt": "14 CFR 107.12 and 107.61: The minimum age is a requirement for the certificate.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.12",
+    "questionText": "A 14-year-old wants to fly a small unmanned aircraft for a family roofing business. Is there a way to do so under part 107?",
+    "answers": [
+      "Yes, with a remote pilot certificate and a parent's written consent",
+      "No, nobody under 16 may be at the controls for any reason",
+      "Yes, under the direct supervision of a remote pilot in command",
+      "No, unless the aircraft weighs less than 0.55 pounds at takeoff"
+    ],
+    "correctAnswer": "Yes, under the direct supervision of a remote pilot in command",
+    "hint": "Separate holding the certificate from handling the controls.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "A person must be 16 to hold the certificate. But 107.12 also lets someone without one handle the controls under the direct supervision of a remote pilot in command who can immediately take direct control, and it sets no age for that."
+  },
+  {
+    "prompt": "14 CFR 107.47 and 91.137: Temporary flight restrictions can be set up around a disaster to protect the aircraft responding to it.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.47",
+    "questionText": "A temporary flight restriction is in force over a wildfire. A remote pilot has been hired to photograph a house inside it. Does the restriction apply to the drone?",
+    "answers": [
+      "No, it covers only aircraft that carry people on board",
+      "Yes, part 107 requires remote pilots to comply with it",
+      "No, as long as the drone stays below 400 feet AGL",
+      "Yes, but only from sunset until the following sunrise"
+    ],
+    "correctAnswer": "Yes, part 107 requires remote pilots to comply with it",
+    "hint": "Fire crews fly low.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.47 requires a remote pilot in command to comply with 91.137 through 91.145 and 99.7, which cover these restrictions. Aircraft fighting a fire fly low, right where a drone would be."
+  },
+  {
+    "prompt": "14 CFR 107.1: Part 107 lists the kinds of operation that it does not cover.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.1",
+    "questionText": "Which of these flights is outside part 107?",
+    "answers": [
+      "A hobby flight made under the recreational exception",
+      "A free flight to photograph a charity's building for it",
+      "A farmer's flight to check the crops on the family farm",
+      "A paid flight with a drone that weighs only 0.4 pounds"
+    ],
+    "correctAnswer": "A hobby flight made under the recreational exception",
+    "hint": "Being unpaid, or light, is not what decides it.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.1(b) excludes aircraft subject to 49 U.S.C. 44809, the exception for flights that are strictly recreational. Helping a charity or running a farm is not recreation, even with no payment, and a light aircraft flown for work is still under part 107."
+  },
+  {
+    "prompt": "14 CFR 107.9: The deadline for a safety event report is counted from the operation.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.9",
+    "questionText": "On Friday, June 5, a small unmanned aircraft causes $900 of damage to a parked car worth $15,000. By when must the remote pilot report it to the FAA?",
+    "answers": [
+      "Monday, June 8",
+      "Friday, June 19",
+      "Sunday, July 5",
+      "Monday, June 15"
+    ],
+    "correctAnswer": "Monday, June 15",
+    "hint": "Weekends count.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.9 allows no more than 10 calendar days after the operation: June 5 plus 10 is June 15. Weekends and holidays are not skipped. The damage counts because both the repair cost and the car's value are more than $500."
+  },
+  {
+    "prompt": "14 CFR 107.25: Flying from a moving vehicle is allowed only under two conditions, and both must be met.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.25",
+    "questionText": "A paid film crew wants to follow a truck across empty desert, flying the drone from a second moving truck. The drone carries only the crew's own camera. Does part 107 allow this without a waiver?",
+    "answers": [
+      "No, because the crew is being paid for the flight",
+      "No, a drone may never be flown from a moving vehicle",
+      "Yes, the area is sparsely populated and the load is their own",
+      "Yes, any flight from a moving land vehicle is allowed"
+    ],
+    "correctAnswer": "Yes, the area is sparsely populated and the load is their own",
+    "hint": "Look at whose property is on board, not at who is paid.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.25(b) allows it over a sparsely populated area when the aircraft is not transporting another person's property for compensation or hire. Being paid to film is not being paid to carry somebody's property."
+  },
+  {
+    "prompt": "14 CFR 107.3: The weight of a small unmanned aircraft is taken at takeoff, with everything attached.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.3",
+    "questionText": "An agricultural drone weighs 48 pounds with its battery and an empty tank, and will take off with 9 pounds of liquid. Is it a small unmanned aircraft under part 107?",
+    "answers": [
+      "Yes, it weighs 48 pounds with the tank empty",
+      "No, it weighs 57 pounds at takeoff",
+      "Yes, it will land weighing less than 55",
+      "No, part 107 does not cover farm drones"
+    ],
+    "correctAnswer": "No, it weighs 57 pounds at takeoff",
+    "hint": "Add up everything that leaves the ground.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.3 defines a small unmanned aircraft as weighing less than 55 pounds on takeoff, including everything on board or attached. With 9 pounds of liquid this one takes off at 57. With 6 pounds it would be 54, and within the definition."
   }
 ]
