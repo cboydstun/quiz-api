@@ -520,6 +520,15 @@ export const ES = {
   "Free Part 107 Practice": "Práctica Parte 107 gratis",
   "No Account Needed": "Sin crear una cuenta",
 
+  // Dead ends
+  "Off Route": "Fuera de ruta",
+  "There is no page at this address": "No hay ninguna página en esta dirección",
+  "The link may be old or mistyped. If somebody shared a score with you, the end of the link may be missing.":
+    "El enlace puede ser antiguo o estar mal escrito. Si alguien le compartió un puntaje, puede que falte el final del enlace.",
+  "This page could not be shown": "No se pudo mostrar esta página",
+  "Something failed on our side. Anything already saved to your record is safe.":
+    "Algo falló de nuestro lado. Lo que ya se guardó en su historial está a salvo.",
+
   // Study materials
   "FAA remote pilot study guide":
     "Guía de estudio para pilotos remotos de la FAA",
