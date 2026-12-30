@@ -259,6 +259,10 @@ because most prompts recite the rule being asked about. `examEstimate`
 (`exam-estimate.ts`) skips an answer given within a day of seeing the question, so a
 retry never raises it.
 
+`sampleQuestions` and `practiceExam` deal somebody signed in the questions they have
+not seen first, then those seen longest ago (`dealOrder`). They stay public, so they
+use `claimedUserId`, which trusts the token unchecked: fine for an order, never for access.
+
 Never serve `questions.answers` in stored order to someone answering: half the
 bank is stored with the right answer first. `dealAnswers`
 (`packages/graphql/src/answer-order.ts`) shuffles them.

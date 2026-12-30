@@ -449,6 +449,11 @@ export const typeDefs = /* GraphQL */ `
     "How many missedQuestions there are in all."
     missedCount: Int!
     """
+    How many different questions the viewer has been shown, by answering them or
+    by reviewing the flash card. Runs deal the rest first.
+    """
+    seenCount: Int!
+    """
     A full-length exam in the FAA's published mix, without the answer key.
     Public, like sampleQuestions. Grade it with gradeAnswers.
     """

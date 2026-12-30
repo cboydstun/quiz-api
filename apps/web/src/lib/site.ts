@@ -27,3 +27,15 @@ export function domainSlug(domain: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+export const QUESTIONS_PER_PAGE = 100;
+
+/** How many `/practice` pages a topic of `total` questions fills. */
+export function practicePages(total: number): number {
+  return Math.max(1, Math.ceil(total / QUESTIONS_PER_PAGE));
+}
+
+/** `/practice/regulations`, then `/practice/regulations/2`. */
+export function practicePath(slug: string, page = 1): string {
+  return `/practice/${slug}${page > 1 ? `/${page}` : ""}`;
+}

@@ -122,8 +122,8 @@ export const ES = {
   "Run Configuration": "Configuración",
   "Review your mistakes": "Repase sus errores",
   "Part 107 practice test": "Práctica de la Parte 107",
-  "Questions drawn at random from the full bank, graded at the end, with every answer explained. No account needed.":
-    "Preguntas al azar de todo el banco, calificadas al final y con cada respuesta explicada. Sin crear una cuenta.",
+  "Questions drawn from the full bank, graded at the end, with every answer explained. No account needed. If you are signed in, the ones you have not seen come first.":
+    "Preguntas tomadas de todo el banco, calificadas al final, con cada respuesta explicada. No necesita una cuenta. Si ha iniciado sesión, las que no ha visto salen primero.",
   "The questions you got wrong the last time you answered them.":
     "Las preguntas que falló la última vez que las respondió.",
   "Item Count": "Cantidad",
@@ -659,4 +659,14 @@ export const ES = {
   "Keys: a letter to choose, Enter for the next question":
     "Teclas: una letra para elegir, Enter para la siguiente pregunta",
   "Keys: a letter to choose": "Teclas: una letra para elegir",
+  "If you are signed in, questions you have not seen come first, so a second exam is mostly new.":
+    "Si ha iniciado sesión, las preguntas que no ha visto salen primero, así que un segundo examen es casi todo nuevo.",
+  "Questions Seen": "Preguntas vistas",
+  "{n} of {total}": "{n} de {total}",
+  "You have seen every question. A run now starts with those you saw longest ago.":
+    "Ya vio todas las preguntas. Ahora una práctica empieza con las que vio hace más tiempo.",
+  "There is one you have not seen. It comes first in your next run.":
+    "Hay una que no ha visto. Saldrá primero en su próxima práctica.",
+  "There are {n} you have not seen. They come first in your next run.":
+    "Hay {n} que no ha visto. Saldrán primero en su próxima práctica.",
 } as const satisfies Record<string, string>;

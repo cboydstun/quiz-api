@@ -67,7 +67,7 @@ export interface ExamDraw {
 /**
  * Picks which questions go in an exam.
  *
- * `pool` must already be in random order. An area with too few questions is
+ * `pool` must already be in the order to deal it, which the caller shuffles. An area with too few questions is
  * made up from the others, so an exam is always full length when the bank can
  * fill one; `standIns` says how many were, and the page tells the candidate.
  */
