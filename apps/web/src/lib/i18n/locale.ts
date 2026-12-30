@@ -39,3 +39,32 @@ export function alternatesFor(path: string, locale: Locale) {
     },
   };
 }
+
+const LAST_KEY = "language";
+
+/**
+ * Notes which language this tab is reading in. Signing in passes through pages
+ * with no Spanish version, and through Google, so the address forgets. A page
+ * that exists only in English says nothing about what the visitor wants.
+ */
+export function rememberLocale(pathname: string): void {
+  const locale = localeOf(pathname);
+  if (locale === "en" && !isTranslated(pathname)) return;
+  try {
+    sessionStorage.setItem(LAST_KEY, locale);
+  } catch {
+    // Storage is blocked: they get the English page.
+  }
+}
+
+/** An address in the language this tab was last reading in. */
+export function returnPath(href: string): string {
+  try {
+    return localePath(
+      href,
+      sessionStorage.getItem(LAST_KEY) === "es" ? "es" : "en",
+    );
+  } catch {
+    return href;
+  }
+}

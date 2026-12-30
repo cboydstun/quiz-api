@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { Alert, Button, Panel, TextField } from "@/components/ds";
 import { messageFrom } from "@/lib/errors";
+import { returnPath } from "@/lib/i18n/locale";
 import { trackEvent } from "@/lib/analytics";
 import type { Role } from "@/types";
 import Link from "next/link";
@@ -109,7 +110,7 @@ const RegisterPage = () => {
       await client.resetStore();
       // Straight into a run. /profile is every counter at zero, which is the
       // least convincing thing a new account can be shown.
-      router.push("/quiz");
+      router.push(returnPath("/quiz"));
     } catch (err) {
       setError(messageFrom(err, "An error occurred during registration"));
     }

@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { rememberLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/use-locale";
 
 /**
@@ -9,6 +11,8 @@ import { useLocale } from "@/lib/i18n/use-locale";
  */
 export function DocumentLanguage() {
   const { locale } = useLocale();
+  const pathname = usePathname();
+  useEffect(() => rememberLocale(pathname), [pathname]);
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.translate = locale === "en";
