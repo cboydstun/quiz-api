@@ -22,7 +22,7 @@ export function setPathname(value: string): void {
 vi.mock("next/navigation", () => ({
   useRouter: () => routerMock,
   usePathname: () => pathname,
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
 /**

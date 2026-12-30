@@ -420,6 +420,7 @@ export const ES = {
   "to build your accuracy by topic.": "para ver su precisión por tema.",
   "{seen} reviews, {again} cards needed another pass.":
     "Repasos: {seen}. Tarjetas que necesitó repetir: {again}.",
+  "Part 107 flash cards": "Tarjetas de estudio Part 107",
   "Recall Drill": "Repaso de memoria",
   Topic: "Tema",
   Mastered: "Aprendidas",
