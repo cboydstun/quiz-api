@@ -195,7 +195,7 @@ export function TrailShell({
   }
 
   return (
-    <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+    <div className="mx-auto max-w-mid px-4 py-6 sm:px-8 sm:py-16">
       <h1 className="sr-only">{t("Daily trail")}</h1>
       {/* The clock's variables land here: the feed and its aircraft are the
           only per-frame consumers, so the write recalcs nothing else. */}

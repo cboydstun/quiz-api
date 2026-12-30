@@ -50,7 +50,7 @@ export function HUD({
 
   return (
     <div className="mb-6">
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-3 flex items-center justify-between gap-4 sm:mb-6">
         <Label tag="///">
           {operator} ·{" "}
           {t("Leg {n} of {total}", {
@@ -74,9 +74,13 @@ export function HUD({
         current={run.legIndex}
         position={routePosition(run, legs)}
         hazards={legs.map((item) => item.hazard)}
-        className="mb-3"
+        className="mb-6 sm:mb-3"
       />
-      <Telemetry seed={leg?.terrain ?? "GROUND"} className="mb-6" />
+      {/* Decoration, and on a phone it pushes the question down. */}
+      <Telemetry
+        seed={leg?.terrain ?? "GROUND"}
+        className="mb-6 max-sm:hidden"
+      />
 
       <div className="relative">
         {/* What the last beat cost, floating off the instruments. */}
@@ -110,7 +114,7 @@ export function HUD({
 
         <div
           className={cn(
-            "grid grid-cols-1 gap-px bg-line-hairline transition-fast sm:grid-cols-3",
+            "grid grid-cols-3 gap-px bg-line-hairline transition-fast",
             damaged && "bg-abort",
           )}
         >
