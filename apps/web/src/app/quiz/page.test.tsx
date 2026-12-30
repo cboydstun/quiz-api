@@ -516,6 +516,23 @@ describe("QuizPage", () => {
     expect(screen.queryByText("Airspace basics") !== null).toBe(shown);
   });
 
+  it("puts the keyboard on each new question, and ties its answers to it", async () => {
+    const user = userEvent.setup();
+    renderQuiz();
+    await startEasyQuiz(user);
+    const asked = () => document.activeElement?.textContent;
+    const first = asked();
+    expect(first).toContain("?");
+    await user.click(screen.getAllByRole("radio")[0]!);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(asked()).toContain("?");
+    expect(asked()).not.toBe(first);
+    const { textContent } = document.getElementById(
+      screen.getByRole("radiogroup").getAttribute("aria-labelledby")!,
+    )!;
+    expect(asked()).toContain(textContent);
+  });
+
   it("offers the run before the questions are in, and waits for them after", async () => {
     renderQuiz();
     // Nothing has been answered yet: no await before this.

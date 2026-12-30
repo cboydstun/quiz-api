@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { Button } from "../core/Button";
 import { Panel } from "../core/Panel";
@@ -53,6 +53,14 @@ export function QuestionCard({
   // The original wording is English inside a page marked as Spanish.
   const lang = original ? "en" : undefined;
   const pct = Math.round((index / total) * 100);
+  const headingId = useId();
+  const top = useRef<HTMLDivElement>(null);
+  // Each question replaces the last under a button that then goes away or is
+  // disabled, which drops the keyboard's place and tells a screen reader
+  // nothing. On a phone the new question may also be above the screen.
+  useEffect(() => {
+    top.current?.focus();
+  }, [index]);
   return (
     <Panel
       label={label}
@@ -83,6 +91,13 @@ export function QuestionCard({
             </span>
           )}
         </div>
+        <div
+          ref={top}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby={headingId}
+          className="scroll-mt-24 outline-hidden"
+        >
         {/* A prompt ends in its source, on its own line: a web address wider
             than a phone. */}
         {prompt && (
@@ -94,12 +109,19 @@ export function QuestionCard({
           </p>
         )}
         <p
+          id={headingId}
           lang={lang}
           className="m-0 mb-6 max-w-[44ch] text-xl sm:mb-8 sm:text-2xl font-medium leading-snug tracking-tight text-bone-100"
         >
           {questionText}
         </p>
-        <div lang={lang} className="mb-6 flex flex-col gap-2">
+        </div>
+        <div
+          lang={lang}
+          role="radiogroup"
+          aria-labelledby={headingId}
+          className="mb-6 flex flex-col gap-2"
+        >
           {answers.map((a, i) => (
             <AnswerOption
               key={a}
