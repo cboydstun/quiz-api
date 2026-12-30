@@ -184,6 +184,9 @@ signs in with Google only, and password reset will not give it a password.
 The way back from Google is `/login?code=`, and only the tab that left may use it:
 `src/lib/google-state.ts` in the web app adds a one-time `state` and checks it.
 
+`updatePassword` also ends every older session, and returns a new token that the
+caller must store (`replaceToken`) or be signed out by its own change.
+
 Password reset (`src/auth/reset.ts`) stores nothing: the link is signed with a key
 that includes the current password hash, so changing the password kills it. It is
 off, and `/login` hides it, until `RESEND_API_KEY` and `EMAIL_FROM` are set. The

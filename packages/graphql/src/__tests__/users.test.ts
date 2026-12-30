@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
+import jwt from "jsonwebtoken";
 import { users } from "@quiz/db";
 import { createHarness, type TestHarness } from "./harness";
 
@@ -198,6 +199,46 @@ describe("user queries and mutations", () => {
       { variables: { email: user.email, password: "new-password" } },
     );
     expect(login.errors).toEqual([]);
+  });
+
+  it("ends every other session on a password change, but not this one", async () => {
+    const user = await h.createUser({ password: "old-password" });
+    // From an earlier second: `iat` cannot tell two in the same one apart.
+    const earlier = Math.floor(Date.now() / 1000) - 60;
+    const elsewhere = jwt.sign(
+      { _id: user.id, iat: earlier },
+      process.env.JWT_SECRET!,
+    );
+    const me = (token: string) =>
+      h.execute<{ me: { hasPassword: boolean } }>("{ me { hasPassword } }", {
+        token: `Bearer ${token}`,
+      });
+    expect((await me(elsewhere)).data?.me.hasPassword).toBe(true);
+
+    const { data } = await h.execute<{ updatePassword: { token: string } }>(
+      `mutation { updatePassword(currentPassword: "old-password", newPassword: "new-password") { token } }`,
+      { token: h.tokenFor(user) },
+    );
+    expect((await me(elsewhere)).errors[0]?.message).toMatch(
+      /unauthenticated/i,
+    );
+    expect((await me(data!.updatePassword.token)).errors).toEqual([]);
+  });
+
+  it("says why an account that signs in with Google has no password to change", async () => {
+    const user = await h.createUser({ password: null });
+    const token = h.tokenFor(user);
+    const { data } = await h.execute<{ me: { hasPassword: boolean } }>(
+      "{ me { hasPassword } }",
+      { token },
+    );
+    expect(data?.me.hasPassword).toBe(false);
+    const { errors } = await h.execute(
+      `mutation { updatePassword(currentPassword: "x", newPassword: "new-password") { success } }`,
+      { token },
+    );
+    expect(errors[0]?.message).toMatch(/signs in with Google/);
+    expect(errors[0]?.message).not.toMatch(/unauthorized|unauthenticated/i);
   });
 
   it("starts a streak at 1 and does not double-count the same day", async () => {

@@ -8,6 +8,7 @@ import {
   requireWithinRateLimit,
   USER_ADMIN_ROLES,
 } from "../auth/guards";
+import { signToken } from "../auth/jwt";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { badInput, forbidden, notFound } from "../errors";
 import { AUTH_RULE, PUBLIC_RULE } from "../rate-limit";
@@ -148,10 +149,10 @@ export const userResolvers: Resolvers = {
       await requireWithinRateLimit(context, "password", AUTH_RULE);
 
       const currentHash = user.password;
-      if (
-        !currentHash ||
-        !(await verifyPassword(currentPassword, currentHash))
-      ) {
+      if (!currentHash) {
+        throw badInput("This account signs in with Google and has no password");
+      }
+      if (!(await verifyPassword(currentPassword, currentHash))) {
         // Not an auth-token problem — the session is fine, the input is wrong.
         // Phrased so it cannot trip the client's logout matcher.
         throw badInput("Current password is incorrect");
@@ -168,13 +169,20 @@ export const userResolvers: Resolvers = {
         .update(users)
         .set({
           password: await hashPassword(newPassword),
+          // Whoever changes a password may be shutting somebody out. Whole
+          // seconds, to match `iat`, or the token below would be refused too.
+          tokensValidFrom: new Date(Math.floor(Date.now() / 1000) * 1000),
           updatedAt: new Date(),
         })
         .where(and(eq(users.id, user.id), eq(users.password, currentHash)))
-        .returning({ id: users.id });
+        .returning();
       if (!updated) throw badInput("Current password is incorrect");
 
-      return { success: true, message: "Password updated successfully" };
+      return {
+        success: true,
+        message: "Password updated successfully",
+        token: signToken(updated),
+      };
     },
 
     updateLoginStreak: async (_parent, { userId }, context) => {

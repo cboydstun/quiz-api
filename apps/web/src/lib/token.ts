@@ -26,6 +26,17 @@ export function storeToken(token: string): void {
   }
 }
 
+/** A new token for the same session, kept wherever the old one was. */
+export function replaceToken(token: string): void {
+  try {
+    const store =
+      sessionStorage.getItem(KEY) === null ? localStorage : sessionStorage;
+    store.setItem(KEY, token);
+  } catch {
+    // Storage is blocked, so there was no session to keep.
+  }
+}
+
 export function clearToken(): void {
   try {
     sessionStorage.removeItem(KEY);

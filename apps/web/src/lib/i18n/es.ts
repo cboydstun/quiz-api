@@ -489,13 +489,19 @@ export const ES = {
   "Your account could not be loaded. You are still signed in.":
     "No se pudo cargar su cuenta. Su sesión sigue abierta.",
 
+  "Password updated. Every other device is signed out.":
+    "Contraseña cambiada. Se cerró la sesión en los demás dispositivos.",
+  "You sign in with Google, so there is no password to change here.":
+    "Usted entra con Google, así que aquí no hay contraseña que cambiar.",
+
   // What the server answers, word for word
+  "This account signs in with Google and has no password":
+    "Esta cuenta entra con Google y no tiene contraseña",
   "Username or email already exists":
     "Ese nombre de usuario o correo electrónico ya está en uso",
   "Username is already taken": "Ese nombre de usuario ya está en uso",
   "Enter a valid email address": "Escriba un correo electrónico válido",
   "Current password is incorrect": "La contraseña actual no es correcta",
-  "Password updated successfully": "Contraseña cambiada",
   "Username must be at least 3 characters long":
     "El nombre de usuario debe tener al menos 3 caracteres",
   "Password must be at least 8 characters long":

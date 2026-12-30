@@ -628,6 +628,11 @@ export type UpdatePasswordResponse = {
   __typename?: 'UpdatePasswordResponse';
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
+  /**
+   * From updatePassword only: a new session for the caller, because the change
+   * ends every older one, theirs included.
+   */
+  token?: Maybe<Scalars['String']['output']>;
 };
 
 export type UpdateQuestionInput = {
@@ -653,6 +658,8 @@ export type User = {
    */
   domainAccuracy: Array<DomainAccuracy>;
   email: Scalars['String']['output'];
+  /** False for an account that signs in with Google only. */
+  hasPassword: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
   /** ISO 8601 string — the frontend formats these with new Date(value). */
   lastLoginDate?: Maybe<Scalars['String']['output']>;
@@ -1001,6 +1008,7 @@ export type TrailRunResolvers<ContextType = GraphQLContext, ParentType extends R
 export type UpdatePasswordResponseResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['UpdatePasswordResponse'] = ResolversParentTypes['UpdatePasswordResponse']> = ResolversObject<{
   message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   success?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  token?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type UserResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = ResolversObject<{
@@ -1009,6 +1017,7 @@ export type UserResolvers<ContextType = GraphQLContext, ParentType extends Resol
   dailyPoints?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   domainAccuracy?: Resolver<Array<ResolversTypes['DomainAccuracy']>, ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  hasPassword?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   lastLoginDate?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   lifetimePoints?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
