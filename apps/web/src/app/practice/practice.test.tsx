@@ -286,6 +286,14 @@ describe("a topic with more than one page of questions", () => {
   });
 
   it("gives the second page an address and a title of its own", async () => {
+    // An address with no page must not carry the home page's title.
+    expect(await practiceDomainMetadata("nothing", "en")).toEqual({
+      title: "Page Not Found",
+    });
+    expect(await practiceDomainMetadata("nothing", "es")).toEqual({
+      title: "Página no encontrada",
+    });
+
     const meta = await practiceDomainMetadata("regulations", "en", 2);
     expect(meta.title).toBe(
       "Regulations — Part 107 Practice Questions (Page 2)",

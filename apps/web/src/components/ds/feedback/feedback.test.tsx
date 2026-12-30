@@ -74,6 +74,40 @@ describe("Modal", () => {
     expect(onDismiss).toHaveBeenCalledOnce();
   });
 
+  it("takes the keyboard, keeps it, and gives it back", async () => {
+    const page = (open: boolean) => (
+      <>
+        <button>Behind</button>
+        <Modal
+          open={open}
+          title="Abort run"
+          actions={
+            <>
+              <button>Cancel</button>
+              <button>Abort</button>
+            </>
+          }
+        />
+      </>
+    );
+    const { rerender } = render(page(false));
+    const behind = screen.getByRole("button", { name: "Behind" });
+    behind.focus();
+
+    rerender(page(true));
+    expect(screen.getByRole("dialog")).toHaveFocus();
+    // Backwards from the dialog itself is the way out a trap forgets.
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Abort" })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Abort" })).toHaveFocus();
+
+    rerender(page(false));
+    expect(behind).toHaveFocus();
+  });
+
   it("dismisses on Escape", async () => {
     const onDismiss = vi.fn();
     render(

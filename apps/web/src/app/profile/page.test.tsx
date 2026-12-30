@@ -138,7 +138,9 @@ describe("ProfilePage — questions seen", () => {
   it("says how many are left, and offers a run that starts with them", async () => {
     withProfile([], coverage(196, 353));
     expect(await screen.findByText("196 of 353")).toBeVisible();
-    expect(screen.getByText(/There are 157 you have not seen/)).toBeVisible();
+    expect(
+      screen.getByText(/There are 157 you have not answered/),
+    ).toBeVisible();
     expect(screen.getByRole("link", { name: "Start a Run" })).toHaveAttribute(
       "href",
       "/quiz",
@@ -148,7 +150,7 @@ describe("ProfilePage — questions seen", () => {
   it("knows when there are none left", async () => {
     withProfile([], coverage(353, 353));
     expect(
-      await screen.findByText(/You have seen every question/),
+      await screen.findByText(/You have answered every question/),
     ).toBeVisible();
   });
 
@@ -157,7 +159,7 @@ describe("ProfilePage — questions seen", () => {
       GetBankCoverage: { data: null, errors: [new GraphQLError("no")] },
     });
     await screen.findByText("Accuracy by Domain");
-    expect(screen.queryByText("Questions Seen")).toBeNull();
+    expect(screen.queryByText("Question Bank Covered")).toBeNull();
   });
 });
 

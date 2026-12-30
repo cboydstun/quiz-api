@@ -30,7 +30,7 @@ export function BankCoverage() {
   return (
     <section className="mb-8 border border-line-hairline bg-ink-800 p-8">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <Label>{t("Questions Seen")}</Label>
+        <Label>{t("Question Bank Covered")}</Label>
         <span className="font-mono text-sm tracking-mono text-bone-100">
           {t("{n} of {total}", { n: Math.min(seen, total), total })}
         </span>
@@ -45,12 +45,12 @@ export function BankCoverage() {
         <p className="m-0 max-w-[52ch] text-sm leading-normal text-mute-400">
           {left === 0
             ? t(
-                "You have seen every question. A run now starts with those you saw longest ago.",
+                "You have answered every question. A run now starts with those you answered longest ago.",
               )
             : t(
                 left === 1
-                  ? "There is one you have not seen. It comes first in your next run."
-                  : "There are {n} you have not seen. They come first in your next run.",
+                  ? "There is one you have not answered. It comes first in your next run."
+                  : "There are {n} you have not answered. They come first in your next run.",
                 { n: left },
               )}
         </p>

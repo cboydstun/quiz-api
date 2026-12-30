@@ -59,7 +59,9 @@ export async function practiceDomainMetadata(
   page: number | null = 1,
 ): Promise<Metadata> {
   const domain = page && (await resolveDomain(slug));
-  if (!page || !domain) return {};
+  if (!page || !domain) {
+    return { title: translator(locale)("Page Not Found") };
+  }
   const about = describe(domain, locale);
   const suffix =
     page > 1 ? ` (${translator(locale)("Page {n}", { n: page })})` : "";
@@ -271,7 +273,7 @@ export async function PracticeDomainView({
             </h2>
             <p className="m-0 mb-5 max-w-[56ch] text-sm leading-normal text-mute-400">
               {t(
-                "Reading the answers is the easy half. A run draws questions at random and holds you to a clock, which is the part the real test measures.",
+                "Reading the answers is the easy half. A run mixes the questions up and holds you to a clock, which is the part the real test measures.",
               )}
             </p>
             <Link

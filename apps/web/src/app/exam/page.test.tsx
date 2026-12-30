@@ -133,6 +133,23 @@ describe("the practice exam", () => {
     expect(screen.getByText("0 / 1")).toBeInTheDocument();
   });
 
+  it("moves on with Enter, but never hands itself in", async () => {
+    const user = userEvent.setup();
+    const { countOf } = renderExam();
+    await start(user);
+    // Still answering after the mouse went to a button under the question.
+    await user.click(screen.getByRole("button", { name: /^Flag/ }));
+    await user.keyboard("b");
+    expect(screen.getByRole("radio", { name: /right/ })).toBeChecked();
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("Question three?")).toBeInTheDocument();
+    await user.keyboard("b{Enter}");
+    expect(screen.getByText("Question three?")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(countOf("GradeAnswers")).toBe(0);
+  });
+
   it("passes at the mark", async () => {
     const user = userEvent.setup();
     renderExam();

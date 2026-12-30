@@ -163,8 +163,9 @@ describe("QuestionCard", () => {
           answers={ANSWERS}
           onSelect={onSelect}
           onEnter={onEnter}
-          footer={<button type="button">Outside</button>}
+          footer={<button type="button">Next</button>}
         />
+        <button type="button">Outside</button>
       </>,
     );
     // Each new question takes the focus, so the keys work without a click.
@@ -176,12 +177,19 @@ describe("QuestionCard", () => {
     await user.keyboard("{Enter}");
     expect(onEnter).toHaveBeenCalledTimes(1);
 
+    // From a button under the question too, whose Enter is its own.
+    screen.getByRole("button", { name: "Next" }).focus();
+    await user.keyboard("a{Enter}");
+    expect(onSelect).toHaveBeenLastCalledWith("400 feet AGL");
+    // "a" moved to the answer, so this Enter was the question's.
+    expect(onEnter).toHaveBeenCalledTimes(2);
+
     // No fourth answer; Ctrl+C is a copy; and elsewhere a letter is a letter.
     await user.keyboard("d40x{Control>}c{/Control}");
     screen.getByRole("button", { name: "Outside" }).focus();
     await user.keyboard("a{Enter}");
-    expect(onSelect).toHaveBeenCalledTimes(2);
-    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledTimes(3);
+    expect(onEnter).toHaveBeenCalledTimes(2);
   });
 
   it("counts a held key once, and says nothing of Enter where it does nothing", () => {

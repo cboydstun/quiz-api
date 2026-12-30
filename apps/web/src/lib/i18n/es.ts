@@ -122,8 +122,8 @@ export const ES = {
   "Run Configuration": "Configuración",
   "Review your mistakes": "Repase sus errores",
   "Part 107 practice test": "Práctica de la Parte 107",
-  "Questions drawn from the full bank, graded at the end, with every answer explained. No account needed. If you are signed in, the ones you have not seen come first.":
-    "Preguntas tomadas de todo el banco, calificadas al final, con cada respuesta explicada. No necesita una cuenta. Si ha iniciado sesión, las que no ha visto salen primero.",
+  "Questions drawn from the full bank, graded at the end, with every answer explained. No account needed. If you are signed in, the ones you have not answered come first.":
+    "Preguntas tomadas de todo el banco, calificadas al final, con cada respuesta explicada. No necesita una cuenta. Si ha iniciado sesión, las que no ha respondido salen primero.",
   "The questions you got wrong the last time you answered them.":
     "Las preguntas que falló la última vez que las respondió.",
   "Item Count": "Cantidad",
@@ -323,8 +323,8 @@ export const ES = {
     "Todavía no hay preguntas publicadas de este tema.",
   Why: "Por qué",
   "Ready to be timed on it?": "¿Listo para hacerlo con reloj?",
-  "Reading the answers is the easy half. A run draws questions at random and holds you to a clock, which is the part the real test measures.":
-    "Leer las respuestas es la parte fácil. Una práctica elige preguntas al azar y le pone un límite de tiempo, como el examen real.",
+  "Reading the answers is the easy half. A run mixes the questions up and holds you to a clock, which is the part the real test measures.":
+    "Leer las respuestas es la parte fácil. Una práctica mezcla las preguntas y le pone un límite de tiempo, como el examen real.",
   "Start a run on {domain}": "Empezar práctica de {domain}",
   // Signing in, creating an account, the record
   "Loading account": "Cargando cuenta",
@@ -659,14 +659,15 @@ export const ES = {
   "Keys: a letter to choose, Enter for the next question":
     "Teclas: una letra para elegir, Enter para la siguiente pregunta",
   "Keys: a letter to choose": "Teclas: una letra para elegir",
-  "If you are signed in, questions you have not seen come first, so a second exam is mostly new.":
-    "Si ha iniciado sesión, las preguntas que no ha visto salen primero, así que un segundo examen es casi todo nuevo.",
-  "Questions Seen": "Preguntas vistas",
+  "If you are signed in, questions you have not answered come first.":
+    "Si ha iniciado sesión, las preguntas que no ha respondido salen primero.",
+  "Question Bank Covered": "Banco de preguntas cubierto",
   "{n} of {total}": "{n} de {total}",
-  "You have seen every question. A run now starts with those you saw longest ago.":
-    "Ya vio todas las preguntas. Ahora una práctica empieza con las que vio hace más tiempo.",
-  "There is one you have not seen. It comes first in your next run.":
-    "Hay una que no ha visto. Saldrá primero en su próxima práctica.",
-  "There are {n} you have not seen. They come first in your next run.":
-    "Hay {n} que no ha visto. Saldrán primero en su próxima práctica.",
+  "You have answered every question. A run now starts with those you answered longest ago.":
+    "Ya respondió todas las preguntas. Ahora una práctica empieza con las que respondió hace más tiempo.",
+  "There is one you have not answered. It comes first in your next run.":
+    "Hay una que no ha respondido. Saldrá primero en su próxima práctica.",
+  "There are {n} you have not answered. They come first in your next run.":
+    "Hay {n} que no ha respondido. Saldrán primero en su próxima práctica.",
+  "Page Not Found": "Página no encontrada",
 } as const satisfies Record<string, string>;
