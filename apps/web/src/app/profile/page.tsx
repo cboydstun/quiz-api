@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { ShareScore } from "@/components/ShareScore";
+import { readToken } from "@/lib/token";
 import { formatDate } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/use-locale";
 import type { Role } from "@/types";
@@ -187,10 +189,10 @@ export default function ProfilePage() {
   // provided" off the wire — that message carries neither marker the Apollo
   // error link watches for, so nothing else moved them along.
   useEffect(() => {
-    if (!loading && !profileUser) {
+    if (!loading && !profileUser && !(error && readToken())) {
       router.push(path("/login"));
     }
-  }, [loading, profileUser, router, path]);
+  }, [loading, profileUser, error, router, path]);
 
   useEffect(() => {
     const userId = profileUser?.id;
@@ -248,8 +250,11 @@ export default function ProfilePage() {
 
   if (loading) return <Spinner label={t("Loading record")} />;
 
-  // The effect above is already pushing to /login.
-  if (!profileUser) return null;
+  // With no error, the effect above is already pushing to /login.
+  if (!profileUser)
+    return error && readToken() ? (
+      <AccountUnavailable onRetry={() => void refetch()} />
+    ) : null;
 
   const accuracy =
     profileUser && profileUser.questionsAnswered > 0

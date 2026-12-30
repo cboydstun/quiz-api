@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
+import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
@@ -143,7 +144,7 @@ export default function FlashCardsPage() {
   const [seen, setSeen] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, error: authError, retry } = useAuth();
   const { t, name, path, errorText } = useLocale();
   const { ready, bankText, original, toggleOriginal } = useBankText();
   const router = useRouter();
@@ -161,10 +162,10 @@ export default function FlashCardsPage() {
   const [recordReview] = useMutation(RECORD_REVIEW);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!authLoading && !user && !authError) {
       router.push(path("/login"));
     }
-  }, [user, authLoading, router, path]);
+  }, [user, authLoading, authError, router, path]);
 
   const questionIds = useMemo(
     () => idsData?.questions?.map((q) => q.id) ?? [],
@@ -215,7 +216,7 @@ export default function FlashCardsPage() {
     if (nextId) void fetchCard(nextId);
   }, [currentId, nextId, fetchCard]);
 
-  const retry = (id: string) => {
+  const retryCard = (id: string) => {
     setFailed(({ [id]: _, ...rest }) => rest);
     void fetchCard(id);
   };
@@ -277,7 +278,7 @@ export default function FlashCardsPage() {
   }, [advance]);
 
   if (authLoading || !ready) return <Spinner label={t("Loading deck")} />;
-  if (!user) return null;
+  if (!user) return authError ? <AccountUnavailable onRetry={retry} /> : null;
 
   const total = questionIds.length;
   const mastered = known.length;
@@ -381,7 +382,7 @@ export default function FlashCardsPage() {
         <Alert tone="abort">
           <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {t("This card could not be loaded.")}
-            <Button size="sm" onClick={() => retry(currentId)}>
+            <Button size="sm" onClick={() => retryCard(currentId)}>
               {t("Try Again")}
             </Button>
             {queue.length > 1 && (

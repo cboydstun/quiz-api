@@ -287,3 +287,16 @@ it("does not report a refused change as a success", async () => {
   const text = await screen.findByText("Username is already taken");
   expect(text.closest("[role=alert]")).toHaveTextContent("FAULT");
 });
+
+it("offers another try when the record cannot be loaded", async () => {
+  localStorage.setItem("token", "jwt-123");
+  let fails = true;
+  renderPage(() =>
+    fails ? new Error("offline") : { data: { me: profile([]) } },
+  );
+  const retry = await screen.findByRole("button", { name: "Try Again" });
+  expect(routerMock.push).not.toHaveBeenCalled();
+  fails = false;
+  await userEvent.click(retry);
+  expect(await screen.findByText("Operator Record")).toBeInTheDocument();
+});
