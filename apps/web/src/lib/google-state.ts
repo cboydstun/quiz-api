@@ -7,11 +7,22 @@
  */
 const KEY = "google-state";
 
-/** Adds a one-time mark to Google's address, and keeps a copy in this tab. */
+/**
+ * Where to send somebody who pressed the Google button: Google's address, with
+ * a one-time mark that this tab keeps a copy of.
+ *
+ * Google returns everybody to one site. From any other address of this app,
+ * such as a preview, the copy would be left behind, so those visitors go to the
+ * same page there first and press the button again.
+ */
 export function withGoogleState(url: string): string {
+  const target = new URL(url);
+  const back = target.searchParams.get("redirect_uri");
+  const home = back ? new URL(back).origin : window.location.origin;
+  if (home !== window.location.origin) return home + window.location.pathname;
+
   const state = crypto.randomUUID();
   sessionStorage.setItem(KEY, state);
-  const target = new URL(url);
   target.searchParams.set("state", state);
   return target.href;
 }
