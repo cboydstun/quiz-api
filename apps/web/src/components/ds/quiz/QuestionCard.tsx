@@ -57,7 +57,11 @@ export function QuestionCard({
     <Panel
       label={label}
       tag={String(index).padStart(2, "0")}
-      meta={`${index} / ${total}`}
+      meta={
+        <span className="whitespace-nowrap">
+          {index} / {total}
+        </span>
+      }
       padding="none"
     >
       <div className="h-0.5 bg-ink-950">
@@ -66,8 +70,8 @@ export function QuestionCard({
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="p-8">
-        <div className="mb-6 flex items-center justify-between label-mono text-mute-500">
+      <div className="p-5 sm:p-8">
+        <div className="mb-4 flex items-center justify-between label-mono sm:mb-6 text-mute-500">
           <span>{points !== undefined ? t("{n} pts", { n: points }) : ""}</span>
           {timeRemaining !== undefined && timeRemaining !== null && (
             <span
@@ -91,7 +95,7 @@ export function QuestionCard({
         )}
         <p
           lang={lang}
-          className="m-0 mb-8 max-w-[44ch] text-2xl font-medium leading-snug tracking-tight text-bone-100"
+          className="m-0 mb-6 max-w-[44ch] text-xl sm:mb-8 sm:text-2xl font-medium leading-snug tracking-tight text-bone-100"
         >
           {questionText}
         </p>
@@ -119,7 +123,7 @@ export function QuestionCard({
         {children}
       </div>
       {footer && (
-        <div className="border-t border-line-hairline px-8 py-4">{footer}</div>
+        <div className="border-t border-line-hairline px-5 py-4 sm:px-8">{footer}</div>
       )}
     </Panel>
   );

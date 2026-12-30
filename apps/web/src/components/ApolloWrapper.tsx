@@ -2,7 +2,9 @@
 "use client";
 
 import { localeOf, localePath } from "@/lib/i18n/locale";
-import { clearToken, readToken } from "@/lib/token";
+import { forgetRuns } from "@/lib/forget-runs";
+import { reloadPage } from "@/lib/reload";
+import { dropToken, isSessionRefused, readToken, userIdOf } from "@/lib/token";
 import {
   ApolloClient,
   CombinedGraphQLErrors,
@@ -29,6 +31,7 @@ const httpLink = createHttpLink({
 const authLink = new SetContextLink(({ headers }) => {
   const token = readToken();
   return {
+    sentToken: token,
     headers: {
       ...headers,
       authorization: token ? `Bearer ${token}` : "",
@@ -50,6 +53,28 @@ const authLink = new SetContextLink(({ headers }) => {
  */
 const AUTHENTICATING_OPERATIONS = new Set(["Login", "AuthenticateWithGoogle"]);
 
+/** The server refused the token this request was sent with. */
+function sessionRefused(sent: string | null) {
+  const dropped = dropToken(sent);
+  // Somebody resetting a password often has a dead session here. Leaving would
+  // lose the link they came with.
+  if (window.location.pathname === "/reset-password") return;
+
+  const current = readToken();
+  if (!current) {
+    window.location.href = localePath(
+      "/login",
+      localeOf(window.location.pathname),
+    );
+    return;
+  }
+  // Replaced while the request was on its way: the new one is not in doubt.
+  if (!dropped) return;
+  // This tab's own session ended, and the browser remembers another.
+  if (userIdOf(current) !== userIdOf(sent)) forgetRuns();
+  reloadPage();
+}
+
 // v4 hands the handler a single `error` rather than separate graphQLErrors /
 // networkError fields. GraphQL errors arrive wrapped in CombinedGraphQLErrors,
 // which narrows via its static is() and exposes them on `.errors`.
@@ -59,29 +84,20 @@ const errorLink = new ErrorLink(({ error, operation }) => {
       operation.operationName ?? "",
     );
 
-    error.errors.forEach(({ message, locations, path }) => {
+    for (const { message, locations, path } of error.errors) {
       console.log(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`,
       );
-      if (
-        !isAuthenticating &&
-        (message.toLowerCase().includes("unauthorized") ||
-          message.toLowerCase().includes("unauthenticated"))
-      ) {
-        // Handle unauthorized errors only on the client side
-        if (typeof window !== "undefined") {
-          clearToken();
-          // Somebody resetting a password often has a dead session here.
-          // Leaving would lose the link they came with.
-          if (window.location.pathname !== "/reset-password") {
-            window.location.href = localePath(
-              "/login",
-              localeOf(window.location.pathname),
-            );
-          }
-        }
-      }
-    });
+    }
+    const refused = error.errors.some(({ message }) =>
+      isSessionRefused(message),
+    );
+    if (refused && !isAuthenticating && typeof window !== "undefined") {
+      const { sentToken } = operation.getContext() as {
+        sentToken?: string | null;
+      };
+      sessionRefused(sentToken ?? null);
+    }
     return;
   }
   console.log(`[Network error]: ${error}`);

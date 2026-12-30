@@ -24,7 +24,7 @@ export function ShareScore({
   card: ShareCard;
   className?: string;
 }) {
-  const { locale, t } = useLocale();
+  const { locale, t, path } = useLocale();
   // Browser-only facts, with a server answer so hydration agrees. The origin is
   // the page's own: siteOrigin() reads variables the browser does not have.
   const origin = useSyncExternalStore(
@@ -44,7 +44,7 @@ export function ShareScore({
   // control than a link that 404s for everyone it is sent to.
   if (!parseShare(code)) return null;
 
-  const url = `${origin}/share/${code}`;
+  const url = `${origin}${path(`/share/${code}`)}`;
   const text = shareText(card, locale);
   const track = (method: string) =>
     trackEvent("share_click", { kind: card.kind, method });

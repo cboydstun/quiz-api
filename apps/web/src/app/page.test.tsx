@@ -32,6 +32,12 @@ describe("the landing page", () => {
     ).toHaveAttribute("href", "/practice/night-operations");
   });
 
+  it("keeps a Spanish visitor on Spanish pages", async () => {
+    render(await HomeView({ locale: "es" }));
+    for (const link of screen.getAllByRole("link"))
+      expect(link.getAttribute("href")).toMatch(/^\/es(\/|$)/);
+  });
+
   it("still renders when nothing can be read, and claims no zeroes", async () => {
     for (const read of [listDomains, countQuestions, countUsers]) {
       read.mockImplementation(() =>

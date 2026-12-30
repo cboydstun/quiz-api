@@ -25,6 +25,7 @@ import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
+import { isSessionRefused, readToken } from "@/lib/token";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
 
@@ -204,7 +205,9 @@ function QuizRun() {
 
     try {
       // Recorded before it is graded: grading sends the right answers.
-      if (currentUser && answers.length > 0) {
+      // Their session may have run out in another tab since the page loaded.
+      const signedIn = Boolean(currentUser && readToken());
+      if (signedIn && answers.length > 0) {
         runId.current ??= crypto.randomUUID();
         const saved = await saveRun({
           variables: { input: { runId: runId.current, answers, trail: null } },
@@ -218,7 +221,8 @@ function QuizRun() {
       runId.current = null;
       // Held in this tab in case they sign up. Not for a retry: its answers
       // had just been on screen, so the run it came from is the one to keep.
-      if (!currentUser && !retrySet) storePendingRun({ kind: "quiz", answers });
+      if (!signedIn && !retrySet)
+        storePendingRun({ kind: "quiz", answers }, currentUser?.id ?? null);
 
       const score = breakdown.filter((entry) => entry.isCorrect).length;
 
@@ -233,6 +237,18 @@ function QuizRun() {
       if (!currentUser) trackEvent("quiz_signup_prompt");
     } catch (err) {
       console.error("Error submitting quiz:", err);
+      // They are on their way to /login, and this page goes with its answers.
+      if (
+        currentUser &&
+        runId.current &&
+        err instanceof Error &&
+        isSessionRefused(err.message)
+      )
+        storePendingRun(
+          { kind: "quiz", answers },
+          currentUser.id,
+          runId.current,
+        );
       setNotice(
         errorText(err, "There was an error submitting your run. Try again."),
       );

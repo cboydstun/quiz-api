@@ -10,9 +10,9 @@ import { trackEvent } from "@/lib/analytics";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { SAVE_RUN } from "@/lib/grading";
 import {
+  claimPendingRuns,
   clearPendingRun,
   PENDING_RUN_EVENT,
-  readPendingRuns,
 } from "@/lib/pending-run";
 
 interface Outcome {
@@ -41,8 +41,9 @@ export function SavePendingRun() {
   const busy = useRef(false);
 
   const save = useCallback(async () => {
-    const runs = readPendingRuns();
-    if (!userId || busy.current || runs.length === 0) return;
+    if (!userId || busy.current) return;
+    const runs = claimPendingRuns(userId);
+    if (runs.length === 0) return;
     busy.current = true;
 
     const next: Outcome = {

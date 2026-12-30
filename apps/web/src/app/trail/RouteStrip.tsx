@@ -1,4 +1,5 @@
 import { cn } from "@/components/ds";
+import { useLocale } from "@/lib/i18n/use-locale";
 
 export interface RouteStripProps {
   /** Total legs on today's route. */
@@ -36,6 +37,7 @@ export function RouteStrip({
   hazards = [],
   className,
 }: RouteStripProps) {
+  const { t } = useLocale();
   // Legs are points, so the filled rail spans the gaps between them.
   const at = position ?? current;
   const pct = total > 1 ? (at / (total - 1)) * 100 : 100;
@@ -44,7 +46,7 @@ export function RouteStrip({
     <div
       className={cn("relative pt-4", className)}
       role="group"
-      aria-label={`Leg ${current + 1} of ${total}`}
+      aria-label={t("Leg {n} of {total}", { n: current + 1, total })}
     >
       <div className="relative flex items-center" aria-hidden>
         {/* The rail, and the part of it already flown. Width transitions on a

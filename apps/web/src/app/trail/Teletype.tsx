@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useReducedMotion } from "./useReducedMotion";
 
 /**
@@ -33,6 +34,7 @@ export interface TeletypeProps {
  * infinite speed, which would still flash.
  */
 export function Teletype({ lines, onDone, className }: TeletypeProps) {
+  const { t } = useLocale();
   const full = lines.join("\n");
   const reduced = useReducedMotion();
   const [revealed, setRevealed] = useState(() => (reduced ? full.length : 0));
@@ -128,7 +130,7 @@ export function Teletype({ lines, onDone, className }: TeletypeProps) {
           onClick={skip}
           className="mt-4 label-mono text-mute-500 transition-fast hover:text-bone-100 focus-signal"
         >
-          Skip transmission
+          {t("Skip transmission")}
         </button>
       )}
     </div>

@@ -5,6 +5,7 @@
  */
 const KEY = "token";
 const FORGET = "forget-device";
+const SIGNED_OUT = "signed-out";
 
 /** The untrusted contents: only the server can say whether it is any good. */
 export function readToken(): string | null {
@@ -46,6 +47,43 @@ export function clearToken(): void {
   }
 }
 
+/**
+ * Removes a token the server refused, and only that one: another tab may have
+ * signed in, or been given a new token, since it was sent. Says whether it was
+ * still here.
+ */
+export function dropToken(refused: string | null): boolean {
+  let found = false;
+  try {
+    for (const store of [sessionStorage, localStorage]) {
+      if (refused === null || store.getItem(KEY) !== refused) continue;
+      store.removeItem(KEY);
+      found = true;
+    }
+  } catch {
+    // Nothing was stored.
+  }
+  return found;
+}
+
+/** Whether a failure means the session is over: see `auth-contract.test.ts`. */
+export function isSessionRefused(message: string): boolean {
+  return /unauthorized|unauthenticated/i.test(message);
+}
+
+/**
+ * Tells other tabs that somebody chose to leave. A token that merely vanishes
+ * has expired or been refused, and its owner is expected back.
+ */
+export function announceSignOut(userId: string): void {
+  try {
+    localStorage.setItem(SIGNED_OUT, userId);
+    localStorage.removeItem(SIGNED_OUT);
+  } catch {
+    // Storage is blocked, so no other tab shares this session.
+  }
+}
+
 /** Kept in the tab rather than in the page, to survive the trip to Google. */
 export function rememberDevice(remember: boolean): void {
   try {
@@ -76,9 +114,21 @@ export function userIdOf(token: string | null): string | null {
   }
 }
 
-/** Calls back when another tab signs in or out. */
-export function subscribeToken(onChange: () => void): () => void {
+/**
+ * Calls back when another tab changes the stored token, and separately when
+ * somebody there pressed Sign Out. A tab holding a token of its own did not
+ * share that session, so it is not told.
+ */
+export function subscribeToken(
+  onChange: () => void,
+  onSignOut: (userId: string) => void,
+): () => void {
   const onStorage = (event: StorageEvent) => {
+    if (event.key === SIGNED_OUT) {
+      if (event.newValue && sessionStorage.getItem(KEY) === null)
+        onSignOut(event.newValue);
+      return;
+    }
     // A null key is a whole clear, as from the browser's settings.
     if (event.key === KEY || event.key === null) onChange();
   };

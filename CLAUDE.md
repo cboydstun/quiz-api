@@ -268,7 +268,7 @@ answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, practice, study, flash cards, standings, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, trail, shared scores, practice, study, flash cards, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 
@@ -277,6 +277,9 @@ it, are the same components as the English pages; the address is the only thing 
 - The bank is translated in `src/content/bank.es.json`, keyed by exact English
   text. **Editing a question in English makes it show in English on `/es`** until
   the file has the new wording.
+- The trail's story is in `src/content/trail.es.json`, keyed the same way by the lines
+  in `packages/graphql/src/trail/narrative.ts`. The terrain name is also a drawing
+  key, so it is translated only where it is printed.
 - Only display is translated. Answers are chosen, stored and graded in English,
   so never pass a `bankText()` result anywhere but the screen.
 - Links go through `path()`, which leaves pages with no Spanish version alone.
@@ -315,8 +318,10 @@ from `@apollo/client/react`; `MockedProvider` from `@apollo/client/testing/react
 `src/contexts/AuthContext.tsx` is the single source of user state; the JWT lives
 only in browser storage, so there is no cookie and no server-side auth. Reach it through
 `src/lib/token.ts` alone: it is in `localStorage`, or in `sessionStorage` when
-"Remember this device" was unticked. When another tab changes who is signed in,
-the page reloads. The `me`
+"Remember this device" was unticked. The page reloads only when
+another tab signs somebody *else* in or presses Sign Out: a reload loses a quiz in
+progress, so a session that ran out elsewhere keeps its unfinished runs, which carry
+their owner's id. A refused request drops only the token it was sent with (`dropToken`). The `me`
 query is skipped until the token is read in a mount effect, so `loading` is
 briefly false with `user === null` — always gate on `loading`. `error` with no
 user means the request failed, not that nobody is signed in: show

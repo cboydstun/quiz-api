@@ -278,7 +278,7 @@ export const ES = {
   "One route a day. Eight legs. No second attempt.":
     "Una ruta al día. Ocho tramos. Sin segundo intento.",
   "Every operator flies the same route today. Each leg is a knowledge area dressed as terrain, and the questions are what get you across it. Miss too many and you go down where you went down.":
-    "Hoy todos los operadores vuelan la misma ruta. Cada tramo es un área de conocimiento, y las preguntas son lo que le permite cruzarlo. Si falla demasiadas, ahí termina el vuelo. Por ahora, la ruta está solo en inglés.",
+    "Hoy todos los operadores vuelan la misma ruta. Cada tramo es un área de conocimiento, y las preguntas son lo que le permite cruzarlo. Si falla demasiadas, ahí termina el vuelo.",
   Legs: "Tramos",
   "Fly Today's Trail": "Volar la ruta de hoy",
   "Domains Covered": "Temas incluidos",
@@ -430,6 +430,104 @@ export const ES = {
   Prompt: "Pregunta",
   "Tap or Space to reveal": "Toque o Espacio para mostrar",
   "Tap or Space to return": "Toque o Espacio para volver",
+
+  // The trail
+  "Plotting today's route": "Trazando la ruta de hoy",
+  "Today's route could not be plotted. Try again shortly.":
+    "No se pudo trazar la ruta de hoy. Inténtelo en un momento.",
+  "NO ROUTE": "SIN RUTA",
+  "No questions are classified into knowledge areas yet, so there is nothing to fly. Take an untimed run instead.":
+    "Todavía no hay preguntas clasificadas por tema, así que no hay nada que volar. Haga una práctica sin reloj.",
+  "The run finished but could not be filed.":
+    "La ruta terminó, pero no se pudo registrar.",
+  "That answer could not be graded.": "No se pudo calificar esa respuesta.",
+  "Trail {date}": "Ruta {date}",
+  "Today's trail": "La ruta de hoy",
+  "Every operator flies this same route today. {legs} legs, {questions} questions, one attempt. A wrong answer costs {miss}% battery; a wrong answer over a hazard costs {hazard}% airframe. Run either to zero and the run ends where it ended.":
+    "Hoy todos los operadores vuelan esta misma ruta. {legs} tramos, {questions} preguntas, un intento. Una respuesta incorrecta cuesta {miss} % de batería; en un tramo de peligro cuesta además {hazard} % de estructura. Si cualquiera llega a cero, el vuelo termina ahí.",
+  "The Job": "El encargo",
+  Route: "Ruta",
+  "{n} legs": "{n} tramos",
+  "Leg {n}": "Tramo {n}",
+  "Leg {n} of {total}": "Tramo {n} de {total}",
+  Hazard: "Peligro",
+  Launch: "Despegar",
+  "You can fly without an account. Nothing will be recorded.":
+    "Puede volar sin una cuenta. No se guardará nada.",
+  Reached: "Alcanzado",
+  Battery: "Batería",
+  Airframe: "Estructura",
+  Daylight: "Luz",
+  Outcome: "Resultado",
+  "Daily trail debrief": "Informe de la ruta del día",
+  Arrived: "Llegó",
+  Down: "Caída",
+  "This run was graded but not saved. Create an account or sign in from this tab to add it to your record, track accuracy by knowledge area, and appear in the standings.":
+    "Este vuelo se calificó, pero no se guardó. Cree una cuenta o inicie sesión desde esta pestaña para añadirlo a su historial, ver su precisión por tema y aparecer en las posiciones.",
+  "Take an Untimed Run": "Practicar sin reloj",
+  "Today's trail, flown": "La ruta de hoy, ya volada",
+  "Trail Flown": "Ruta volada",
+  "One trail a day. The next route is plotted at 00:00 UTC.":
+    "Una ruta al día. La próxima sale a las 00:00 UTC.",
+  "Fly the leg": "Volar el tramo",
+  "All {n} legs flown. Cards are full.":
+    "{n} tramos volados. Las tarjetas están llenas.",
+  "{n}% charge and the airframe intact.":
+    "{n} % de carga y la estructura intacta.",
+  "{n}% charge and {airframe}% airframe.":
+    "{n} % de carga y {airframe} % de estructura.",
+  "The client gets the shots.": "El cliente tendrá sus tomas.",
+  "Telemetry stopped over {place}.": "La telemetría se cortó en {place}.",
+  "The airframe did not survive the crossing.":
+    "La estructura no resistió el cruce.",
+  "The client is not getting the shots.": "El cliente se queda sin sus tomas.",
+  "Charge ran out over {place}.": "La carga se agotó en {place}.",
+  "It came down where it came down.": "Cayó donde cayó.",
+  "the leg": "el tramo",
+  "On The Ground": "En tierra",
+  "Signal Lost": "Señal perdida",
+  Debrief: "Informe",
+  "Miss: −{miss}% battery": "Error: −{miss} % de batería",
+  "Miss: −{miss}% battery, −{hazard}% airframe":
+    "Error: −{miss} % de batería, −{hazard} % de estructura",
+  Commit: "Responder",
+  CLEARED: "SUPERADO",
+  STRUCK: "GOLPE",
+  "Out of daylight — no answer committed.":
+    "Se acabó la luz sin elegir una respuesta.",
+  Continue: "Continuar",
+  "Ground Station": "Estación de tierra",
+  "Daily trail": "Ruta del día",
+  "Sound on": "Sonido activado",
+  "Sound off": "Sonido desactivado",
+  "−{miss}% BATTERY": "−{miss} % BATERÍA",
+  "−{miss}% BATTERY · −{hazard}% AIRFRAME":
+    "−{miss} % BATERÍA · −{hazard} % ESTRUCTURA",
+  "TRANSIT −{n}%": "TRÁNSITO −{n} %",
+  "Skip transmission": "Saltar transmisión",
+  "Terrain profile for {place}": "Perfil del terreno: {place}",
+
+  // Shared scores
+  "Free Part 107 practice for the FAA remote pilot certificate. Every answer explained, no account needed to start.":
+    "Práctica gratis de la Parte 107 para el certificado de piloto remoto de la FAA. Cada respuesta explicada, sin crear una cuenta.",
+  "One trail a day, the same route for every operator. No account required.":
+    "Una ruta al día, la misma para todos. No necesita una cuenta.",
+  "Real Part 107 questions, every answer explained. No account required.":
+    "Preguntas de la Parte 107, con cada respuesta explicada. No necesita una cuenta.",
+  "Take the Exam": "Hacer el examen",
+  "Take a Run": "Practicar",
+  Result: "Resultado",
+  "Free Part 107 Practice": "Práctica Parte 107 gratis",
+  "No Account Needed": "Sin crear una cuenta",
+
+  // Dead ends
+  "Off Route": "Fuera de ruta",
+  "There is no page at this address": "No hay ninguna página en esta dirección",
+  "The link may be old or mistyped. If somebody shared a score with you, the end of the link may be missing.":
+    "El enlace puede ser antiguo o estar mal escrito. Si alguien le compartió un puntaje, puede que falte el final del enlace.",
+  "This page could not be shown": "No se pudo mostrar esta página",
+  "Something failed on our side. Anything already saved to your record is safe.":
+    "Algo falló de nuestro lado. Lo que ya se guardó en su historial está a salvo.",
 
   // Study materials
   "FAA remote pilot study guide":

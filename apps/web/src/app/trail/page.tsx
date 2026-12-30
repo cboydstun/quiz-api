@@ -5,7 +5,7 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Alert, Spinner } from "@/components/ds";
 import { trackEvent } from "@/lib/analytics";
-import { messageFrom } from "@/lib/errors";
+import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import {
   readPendingRuns,
   storePendingRun,
@@ -162,6 +162,8 @@ interface GradeAnswersVars {
 const flownKey = (date: string) => `trail:flown:${date}`;
 
 export default function TrailPage() {
+  const { t, errorText } = useLocale();
+  const bank = useBankText();
   const { loading: userLoading, data: userData } = useQuery(GET_CURRENT_USER);
   const currentUser = userData?.me ?? null;
 
@@ -270,6 +272,15 @@ export default function TrailPage() {
     [],
   );
 
+  /**
+   * A run begun signed out stays one if they sign in halfway: its first answers
+   * are not on any record, and `SavePendingRun` sends them all together.
+   */
+  const heldHere = useCallback(
+    () => !currentUser || chosenRef.current.length > 0,
+    [currentUser],
+  );
+
   const finish = useCallback(
     async (finished: TrailState) => {
       if (!trail) return;
@@ -282,18 +293,19 @@ export default function TrailPage() {
         correct: outcome.correct,
       });
 
-      if (!currentUser) {
-        window.localStorage.setItem(
-          flownKey(trail.date),
-          JSON.stringify(outcome),
+      if (heldHere()) {
+        if (!currentUser) {
+          window.localStorage.setItem(
+            flownKey(trail.date),
+            JSON.stringify(outcome),
+          );
+          trackEvent("quiz_signup_prompt");
+        }
+        storePendingRun(
+          { kind: "trail", answers: chosenRef.current, trail: outcome },
+          currentUser?.id ?? null,
         );
-        storePendingRun({
-          kind: "trail",
-          answers: chosenRef.current,
-          trail: outcome,
-        });
         clearTrailSession();
-        trackEvent("quiz_signup_prompt");
         return;
       }
 
@@ -309,10 +321,18 @@ export default function TrailPage() {
         // The run itself still stands — every answer was already recorded by
         // submitAnswer. Only the day's outcome row failed, and the kept run
         // sends it again on the next visit.
-        setNotice(messageFrom(err, "The run finished but could not be filed."));
+        setNotice(errorText(err, "The run finished but could not be filed."));
       }
     },
-    [trail, currentUser, outcomeFor, recordTrailRun, refetchMyRun],
+    [
+      trail,
+      currentUser,
+      heldHere,
+      outcomeFor,
+      recordTrailRun,
+      refetchMyRun,
+      errorText,
+    ],
   );
 
   const keep = useCallback(
@@ -386,7 +406,7 @@ export default function TrailPage() {
         let graded: Graded | null = null;
 
         if (answer !== null) {
-          if (currentUser) {
+          if (!heldHere()) {
             const result = await submitAnswer({
               variables: { questionId: question.id, selectedAnswer: answer },
             });
@@ -452,7 +472,7 @@ export default function TrailPage() {
         // The clock resumes exactly where it froze — the answer was never
         // graded, so nothing was spent.
         clock.release();
-        setNotice(messageFrom(err, "That answer could not be graded."));
+        setNotice(errorText(err, "That answer could not be graded."));
       } finally {
         setGrading(false);
       }
@@ -461,7 +481,7 @@ export default function TrailPage() {
       state,
       question,
       grading,
-      currentUser,
+      heldHere,
       submitAnswer,
       gradeAnswers,
       leg,
@@ -470,6 +490,7 @@ export default function TrailPage() {
       clock,
       debrief,
       keep,
+      errorText,
     ],
   );
 
@@ -511,14 +532,14 @@ export default function TrailPage() {
     });
   };
 
-  if (userLoading || trailLoading || runLoading)
-    return <Spinner label="Plotting today's route" />;
+  if (userLoading || trailLoading || runLoading || !bank.ready)
+    return <Spinner label={t("Plotting today's route")} />;
 
   if (trailError || !trail)
     return (
       <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
         <Alert tone="abort">
-          Today&apos;s route could not be plotted. Try again shortly.
+          {t("Today's route could not be plotted. Try again shortly.")}
         </Alert>
       </div>
     );
@@ -526,9 +547,10 @@ export default function TrailPage() {
   if (legs.length === 0)
     return (
       <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
-        <Alert tone="caution" kicker="NO ROUTE">
-          No questions are classified into knowledge areas yet, so there is
-          nothing to fly. Take an untimed run instead.
+        <Alert tone="caution" kicker={t("NO ROUTE")}>
+          {t(
+            "No questions are classified into knowledge areas yet, so there is nothing to fly. Take an untimed run instead.",
+          )}
         </Alert>
       </div>
     );
@@ -565,6 +587,7 @@ export default function TrailPage() {
         entries={debrief}
         trailDate={trail.date}
         signedIn={Boolean(currentUser)}
+        bankText={bank.bankText}
       />
     );
   }
@@ -574,7 +597,7 @@ export default function TrailPage() {
       run={state}
       legs={legs}
       trailDate={trail.date}
-      operator={currentUser?.username ?? "Guest"}
+      operator={currentUser?.username ?? t("Guest")}
       daylight={clock.daylight}
       verdict={verdict}
       crossing={crossing}
@@ -582,6 +605,7 @@ export default function TrailPage() {
       selected={selected}
       grading={grading}
       showHint={showHint}
+      bank={bank}
       clockRef={clock.ref}
       mode={clock.mode}
       onSelect={setSelected}

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, act, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  act,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
@@ -114,6 +120,8 @@ const renderQuiz = (
     save = saved,
   }: { signedIn?: boolean; save?: () => unknown } = {},
 ) => {
+  if (signedIn) localStorage.setItem("token", "stored");
+  else localStorage.removeItem("token");
   const recorder = createRecordingClient((op) => {
     if (op.operationName === "GetCurrentUser")
       return { data: { me: signedIn ? me : null } };
@@ -444,6 +452,39 @@ describe("QuizPage", () => {
     expect(recorder.countOf("SaveRun")).toBe(1);
   });
 
+  it("holds the run when the session ran out while they were flying", async () => {
+    const user = userEvent.setup();
+    const { countOf } = renderQuiz();
+    await startEasyQuiz(user);
+    await user.click(screen.getAllByRole("radio")[0]!);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getAllByRole("radio")[0]!);
+    localStorage.removeItem("token");
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await waitFor(() =>
+      expect(readPendingRuns()).toMatchObject([{ userId: me.id }]),
+    );
+    expect(countOf("SaveRun")).toBe(0);
+  });
+
+  it("holds the run when the server refuses the session at the end", async () => {
+    const user = userEvent.setup();
+    const recorder = renderQuiz(gradeStrictly, {
+      save: () => new GraphQLError("Unauthenticated: Invalid/Expired token"),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await waitFor(() => expect(readPendingRuns()).toHaveLength(1));
+    const sent = recorder.operations.find(
+      (op) => op.operationName === "SaveRun",
+    )!.variables.input as { runId: string };
+    expect(readPendingRuns()).toMatchObject([
+      { userId: me.id, runId: sent.runId },
+    ]);
+    // The answers are not shown for a run that is still to be recorded.
+    expect(recorder.countOf("GradeAnswers")).toBe(0);
+  });
+
   it("sends a failed run again under the same id", async () => {
     const user = userEvent.setup();
     let attempts = 0;
@@ -553,6 +594,7 @@ describe("reviewing past mistakes", () => {
   };
 
   it("runs the missed questions, recorded like any run", async () => {
+    localStorage.setItem("token", "stored");
     const user = userEvent.setup();
     const { countOf } = renderMissed([questions[0]!]);
     await screen.findByText("Review your mistakes");
@@ -620,6 +662,7 @@ describe("in Spanish", () => {
   });
 
   it("shows the translation, and answers in English", async () => {
+    localStorage.setItem("token", "stored");
     nav.pathname = "/es/quiz";
     // From the bank, so that there is a translation to find.
     const [text, spanish] = Object.entries(bankEs).find(([en]) =>

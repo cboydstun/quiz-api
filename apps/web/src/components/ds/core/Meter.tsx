@@ -65,8 +65,8 @@ export function Meter({
   const lit = level === 0 ? 0 : Math.max(1, Math.ceil((level / 100) * SEGMENTS));
 
   return (
-    <div className={cn("p-4", className)} {...rest}>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
+    <div className={cn("p-3 sm:p-4", className)} {...rest}>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="label-mono text-mute-500">{label}</span>
         <span className={cn("font-mono text-xs tracking-mono", palette.text)}>
           {readout ?? `${Math.round(level)}%`}

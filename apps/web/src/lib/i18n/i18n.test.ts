@@ -2,6 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import bankFile from "@/content/bank.es.json";
+import story from "@/content/trail.es.json";
+import {
+  BEATS,
+  MISSIONS,
+  UNCHARTED,
+} from "../../../../../packages/graphql/src/trail/narrative";
+import { TERRAIN } from "../../../../../packages/graphql/src/trail/route";
 import { ES } from "./es";
 import { alternatesFor, localeOf, localePath, switchLanguage } from "./locale";
 import { translateName, translator } from "./translate";
@@ -28,7 +35,7 @@ describe("addresses", () => {
     ["/quiz?domain=Regulations", "/es/quiz?domain=Regulations"],
     ["/practice/regulations", "/es/practice/regulations"],
     // Not translated, so the link leads to the English page.
-    ["/trail", "/trail"],
+    ["/gear", "/gear"],
     ["/login", "/es/login"],
   ])("%s is %s in Spanish", (href, spanish) => {
     expect(localePath(href, "es")).toBe(spanish);
@@ -40,7 +47,7 @@ describe("addresses", () => {
     ["/es", "/"],
     ["/es/practice/weather-sources", "/practice/weather-sources"],
     ["/exam", "/es/exam"],
-    ["/trail", "/es"],
+    ["/gear", "/es"],
   ])("switching language on %s goes to %s", (from, to) => {
     expect(switchLanguage(from)).toBe(to);
   });
@@ -81,6 +88,20 @@ describe("the interface text", () => {
   it("covers every topic in the bank", () => {
     for (const { domain } of seeds)
       if (domain) expect(Object.keys(ES)).toContain(domain);
+  });
+});
+
+describe("the trail", () => {
+  it("has every line of its story, and every terrain, in Spanish", () => {
+    const lines = [
+      ...MISSIONS.flat(),
+      ...Object.values(BEATS).flat(2),
+      ...UNCHARTED,
+      ...Object.values(TERRAIN).map(({ terrain }) => terrain),
+    ];
+    const known = Object.keys(story);
+    expect(lines.filter((line) => !known.includes(line))).toEqual([]);
+    expect(known.filter((line) => !lines.includes(line))).toEqual([]);
   });
 });
 

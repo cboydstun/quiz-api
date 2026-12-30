@@ -43,7 +43,7 @@ const SECTIONS = [
     title: "How it is stored",
     body: [
       "Account data and answer history live in a Postgres database hosted by Neon. The site itself runs on Vercel.",
-      "Your session is a signed token held in your browser's local storage. There is no session cookie. Signing out removes the token from your browser.",
+      'Your session is a signed token held in your browser\'s storage. There is no session cookie. Signing out removes the token from your browser. If you untick "Remember this device" when you sign in, closing the tab removes it too.',
       "Passwords are stored only as bcrypt hashes and cannot be read back, by us or by anyone else with access to the database.",
     ],
   },

@@ -181,7 +181,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
               tone="signal"
             />
             <Link
-              href="/trail"
+              href={path("/trail")}
               className={buttonClass({ variant: "signal", size: "md" })}
             >
               {t("Fly Today's Trail")}

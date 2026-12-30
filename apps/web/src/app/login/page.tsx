@@ -24,7 +24,7 @@ import {
   readGoogleReturn,
   withGoogleState,
 } from "@/lib/google-state";
-import { rememberDevice } from "@/lib/token";
+import { rememberDevice, remembersDevice } from "@/lib/token";
 import { trackEvent } from "@/lib/analytics";
 import type { Role, User } from "@/types";
 
@@ -171,10 +171,12 @@ export default function LoginPage() {
     ],
   );
 
+  const [remember, setRemember] = useState(true);
   // Ticked to begin with, whatever an earlier visit to this page left behind.
   // Not on the way back from Google, which is when it counts.
   useEffect(() => {
     if (!readGoogleReturn()) rememberDevice(true);
+    setRemember(remembersDevice());
   }, []);
 
   useEffect(() => {
@@ -298,8 +300,11 @@ export default function LoginPage() {
                 id="remember-me"
                 name="remember-me"
                 label={t("Remember this device")}
-                defaultChecked
-                onChange={(e) => rememberDevice(e.target.checked)}
+                checked={remember}
+                onChange={(e) => {
+                  setRemember(e.target.checked);
+                  rememberDevice(e.target.checked);
+                }}
               />
               {reset?.passwordResetAvailable && (
                 <Link
