@@ -4,6 +4,7 @@ import {
   parseShare,
   redditShareUrl,
   shareDomain,
+  shareHeadline,
   shareText,
   xShareUrl,
   type ShareCard,
@@ -85,6 +86,16 @@ describe("share links", () => {
     expect(shareText(CARDS[0]![1])).toBe(
       "I scored 8/10 (80%) on a HARD Part 107 practice run.",
     );
+  });
+
+  it.each(CARDS)("says %s in Spanish, with the same figures", (_code, card) => {
+    const figures = (text: string) => text.match(/\d+/g);
+    for (const say of [shareText, shareHeadline]) {
+      const spanish = say(card, "es");
+      expect(spanish).toMatch(/Parte 107/);
+      expect(spanish).not.toBe(say(card));
+      expect(figures(spanish)).toHaveLength(figures(say(card))!.length);
+    }
   });
 
   it("encodes the text and link into the post URLs", () => {

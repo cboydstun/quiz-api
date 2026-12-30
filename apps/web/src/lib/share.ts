@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n/locale";
+import { translator } from "./i18n/translate";
 import { domainSlug } from "./site";
 
 /**
@@ -144,6 +145,9 @@ export function shareDomain(domain: string | null): { domainSlug?: string } {
   return slug ? { domainSlug: slug } : {};
 }
 
+/** Grouped the same way in both languages: US Spanish uses the comma too. */
+const count = (n: number) => n.toLocaleString("en-US");
+
 function percent(card: ShareCard): number {
   if (card.kind === "record")
     // One decimal, matching the figure on /profile.
@@ -153,40 +157,56 @@ function percent(card: ShareCard): number {
 
 /** What the person sharing says. Prefilled, and theirs to edit. */
 export function shareText(card: ShareCard, locale: Locale = "en"): string {
-  // Only the quiz and the exam exist in Spanish, so only they share from it.
-  if (locale === "es" && (card.kind === "quiz" || card.kind === "exam")) {
-    const score = `${card.correct}/${card.total} (${percent(card)} %)`;
-    return card.kind === "quiz"
-      ? `Saqué ${score} en una práctica de la Parte 107.`
-      : `Saqué ${score} en un examen de práctica completo de la Parte 107.`;
-  }
+  const es = locale === "es";
+  const pct = percent(card);
   switch (card.kind) {
     case "quiz":
-      return `I scored ${card.correct}/${card.total} (${percent(card)}%) on a ${card.difficulty} Part 107 practice run.`;
+      return es
+        ? `Saqué ${card.correct}/${card.total} (${pct} %) en una práctica de la Parte 107.`
+        : `I scored ${card.correct}/${card.total} (${pct}%) on a ${card.difficulty} Part 107 practice run.`;
     case "exam":
-      return `I scored ${card.correct}/${card.total} (${percent(card)}%) on a full-length Part 107 practice exam.`;
+      return es
+        ? `Saqué ${card.correct}/${card.total} (${pct} %) en un examen de práctica completo de la Parte 107.`
+        : `I scored ${card.correct}/${card.total} (${pct}%) on a full-length Part 107 practice exam.`;
     case "trail":
+      if (es)
+        return card.completed
+          ? `Volé los ${card.legs} tramos de la ruta de la Parte 107 del ${card.date}, con ${card.correct}/${card.total} correctas.`
+          : `Caí en el tramo ${card.legsReached} de ${card.legs} de la ruta de la Parte 107 del ${card.date}, con ${card.correct}/${card.total} correctas.`;
       return card.completed
         ? `I flew all ${card.legs} legs of the ${card.date} Part 107 trail, ${card.correct}/${card.total} correct.`
         : `I went down on leg ${card.legsReached} of ${card.legs} on the ${card.date} Part 107 trail, ${card.correct}/${card.total} correct.`;
     case "record":
-      return `I have answered ${card.answered.toLocaleString("en-US")} Part 107 practice questions at ${percent(card)}% accuracy.`;
+      return es
+        ? `He respondido ${count(card.answered)} preguntas de práctica de la Parte 107 con ${pct} % de precisión.`
+        : `I have answered ${count(card.answered)} Part 107 practice questions at ${pct}% accuracy.`;
   }
 }
 
 /** What the page and the preview card say about it. */
-export function shareHeadline(card: ShareCard): string {
+export function shareHeadline(card: ShareCard, locale: Locale = "en"): string {
+  const es = locale === "es";
   switch (card.kind) {
     case "quiz":
-      return `${card.correct}/${card.total} on a ${card.difficulty} Part 107 run`;
+      return es
+        ? `${card.correct}/${card.total} en una práctica de la Parte 107`
+        : `${card.correct}/${card.total} on a ${card.difficulty} Part 107 run`;
     case "exam":
-      return `${card.correct}/${card.total} on a Part 107 practice exam`;
+      return es
+        ? `${card.correct}/${card.total} en un examen de práctica de la Parte 107`
+        : `${card.correct}/${card.total} on a Part 107 practice exam`;
     case "trail":
+      if (es)
+        return card.completed
+          ? `Llegó: ${card.legs} de ${card.legs} tramos en la ruta de la Parte 107`
+          : `Cayó en el tramo ${card.legsReached} de ${card.legs} en la ruta de la Parte 107`;
       return card.completed
         ? `Arrived: ${card.legs} of ${card.legs} legs on the Part 107 trail`
         : `Down on leg ${card.legsReached} of ${card.legs} on the Part 107 trail`;
     case "record":
-      return `${percent(card)}% across ${card.answered.toLocaleString("en-US")} Part 107 questions`;
+      return es
+        ? `${percent(card)} % en ${count(card.answered)} preguntas de la Parte 107`
+        : `${percent(card)}% across ${count(card.answered)} Part 107 questions`;
   }
 }
 
@@ -198,9 +218,13 @@ export interface ShareStat {
 }
 
 /** The readouts, headline figure first. */
-export function shareStats(card: ShareCard): ShareStat[] {
+export function shareStats(
+  card: ShareCard,
+  locale: Locale = "en",
+): ShareStat[] {
+  const t = translator(locale);
   const accuracy: ShareStat = {
-    label: "Accuracy",
+    label: t("Accuracy"),
     value: String(percent(card)),
     unit: "%",
     // 70% is the pass mark on the real knowledge test.
@@ -210,40 +234,40 @@ export function shareStats(card: ShareCard): ShareStat[] {
   switch (card.kind) {
     case "quiz":
       return [
-        { label: "Score", value: `${card.correct} / ${card.total}` },
+        { label: t("Score"), value: `${card.correct} / ${card.total}` },
         accuracy,
-        { label: "Difficulty", value: card.difficulty },
+        { label: t("Difficulty"), value: t(card.difficulty) },
       ];
     case "exam": {
       // On the count: 69.5% rounds to the pass mark without reaching it.
       const passed = card.correct * 100 >= 70 * card.total;
       return [
-        { label: "Score", value: `${card.correct} / ${card.total}` },
+        { label: t("Score"), value: `${card.correct} / ${card.total}` },
         { ...accuracy, tone: passed ? "go" : "abort" },
         {
-          label: "Result",
-          value: passed ? "Pass" : "Fail",
+          label: t("Result"),
+          value: t(passed ? "Pass" : "Fail"),
           tone: passed ? "go" : "abort",
         },
       ];
     }
     case "trail":
       return [
-        { label: "Reached", value: `${card.legsReached} / ${card.legs}` },
+        { label: t("Reached"), value: `${card.legsReached} / ${card.legs}` },
         {
-          label: "Outcome",
-          value: card.completed ? "Arrived" : "Down",
+          label: t("Outcome"),
+          value: t(card.completed ? "Arrived" : "Down"),
           tone: card.completed ? "go" : "abort",
         },
-        { label: "Correct", value: `${card.correct} / ${card.total}` },
+        { label: t("Correct"), value: `${card.correct} / ${card.total}` },
       ];
     case "record":
       return [
         accuracy,
-        { label: "Answered", value: card.answered.toLocaleString("en-US") },
+        { label: t("Answered"), value: count(card.answered) },
         {
-          label: "Lifetime",
-          value: card.points.toLocaleString("en-US"),
+          label: t("Lifetime"),
+          value: count(card.points),
           unit: "pts",
         },
       ];

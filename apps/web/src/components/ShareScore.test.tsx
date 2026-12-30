@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ShareCard } from "@/lib/share";
+import { setPathname } from "../../vitest.setup";
 import { ShareScore } from "./ShareScore";
 
 const card: ShareCard = {
@@ -33,6 +34,17 @@ describe("ShareScore", () => {
     expect(href("Post to X").searchParams.get("text")).toContain("8/10");
     expect(href("Post to Reddit").searchParams.get("url")).toBe(LINK);
     expect(href("Post to Reddit").searchParams.get("title")).toContain("8/10");
+  });
+
+  it("shares the Spanish page from a Spanish page", () => {
+    setPathname("/es/quiz");
+    render(<ShareScore card={card} />);
+    const post = screen.getByRole("link", { name: "Publicar en X" });
+    const { searchParams } = new URL(post.getAttribute("href")!);
+    expect(searchParams.get("url")).toBe(
+      `${window.location.origin}/es/share/quiz-8-10-hard`,
+    );
+    expect(searchParams.get("text")).toContain("Saqué 8/10");
   });
 
   it("offers the native sheet only where there is one", () => {

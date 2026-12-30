@@ -262,7 +262,7 @@ answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, trail, practice, study, flash cards, standings, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, trail, shared scores, practice, study, flash cards, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 
