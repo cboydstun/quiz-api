@@ -16,8 +16,12 @@ export interface QuizSession {
   questions: QuizQuestion[];
   /** Questions missed a moment ago, whose answers had just been on screen. */
   retry: boolean;
+  /** A review of past mistakes, whatever address it is resumed from. */
+  missed: boolean;
   domain: string | null;
   answers: Record<string, string>;
+  /** Answers the server has already, which it will not change. */
+  recorded: Record<string, string>;
   index: number;
 }
 
@@ -57,8 +61,15 @@ export function readQuizSession(userId: string | null): QuizSession | null {
   }
 }
 
-export function clearQuizSession(): void {
+/** With an id, only that run: another may have begun in the meantime. */
+export function clearQuizSession(runId?: string): void {
   try {
+    if (runId) {
+      const kept = JSON.parse(
+        sessionStorage.getItem(KEY) ?? "null",
+      ) as Partial<QuizSession> | null;
+      if (kept?.runId !== runId) return;
+    }
     sessionStorage.removeItem(KEY);
   } catch {
     // Nothing was stored.

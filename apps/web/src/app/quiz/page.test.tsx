@@ -10,6 +10,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
+import { forgetRuns } from "@/lib/forget-runs";
 import { readPendingRuns } from "@/lib/pending-run";
 import bankFile from "@/content/bank.es.json";
 import type { GradedEntry } from "@/lib/grading";
@@ -148,6 +149,7 @@ const startEasyQuiz = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 afterEach(() => {
+  nav.search = "";
   vi.useRealTimers();
 });
 
@@ -608,6 +610,134 @@ describe("QuizPage", () => {
       await user.click(screen.getByRole("button", { name: "Submit Run" }));
       await screen.findByText("1 / 2");
       expect(readPendingRuns()).toHaveLength(1);
+    });
+  });
+
+  describe("a run whose circumstances change", () => {
+    const jwt = (id: string) => `h.${btoa(JSON.stringify({ _id: id }))}.s`;
+    const kept = () =>
+      JSON.parse(sessionStorage.getItem("quiz-run") ?? "null") as {
+        runId: string;
+        answers: Record<string, string>;
+      } | null;
+    const submit = (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole("button", { name: "Submit Run" }));
+
+    it("is not written back once its owner has signed out", async () => {
+      const user = userEvent.setup();
+      let account: typeof me | null = me;
+      const recorder = createRecordingClient((op) => {
+        if (op.operationName === "GetCurrentUser")
+          return { data: { me: account } };
+        if (op.operationName === "SampleQuestions")
+          return { data: { sampleQuestions: questions } };
+        return { data: null };
+      });
+      localStorage.setItem("token", "stored");
+      render(
+        <recorder.Provider>
+          <QuizPage />
+        </recorder.Provider>,
+      );
+      await startEasyQuiz(user);
+      await user.click(screen.getByLabelText("Class B"));
+      expect(kept()?.answers).toEqual({ q1: "Class B" });
+
+      account = null;
+      localStorage.removeItem("token");
+      forgetRuns();
+      await act(async () => {
+        await recorder.client.resetStore();
+      });
+      await screen.findByText(/Guest/);
+      expect(kept()).toBeNull();
+    });
+
+    it("is offered before the account has loaded", async () => {
+      const user = userEvent.setup();
+      renderQuiz();
+      await startEasyQuiz(user);
+      cleanup();
+      localStorage.setItem("token", jwt(me.id));
+      const recorder = createRecordingClient(() => new Promise(() => {}));
+      render(
+        <recorder.Provider>
+          <QuizPage />
+        </recorder.Provider>,
+      );
+      expect(screen.getByRole("button", { name: "Resume" })).toBeVisible();
+    });
+
+    it("is offered when no new questions can be had, under its own name", async () => {
+      const user = userEvent.setup();
+      renderQuiz();
+      await startEasyQuiz(user);
+      cleanup();
+      nav.search = "set=missed";
+      const recorder = createRecordingClient((op) =>
+        op.operationName === "GetCurrentUser"
+          ? { data: { me } }
+          : { data: { missedQuestions: [] } },
+      );
+      render(
+        <recorder.Provider>
+          <QuizPage />
+        </recorder.Provider>,
+      );
+      await screen.findByText(/nothing to review/i);
+      await user.click(screen.getByRole("button", { name: "Resume" }));
+      expect(
+        await screen.findByRole("heading", { name: "Part 107 practice run" }),
+      ).toBeInTheDocument();
+    });
+
+    it("cannot be called off while it is being sent", async () => {
+      const user = userEvent.setup();
+      let reply = (_: unknown) => {};
+      renderQuiz(gradeStrictly, {
+        save: () => new Promise((resolve) => (reply = resolve)),
+      });
+      await answerBoth(user);
+      await submit(user);
+      expect(screen.getByRole("button", { name: "Abort" })).toBeDisabled();
+      await act(async () => reply(saved()));
+      expect(await screen.findByText("1 / 2")).toBeVisible();
+    });
+
+    it("says so when the session had ended and nothing was recorded", async () => {
+      const user = userEvent.setup();
+      const recorder = renderQuiz();
+      await answerBoth(user);
+      localStorage.removeItem("token");
+      await submit(user);
+      await screen.findByText("1 / 2");
+      expect(recorder.countOf("SaveRun")).toBe(0);
+      expect(screen.getByText("Not Recorded")).toBeVisible();
+      expect(screen.queryByRole("link", { name: "View Record" })).toBeNull();
+      expect(readPendingRuns()[0]).toMatchObject({ userId: me.id });
+    });
+
+    it("keeps its id and its answers once recorded but not graded", async () => {
+      const user = userEvent.setup();
+      let failing = true;
+      const recorder = renderQuiz((variables) => {
+        if (failing) throw new Error("down");
+        return gradeStrictly(variables);
+      });
+      await answerBoth(user);
+      await submit(user);
+      await screen.findByText(/there was an error submitting your run/i);
+      await user.click(screen.getByLabelText("Sunshine"));
+      expect(screen.getByText(/already recorded/i)).toBeVisible();
+      expect(screen.getByLabelText("Fog")).toBeChecked();
+
+      const { runId } = kept()!;
+      failing = false;
+      localStorage.removeItem("token");
+      await submit(user);
+      await screen.findByText("1 / 2");
+      expect(recorder.countOf("SaveRun")).toBe(1);
+      expect(readPendingRuns()[0]).toMatchObject({ runId });
     });
   });
 

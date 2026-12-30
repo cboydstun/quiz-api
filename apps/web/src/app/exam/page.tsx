@@ -77,6 +77,8 @@ const LAST_MINUTES = 10 * 60;
 /** Not `disabled`, which would drop keyboard focus on reaching either end. */
 const END_OF_LIST = "aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
 
+const subscribeNever = () => () => {};
+
 type GradedExam = ExamSession & Required<Pick<ExamSession, "result">>;
 
 export default function ExamPage() {
@@ -90,7 +92,15 @@ export default function ExamPage() {
     if (foreign) clearExam();
   }, [foreign]);
 
-  useScreenTop(exam?.result ? "results" : exam ? null : "briefing");
+  // The stored exam cannot be read while the page hydrates.
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  useScreenTop(
+    !hydrated ? undefined : exam?.result ? "results" : exam ? null : "briefing",
+  );
 
   if (!exam || foreign) return <Briefing />;
   if (exam.result) return <Results exam={exam as GradedExam} />;
