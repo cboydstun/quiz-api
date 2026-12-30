@@ -504,6 +504,18 @@ describe("QuizPage", () => {
     expect(new Set(ids).size).toBe(1);
   });
 
+  it.each([
+    ["EASY", true],
+    ["MEDIUM", false],
+    ["HARD", false],
+  ])("shows the source passage on %s: %s", async (level, shown) => {
+    const user = userEvent.setup();
+    renderQuiz();
+    await user.click(await screen.findByRole("button", { name: level }));
+    await screen.findByText("Which class needs ATC authorization?");
+    expect(screen.queryByText("Airspace basics") !== null).toBe(shown);
+  });
+
   it("offers the run before the questions are in, and waits for them after", async () => {
     renderQuiz();
     // Nothing has been answered yet: no await before this.
