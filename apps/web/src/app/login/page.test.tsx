@@ -110,7 +110,10 @@ describe("LoginPage — Google OAuth callback", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect(countOf("AuthenticateWithGoogle")).toBe(1);
-    expect(operations[0].variables).toEqual({ code: "one-time-code" });
+    expect(
+      operations.find((op) => op.operationName === "AuthenticateWithGoogle")
+        ?.variables,
+    ).toEqual({ code: "one-time-code" });
     expect(authLogin).toHaveBeenCalledOnce();
   });
 

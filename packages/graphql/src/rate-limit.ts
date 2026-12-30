@@ -46,6 +46,24 @@ export const AUTH_RULE: RateLimitRule = { limit: 10, windowSeconds: 60 };
 export const ACCOUNT_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 };
 
 /**
+ * Asking for a reset link. Each one can send an email, so it is held to a few
+ * per quarter hour, both for the caller and for the address written to.
+ */
+export const RESET_CALLER_RULE: RateLimitRule = {
+  limit: 5,
+  windowSeconds: 900,
+};
+export const RESET_ADDRESS_RULE: RateLimitRule = {
+  limit: 3,
+  windowSeconds: 900,
+};
+/** So that nobody's inbox can be filled a few letters at a time all day. */
+export const RESET_ADDRESS_DAY_RULE: RateLimitRule = {
+  limit: 6,
+  windowSeconds: 86_400,
+};
+
+/**
  * Answer submission. A 200-item run fires 200 concurrent mutations by design,
  * so this has to clear a whole run comfortably while still bounding a loop
  * pointed at the leaderboard.

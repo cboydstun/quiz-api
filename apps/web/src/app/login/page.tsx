@@ -9,7 +9,7 @@ import {
   gql,
   type TypedDocumentNode,
 } from "@apollo/client";
-import { useLazyQuery, useMutation } from "@apollo/client/react";
+import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Alert,
@@ -62,6 +62,14 @@ const AUTHENTICATE_WITH_GOOGLE: TypedDocumentNode<
   }
 `;
 
+const PASSWORD_RESET_AVAILABLE: TypedDocumentNode<{
+  passwordResetAvailable: boolean | null;
+}> = gql`
+  query PasswordResetAvailable {
+    passwordResetAvailable
+  }
+`;
+
 interface AuthPayload {
   token: string;
   user: User;
@@ -96,6 +104,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { user, loading: authLoading, login: authLogin } = useAuth();
 
+  const { data: reset } = useQuery(PASSWORD_RESET_AVAILABLE);
   const [login] = useMutation(LOGIN_MUTATION);
   const [getGoogleAuthUrl] = useLazyQuery(GET_GOOGLE_AUTH_URL);
   const [authenticateWithGoogle] = useMutation(AUTHENTICATE_WITH_GOOGLE);
@@ -255,12 +264,20 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
 
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <Checkbox
                 id="remember-me"
                 name="remember-me"
                 label="Remember this device"
               />
+              {reset?.passwordResetAvailable && (
+                <Link
+                  href="/forgot-password"
+                  className="text-sm text-mute-400 underline underline-offset-4 transition-fast hover:text-signal"
+                >
+                  Forgot password?
+                </Link>
+              )}
             </div>
 
             <Button type="submit" variant="signal" size="md" fullWidth>

@@ -442,6 +442,8 @@ export const typeDefs = /* GraphQL */ `
     """
     myTrailRun: TrailRun
     getGoogleAuthUrl: GoogleAuthUrl!
+    "Whether this deployment can send the email a password reset needs."
+    passwordResetAvailable: Boolean!
     getLeaderboard(limit: Int, period: LeaderboardPeriod): LeaderboardResponse!
   }
 
@@ -505,6 +507,13 @@ export const typeDefs = /* GraphQL */ `
       currentPassword: String!
       newPassword: String!
     ): UpdatePasswordResponse!
+    """
+    Emails a reset link. The reply is the same whether or not the address has
+    an account.
+    """
+    requestPasswordReset(email: String!): UpdatePasswordResponse!
+    "Sets a new password from an emailed link, and ends every other session."
+    resetPassword(token: String!, newPassword: String!): UpdatePasswordResponse!
     updateLoginStreak(userId: ID!): User!
   }
 `;
