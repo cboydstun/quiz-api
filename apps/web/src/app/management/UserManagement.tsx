@@ -106,7 +106,8 @@ const UserManagement: React.FC<UserManagementProps> = ({
   ];
 
   const rows = filteredAndSortedUsers.map((u) => {
-    const locked = u.role === "SUPER_ADMIN" && !canSeeSuperAdmin;
+    // The server refuses both for this role, whoever asks, and never grants it.
+    const locked = u.role === "SUPER_ADMIN";
     return [
       u.username,
       u.email,
@@ -124,7 +125,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
         <option value="USER">USER</option>
         <option value="EDITOR">EDITOR</option>
         <option value="ADMIN">ADMIN</option>
-        {canSeeSuperAdmin && <option value="SUPER_ADMIN">SUPER_ADMIN</option>}
+        {locked && <option value="SUPER_ADMIN">SUPER_ADMIN</option>}
       </Select>,
       <Button
         key="delete"
