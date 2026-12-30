@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { Offers } from "@/components/Offers";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
@@ -699,6 +700,11 @@ export default function QuizPage() {
             )}
           </div>
         </Panel>
+        <Offers
+          placement="quiz_results"
+          passed={accuracy >= 70}
+          className="mt-8"
+        />
       </div>
     );
   };

@@ -212,6 +212,12 @@ integers and known words, never free text or a username. The page is `noindex`
 but deliberately **not** disallowed in `robots.ts`: that would also turn away
 the crawlers that fetch the preview card.
 
+Affiliate offers live in `src/lib/offers.ts` and render only through
+`src/components/Offers.tsx`, which carries the disclosure. An offer whose `url`
+is null renders nowhere, and `/gear` is a 404 until one is live. Never show one
+during a question, and keep them hidden from Google Classroom visits
+(`src/lib/classroom.ts`): those are students, possibly minors.
+
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule.
 

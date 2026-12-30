@@ -8,6 +8,9 @@ vi.mock("@/lib/site", async (importOriginal) => {
   return { ...actual, siteOrigin: () => "https://example.test" };
 });
 
+const hasLiveOffers = vi.fn();
+vi.mock("@/lib/offers", () => ({ hasLiveOffers: () => hasLiveOffers() }));
+
 import robots from "./robots";
 import sitemap from "./sitemap";
 
@@ -82,5 +85,14 @@ describe("sitemap.xml", () => {
     listDomains.mockRejectedValue(new Error("unavailable"));
 
     await expect(sitemap()).rejects.toThrow("unavailable");
+  });
+
+  it("lists the gear page only while it has something on it", async () => {
+    const gear = "https://example.test/gear";
+    hasLiveOffers.mockReturnValue(false);
+    expect((await sitemap()).map((entry) => entry.url)).not.toContain(gear);
+
+    hasLiveOffers.mockReturnValue(true);
+    expect((await sitemap()).map((entry) => entry.url)).toContain(gear);
   });
 });

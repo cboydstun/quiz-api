@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
+import { Offers } from "@/components/Offers";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { listDomains, listPublishedQuestions } from "@/lib/server/bank";
 import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
@@ -225,6 +226,8 @@ export default async function PracticeDomainPage({
               Start a {domain} run
             </Link>
           </div>
+
+          <Offers placement="practice" className="mt-8" />
         </>
       )}
     </div>

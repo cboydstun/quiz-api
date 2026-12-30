@@ -1,4 +1,5 @@
 import { Footer as DsFooter, type FooterColumn } from "@/components/ds";
+import { hasLiveOffers } from "@/lib/offers";
 
 // Every link here resolves. The two legal pages used to 404 — they had been
 // linked from the footer since before the redesign with nothing behind them,
@@ -19,6 +20,7 @@ const COLUMNS: FooterColumn[] = [
       { href: "/practice", label: "Practice Questions" },
       { href: "/study-materials", label: "FAA Part 107" },
       { href: "/leaderboard", label: "Standings" },
+      ...(hasLiveOffers() ? [{ href: "/gear", label: "Gear" }] : []),
     ],
   },
   {
