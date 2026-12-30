@@ -345,9 +345,8 @@ export default function ProfilePage() {
 
           {domains.length === 0 ? (
             <p className="m-0 max-w-[46ch] text-sm leading-normal text-mute-500">
-              No classified answers yet. Questions carry a domain only once an
-              editor assigns one, so a run against unclassified items does not
-              appear here.
+              No answers yet. Finish a run and your accuracy in each topic
+              appears here.
             </p>
           ) : (
             /*

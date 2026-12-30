@@ -120,7 +120,7 @@ export function DataTable({
                     className={cn(
                       "border-t border-line-hairline px-4 py-3 text-sm",
                       j === 0
-                        ? "font-mono tracking-mono text-mute-500"
+                        ? "font-mono tracking-mono text-mute-400"
                         : "font-display text-bone-100",
                     )}
                   >

@@ -26,19 +26,19 @@ afterEach(() => {
 
 it("changes language on the same page, keeping what it was asked for", async () => {
   render(<Navbar />);
-  await userEvent.click(screen.getByRole("link", { name: "Español" }));
+  await userEvent.click(screen.getByRole("link", { name: "ES: Español" }));
   expect(routerMock.push).toHaveBeenCalledWith("/es/quiz?domain=Regulations");
 });
 
 it("asks before losing a run", async () => {
   setRunActive(true);
   render(<Navbar />);
-  await userEvent.click(screen.getByRole("link", { name: "Español" }));
+  await userEvent.click(screen.getByRole("link", { name: "ES: Español" }));
   expect(routerMock.push).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole("link", { name: "Español" }));
+  await userEvent.click(screen.getByRole("link", { name: "ES: Español" }));
   await userEvent.click(
     screen.getByRole("button", { name: "Change Language" }),
   );
