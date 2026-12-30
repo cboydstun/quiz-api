@@ -151,7 +151,12 @@ describe("password reset", () => {
     ).toHaveLength(1);
   });
 
-  it.each(["", "nonsense", "a.b.c"])("refuses %j as a link", async (token) => {
+  it.each([
+    "",
+    "nonsense",
+    "a.b.c",
+    `${Buffer.from('{"alg":"HS256","typ":"JWT"}').toString("base64url")}.bm90IGpzb24.x`,
+  ])("refuses %j as a link", async (token) => {
     const res = await reset(token);
     expect(res.errors[0]!.message).toMatch(/expired or was already used/);
   });
@@ -204,6 +209,30 @@ describe("password reset", () => {
     const res = await request(user.email, "10.0.0.9");
     expect(res.errors[0]!.message).toContain("Too many requests");
     expect(sent).toHaveLength(3);
+  });
+
+  it("replies before the email is sent", async () => {
+    let arrived = (_: Response) => {};
+    vi.stubGlobal("fetch", () => new Promise((r) => (arrived = r)));
+    expect((await request(user.email)).errors).toEqual([]);
+    arrived(new Response("{}"));
+  });
+
+  it("does not let a password change undo a reset", async () => {
+    const token = `Bearer ${signToken(user)}`;
+    const [changed] = await Promise.all([
+      h.execute(
+        `mutation { updatePassword(currentPassword: "password123", newPassword: "the thief's") { success } }`,
+        { token },
+      ),
+      reset(signResetToken(user)),
+    ]);
+    // Whichever wrote first, the other was refused: never both.
+    const works = async (p: string) =>
+      Boolean((await login(p)).data?.login?.token);
+    expect([await works(NEW), await works("the thief's")]).toEqual(
+      changed.errors.length ? [true, false] : [false, true],
+    );
   });
 
   it("limits how many addresses one caller can try", async () => {

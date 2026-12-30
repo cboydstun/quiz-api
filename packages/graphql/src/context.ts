@@ -24,11 +24,16 @@ export interface GraphQLContext {
    * the resolvers that actually require a user do, via `requireAuth`.
    */
   viewerError: GraphQLError | null;
+  /** Runs work once the response has gone out, so its time cannot be seen. */
+  defer: Defer;
 }
+
+export type Defer = (task: () => Promise<void>) => void;
 
 export interface ContextOptions {
   /** Overridable so tests can hand in a PGlite-backed database. */
   db?: Database;
+  defer?: Defer;
 }
 
 /**
@@ -48,6 +53,7 @@ export function buildContext(
 ): GraphQLContext {
   const db = options.db ?? getDb();
   const clientId = clientIdOf(request);
+  const defer = options.defer ?? ((task) => void task());
 
   // The client sends `authorization: ""` (not an absent header) when logged
   // out, so an empty value has to be treated as "missing".
@@ -56,6 +62,7 @@ export function buildContext(
     return {
       db,
       clientId,
+      defer,
       viewer: null,
       viewerError: unauthenticated(MISSING_AUTH_HEADER),
     };
@@ -68,14 +75,27 @@ export function buildContext(
     return {
       db,
       clientId,
+      defer,
       viewer: null,
       viewerError: unauthenticated(MALFORMED_AUTH_HEADER),
     };
   }
 
   try {
-    return { db, clientId, viewer: verifyToken(token), viewerError: null };
+    return {
+      db,
+      clientId,
+      defer,
+      viewer: verifyToken(token),
+      viewerError: null,
+    };
   } catch (error) {
-    return { db, clientId, viewer: null, viewerError: error as GraphQLError };
+    return {
+      db,
+      clientId,
+      defer,
+      viewer: null,
+      viewerError: error as GraphQLError,
+    };
   }
 }

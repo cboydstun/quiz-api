@@ -7,7 +7,7 @@ import { maxAliasesPlugin } from "@escape.tech/graphql-armor-max-aliases";
 import { maxDepthPlugin } from "@escape.tech/graphql-armor-max-depth";
 import type { GraphQLError, ValidationContext } from "graphql";
 import type { Database } from "@quiz/db";
-import { buildContext, type GraphQLContext } from "./context";
+import { buildContext, type Defer, type GraphQLContext } from "./context";
 import { resolvers } from "./resolvers/index";
 import { typeDefs } from "./typeDefs";
 
@@ -39,6 +39,11 @@ export interface ServerOptions {
   graphqlEndpoint?: string;
   /** Test seam — pass a PGlite-backed handle instead of the Neon singleton. */
   db?: Database;
+  /**
+   * How to finish work after responding. The host has to supply it: a promise
+   * nobody waits for is dropped when a serverless instance is suspended.
+   */
+  defer?: Defer;
 }
 
 export function createGraphQLServer(options: ServerOptions = {}) {
@@ -51,7 +56,8 @@ export function createGraphQLServer(options: ServerOptions = {}) {
     // Next must receive its own Response class, not the whatwg-node ponyfill.
     fetchAPI: { Response },
 
-    context: ({ request }) => buildContext(request, { db: options.db }),
+    context: ({ request }) =>
+      buildContext(request, { db: options.db, defer: options.defer }),
 
     // Same-origin by construction — the API is a route in the app it serves.
     cors: false,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
@@ -95,6 +95,19 @@ describe("choosing a new password", () => {
     expect(screen.getByText(/link in your email/)).toBeVisible();
     expect(screen.queryByLabelText("New password")).toBeNull();
   });
+});
+
+it("notices a link opened in a tab already on the page", async () => {
+  arrive("/reset-password");
+  const { operations } = show(ResetPasswordPage, () => ok("resetPassword"));
+  act(() => {
+    window.history.replaceState({}, "", "/reset-password#token=later");
+    window.dispatchEvent(new Event("hashchange"));
+  });
+  expect(window.location.href).not.toContain("later");
+  await fill("a new password");
+  await screen.findByText(/Password changed/);
+  expect(operations[0]!.variables.token).toBe("later");
 });
 
 describe("asking for a link", () => {

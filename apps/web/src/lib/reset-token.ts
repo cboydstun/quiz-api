@@ -16,8 +16,25 @@ export const STASH_RESET_TOKEN = `(function () {
   history.replaceState(null, "", location.pathname);
 })();`;
 
-/** For useSyncExternalStore: it is set before React starts, and then stays. */
-export const subscribeResetToken = () => () => {};
+/**
+ * Opening the link in a tab already on the page changes only the fragment, so
+ * nothing reloads and the script above does not run.
+ */
+export function subscribeResetToken(onChange: () => void): () => void {
+  const onHash = () => {
+    const found = /^#token=(.+)$/.exec(window.location.hash);
+    if (!found) return;
+    window.__resetToken = found[1];
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname,
+    );
+    onChange();
+  };
+  window.addEventListener("hashchange", onHash);
+  return () => window.removeEventListener("hashchange", onHash);
+}
 
 export function readResetToken(): string {
   return window.__resetToken ?? "";

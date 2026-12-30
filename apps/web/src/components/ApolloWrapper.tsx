@@ -69,7 +69,11 @@ const errorLink = new ErrorLink(({ error, operation }) => {
         // Handle unauthorized errors only on the client side
         if (typeof window !== "undefined") {
           localStorage.removeItem("token");
-          window.location.href = "/login";
+          // Somebody resetting a password often has a dead session here.
+          // Leaving would lose the link they came with.
+          if (window.location.pathname !== "/reset-password") {
+            window.location.href = "/login";
+          }
         }
       }
     });

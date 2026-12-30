@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { createGraphQLServer } from "@quiz/graphql";
 
 /**
@@ -13,6 +14,7 @@ import { createGraphQLServer } from "@quiz/graphql";
  */
 const { handleRequest } = createGraphQLServer({
   graphqlEndpoint: "/v1/graphql",
+  defer: (task) => after(task),
 });
 
 export {
