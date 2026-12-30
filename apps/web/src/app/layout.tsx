@@ -99,29 +99,29 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
         {GA_MEASUREMENT_ID && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-              strategy="afterInteractive"
-            />
-            {/*
-              The `config` call has to be here, not in an effect. GA4 emits the
-              first page_view from `config`, and gtag.js loads afterInteractive
-              — so an effect that guards on `typeof window.gtag === "function"`
-              finds nothing on a cold load and never retries, since the pathname
-              it depends on does not change. That dropped the landing hit: the
-              one that matters most for a referral. dataLayer.push queues fine
-              before the library arrives, so this is safe to call immediately.
-            */}
-            <Script id="gtag-init" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${GA_MEASUREMENT_ID}');
-              `}
-            </Script>
-          </>
+          // Queues the first page_view, then fetches the library. Two things
+          // here are deliberate:
+          //
+          // `config` is called here and not in an effect that looks for
+          // `window.gtag`: such an effect finds nothing on a cold load and never
+          // retries, which dropped the landing hit. dataLayer keeps the call
+          // until the library arrives.
+          //
+          // The library is added by hand and not with <Script src>: Next would
+          // preload that one, and its 180 KB then competed with the page's own
+          // code, so on a slow phone every button took longer to work.
+          <Script id="gtag-init" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GA_MEASUREMENT_ID}');
+              var library = document.createElement('script');
+              library.async = true;
+              library.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';
+              document.head.appendChild(library);
+            `}
+          </Script>
         )}
       </head>
       <body className="flex flex-col min-h-screen bg-ink-900 text-bone-100">
