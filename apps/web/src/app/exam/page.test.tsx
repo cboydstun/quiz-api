@@ -5,6 +5,7 @@ import { GraphQLError } from "graphql";
 import { EXAM_AREAS, EXAM_ITEMS } from "@quiz/graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
 import {
+  clearExam,
   examSnapshot,
   EXAM_MIX,
   parseExam,
@@ -13,7 +14,10 @@ import {
 import { readPendingRuns } from "@/lib/pending-run";
 import ExamPage from "./page";
 
-const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
+const auth = vi.hoisted(() => ({
+  user: null as { id: string } | null,
+  loading: false,
+}));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 
 const questions = ["one", "two", "three"].map((name, i) => ({
@@ -25,6 +29,10 @@ const questions = ["one", "two", "three"].map((name, i) => ({
   area: i === 2 ? "Weather" : "Regulations",
 }));
 
+/** What another tab, or this one, last signed in as. */
+const signInAs = (id: string) =>
+  localStorage.setItem("token", `h.${btoa(JSON.stringify({ _id: id }))}.s`);
+
 function renderExam({
   user = null as { id: string } | null,
   grade = null as unknown,
@@ -34,6 +42,7 @@ function renderExam({
   standIns = 0,
 } = {}) {
   auth.user = user;
+  if (user) signInAs(user.id);
   const recorder = createRecordingClient((op) => {
     if (op.operationName === "PracticeExam")
       return {
@@ -86,6 +95,8 @@ const submit = async (user: ReturnType<typeof userEvent.setup>) => {
 
 beforeEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
+  auth.loading = false;
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -213,7 +224,6 @@ describe("the practice exam", () => {
       { questionId: "q1", selectedAnswer: "right" },
     ]);
     expect(operations.some((op) => op.operationName === "SaveRun")).toBe(false);
-    expect(examSnapshot()).toBeNull();
   });
 
   it("records a signed-in exam once", async () => {
@@ -248,6 +258,133 @@ describe("the practice exam", () => {
       .map((op) => (op.variables.input as { runId: string }).runId);
     expect(ids).toHaveLength(2);
     expect(ids[0]).toBe(ids[1]);
+  });
+
+  it("explains a question left blank", async () => {
+    const user = userEvent.setup();
+    renderExam();
+    await start(user);
+    await submit(user);
+    expect(await screen.findByText("0 / 3")).toBeInTheDocument();
+    expect(screen.getAllByText("Skipped")).toHaveLength(3);
+    expect(screen.getAllByText("Because the rule says so.")).toHaveLength(3);
+    // Nothing was answered, so there is nothing to record.
+    expect(readPendingRuns()).toEqual([]);
+  });
+
+  it("keeps a result that could not be saved, and saves it on return", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = userEvent.setup();
+    const first = renderExam({
+      user: { id: "u1" },
+      save: {
+        data: null,
+        errors: [new GraphQLError("Unauthenticated: Invalid/Expired token")],
+      },
+    });
+    await start(user);
+    const { runId } = parseExam(examSnapshot())!;
+    await user.click(screen.getByRole("radio", { name: /right/ }));
+    await submit(user);
+    await screen.findByText(/not on your record yet/);
+    first.unmount();
+
+    // Signed out by the dead token: still there, and handed to nobody.
+    localStorage.clear();
+    const away = renderExam();
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in again" })).toBeVisible();
+    expect(readPendingRuns()).toEqual([]);
+    away.unmount();
+
+    const { operations } = renderExam({ user: { id: "u1" } });
+    expect(await screen.findByText("ON RECORD")).toBeInTheDocument();
+    const saves = operations.filter((op) => op.operationName === "SaveRun");
+    expect(saves).toHaveLength(1);
+    expect(saves[0]!.variables.input).toMatchObject({ runId });
+  });
+
+  it("is not saved again when the page is opened again", async () => {
+    const user = userEvent.setup();
+    const first = renderExam({ user: { id: "u1" } });
+    await start(user);
+    await user.click(screen.getByRole("radio", { name: /right/ }));
+    await submit(user);
+    await screen.findByText("ON RECORD");
+    first.unmount();
+    const { operations } = renderExam({ user: { id: "u1" } });
+    expect(screen.getByText("ON RECORD")).toBeInTheDocument();
+    expect(operations.some((op) => op.operationName === "SaveRun")).toBe(false);
+  });
+
+  it("is thrown away rather than shown to another account", async () => {
+    const user = userEvent.setup();
+    const first = renderExam({ user: { id: "u1" } });
+    await start(user);
+    first.unmount();
+    renderExam({ user: { id: "u2" } });
+    expect(screen.getByRole("button", { name: "Start Exam" })).toBeVisible();
+    expect(examSnapshot()).toBeNull();
+  });
+
+  it("is not credited to an account another tab signed in", async () => {
+    const user = userEvent.setup();
+    const { operations } = renderExam({ user: { id: "u1" } });
+    await start(user);
+    await user.click(screen.getByRole("radio", { name: /right/ }));
+    signInAs("u2");
+    await submit(user);
+    expect(await screen.findByText(/a different account/)).toBeInTheDocument();
+    expect(operations.some((op) => op.operationName === "SaveRun")).toBe(false);
+  });
+
+  it("does not come back when signing out during grading", async () => {
+    const user = userEvent.setup();
+    renderExam({ user: { id: "u1" } });
+    await start(user);
+    await user.click(screen.getByRole("radio", { name: /right/ }));
+    await user.click(screen.getByRole("button", { name: "Submit Exam" }));
+    const button = await screen.findByRole("button", { name: "Submit" });
+    act(() => {
+      button.click();
+      auth.user = null;
+      clearExam();
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(examSnapshot()).toBeNull();
+    expect(readPendingRuns()).toEqual([]);
+    expect(screen.getByRole("button", { name: "Start Exam" })).toBeVisible();
+  });
+
+  it("is graded once when time runs out during a submission", async () => {
+    const user = userEvent.setup();
+    const { operations } = renderExam();
+    await start(user);
+    await user.click(screen.getByRole("button", { name: "Submit Exam" }));
+    const button = await screen.findByRole("button", { name: "Submit" });
+    const exam = parseExam(examSnapshot())!;
+    act(() => {
+      button.click();
+      saveExam({ ...exam, startedAt: Date.now() - 121 * 60_000 });
+    });
+    await screen.findByText("0 / 3");
+    expect(
+      operations.filter((op) => op.operationName === "GradeAnswers"),
+    ).toHaveLength(1);
+    expect(screen.queryByText(/Time ran out/)).not.toBeInTheDocument();
+  });
+
+  it("waits to know who is signed in before handing itself in", async () => {
+    const user = userEvent.setup();
+    const first = renderExam({ user: { id: "u1" } });
+    await start(user);
+    first.unmount();
+    const exam = parseExam(examSnapshot())!;
+    saveExam({ ...exam, startedAt: Date.now() - 121 * 60_000 });
+    auth.loading = true;
+    const { operations } = renderExam();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(operations).toEqual([]);
   });
 
   it("throws an abandoned exam away", async () => {

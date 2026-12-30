@@ -21,9 +21,9 @@ export function RunReview({
     <div className="flex flex-col gap-2 p-5">
       {questions.map((question, i) => {
         const entry = graded.get(question.id);
-        const answered = entry !== undefined;
-        const ok = entry?.isCorrect ?? false;
         const pick = chosen[question.id];
+        const answered = entry !== undefined && Boolean(pick);
+        const ok = entry?.isCorrect ?? false;
         return (
           <div
             key={question.id}
@@ -49,7 +49,7 @@ export function RunReview({
 
             {/* Only where there is something to learn: a correct answer needs
                 no correction, and repeating it is noise. */}
-            {answered && !ok && (
+            {entry && !ok && (
               <div className="mt-3 flex flex-col gap-1 border-t border-line-hairline pt-3 pl-9">
                 {pick && (
                   <div className="text-sm text-mute-500">
