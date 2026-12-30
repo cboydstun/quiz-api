@@ -224,6 +224,17 @@ export const questionResolvers: Resolvers = {
       return row?.total ?? 0;
     },
 
+    seenCount: async (_parent, _args, context): Promise<number> => {
+      const viewer = await requireAuth(context);
+      const [row] = await context.db
+        .select({
+          total: sql<number>`count(distinct ${userResponses.questionId})::int`,
+        })
+        .from(userResponses)
+        .where(eq(userResponses.userId, viewer.id));
+      return row?.total ?? 0;
+    },
+
     /**
      * Two reads: the draw needs every question's domain, but only the sixty
      * drawn need their text.

@@ -443,6 +443,11 @@ export type Query = {
    * sees the same items. limit is clamped to 1-200.
    */
   sampleQuestions: Array<RunQuestion>;
+  /**
+   * How many different questions the viewer has been shown, by answering them or
+   * by reviewing the flash card. Runs deal the rest first.
+   */
+  seenCount: Scalars['Int']['output'];
   user?: Maybe<User>;
   /** How many accounts exist. Public — the landing page counts operators. */
   userCount: Scalars['Int']['output'];
@@ -989,6 +994,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   questionDomains?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   questions?: Resolver<Array<ResolversTypes['Question']>, ParentType, ContextType, Partial<QueryQuestionsArgs>>;
   sampleQuestions?: Resolver<Array<ResolversTypes['RunQuestion']>, ParentType, ContextType, Partial<QuerySampleQuestionsArgs>>;
+  seenCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryUserArgs, 'id'>>;
   userCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   users?: Resolver<Array<ResolversTypes['User']>, ParentType, ContextType, Partial<QueryUsersArgs>>;

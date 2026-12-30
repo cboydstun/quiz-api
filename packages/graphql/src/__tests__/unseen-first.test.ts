@@ -134,6 +134,18 @@ describe("drawing a run for someone with a history", () => {
     expect(await sample(10, old)).toHaveLength(10);
   });
 
+  it("counts each question seen once, cards included", async () => {
+    const { data } = await h.execute<{ seenCount: number }>("{ seenCount }", {
+      token: h.tokenFor(viewer),
+    });
+    expect(data!.seenCount).toBe(14); // r0-r10 and w0-w2
+
+    const { errors } = await h.execute("{ seenCount }");
+    expect(errors[0]!.message).toMatch(
+      /authorization header must be provided/i,
+    );
+  });
+
   it("does the same in each area of a practice exam", async () => {
     const { data } = await h.execute<{
       practiceExam: { questions: { questionText: string }[] };
