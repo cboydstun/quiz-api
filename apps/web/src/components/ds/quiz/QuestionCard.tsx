@@ -1,4 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { Button } from "../core/Button";
 import { Panel } from "../core/Panel";
 import { AnswerOption } from "../forms/AnswerOption";
 import { cn } from "../cn";
@@ -17,6 +21,11 @@ export interface QuestionCardProps {
   prompt?: ReactNode;
   questionText: ReactNode;
   answers?: string[];
+  /** How an answer reads on screen, where that is not its value. */
+  answerText?: (answer: string) => string;
+  /** On a translated page: whether the original wording is showing instead. */
+  original?: boolean | null;
+  onToggleOriginal?: () => void;
   selected?: string;
   onSelect?: (answer: string) => void;
   footer?: ReactNode;
@@ -32,11 +41,15 @@ export function QuestionCard({
   prompt,
   questionText,
   answers = [],
+  answerText = (answer) => answer,
+  original = null,
+  onToggleOriginal,
   selected,
   onSelect,
   footer,
   children,
 }: QuestionCardProps) {
+  const { t } = useLocale();
   const pct = Math.round((index / total) * 100);
   return (
     <Panel
@@ -53,7 +66,7 @@ export function QuestionCard({
       </div>
       <div className="p-8">
         <div className="mb-6 flex items-center justify-between label-mono text-mute-500">
-          <span>{points !== undefined ? `${points} pts` : ""}</span>
+          <span>{points !== undefined ? t("{n} pts", { n: points }) : ""}</span>
           {timeRemaining !== undefined && timeRemaining !== null && (
             <span
               className={cn(
@@ -82,10 +95,17 @@ export function QuestionCard({
               checked={selected === a}
               onChange={() => onSelect?.(a)}
             >
-              {a}
+              {answerText(a)}
             </AnswerOption>
           ))}
         </div>
+        {original !== null && (
+          <div className="mb-6">
+            <Button variant="ghost" size="sm" onClick={onToggleOriginal}>
+              {t(original ? "Show in Spanish" : "Show in English")}
+            </Button>
+          </div>
+        )}
         {children}
       </div>
       {footer && (

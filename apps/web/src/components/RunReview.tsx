@@ -1,5 +1,8 @@
+"use client";
+
 import { Status } from "@/components/ds";
 import type { GradedEntry } from "@/lib/grading";
+import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 
 /**
  * What the answer was, what was chosen instead, and why. A list of
@@ -15,6 +18,8 @@ export function RunReview({
   /** Question id to the answer picked. */
   chosen: Readonly<Record<string, string>>;
 }) {
+  const { t } = useLocale();
+  const { bankText } = useBankText();
   const graded = new Map(breakdown.map((entry) => [entry.questionId, entry]));
 
   return (
@@ -40,10 +45,10 @@ export function RunReview({
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className="flex-1 text-sm text-mute-400">
-                {question.questionText}
+                {bankText(question.questionText)}
               </span>
               <Status tone={!answered ? "neutral" : ok ? "go" : "abort"}>
-                {!answered ? "Skipped" : ok ? "Correct" : "Missed"}
+                {t(!answered ? "Skipped" : ok ? "Correct" : "Missed")}
               </Status>
             </div>
 
@@ -53,16 +58,17 @@ export function RunReview({
               <div className="mt-3 flex flex-col gap-1 border-t border-line-hairline pt-3 pl-9">
                 {pick && (
                   <div className="text-sm text-mute-500">
-                    <span className="label-mono text-abort">Chose</span> {pick}
+                    <span className="label-mono text-abort">{t("Chose")}</span>{" "}
+                    {bankText(pick)}
                   </div>
                 )}
                 <div className="text-sm text-bone-100">
-                  <span className="label-mono text-go">Answer</span>{" "}
-                  {entry.correctAnswer}
+                  <span className="label-mono text-go">{t("Answer")}</span>{" "}
+                  {bankText(entry.correctAnswer)}
                 </div>
                 {entry.explanation && (
                   <p className="m-0 mt-1 max-w-[68ch] text-sm leading-normal text-mute-400">
-                    {entry.explanation}
+                    {bankText(entry.explanation)}
                   </p>
                 )}
               </div>

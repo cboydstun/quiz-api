@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/i18n/locale";
 
 const title = "Part 107 Practice Exam";
 const description =
@@ -7,7 +8,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: "/exam" },
+  alternates: alternatesFor("/exam", "en"),
   openGraph: { title, description, url: "/exam" },
 };
 

@@ -28,8 +28,15 @@ vi.mock("@/lib/offers", async (importOriginal) => {
   return { ...actual, offersFor };
 });
 
-import PracticeIndexPage from "./page";
-import PracticeDomainPage from "./[domain]/page";
+import { PracticeDomainView } from "@/views/PracticeDomainView";
+import { PracticeIndexView } from "@/views/PracticeIndexView";
+
+const PracticeIndexPage = () => PracticeIndexView({ locale: "en" });
+const PracticeDomainPage = async ({
+  params,
+}: {
+  params: Promise<{ domain: string }>;
+}) => PracticeDomainView({ slug: (await params).domain, locale: "en" });
 
 const QUESTION = {
   id: "q1",
@@ -232,5 +239,19 @@ describe("the published practice pages", () => {
     expect(
       screen.queryByRole("link", { name: /drone co/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("in Spanish", () => {
+  it("translates the topic and links to the Spanish run", async () => {
+    listDomains.mockResolvedValue(["Weather sources"]);
+    listPublishedQuestions.mockResolvedValue([]);
+    render(await PracticeDomainView({ slug: "weather-sources", locale: "es" }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Fuentes meteorológicas/ }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Practicar Fuentes/ }),
+    ).toHaveAttribute("href", "/es/quiz?domain=Weather%20sources");
   });
 });
