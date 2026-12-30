@@ -3528,5 +3528,215 @@
     "points": 1,
     "domain": "Regulations",
     "explanation": "107.3 defines a small unmanned aircraft as weighing less than 55 pounds on takeoff, including everything on board or attached. With 9 pounds of liquid this one takes off at 57. With 6 pounds it would be 54, and within the definition."
+  },
+  {
+    "prompt": "PHAK, Chapter 2: The five hazardous attitudes are anti-authority, impulsivity, invulnerability, macho and resignation. Each has its own antidote.\n\nSource: https://www.faa.gov/sites/faa.gov/files/04_phak_ch2.pdf",
+    "questionText": "With a client watching, a remote pilot says, \"Everyone else needs a landing pad. I'll show you I can put it on the tailgate in this wind.\" Which hazardous attitude is this?",
+    "answers": ["Resignation", "Macho", "Anti-authority", "Impulsivity"],
+    "correctAnswer": "Macho",
+    "hint": "What is the pilot trying to prove, and to whom?",
+    "points": 1,
+    "domain": "Decision-making",
+    "explanation": "Taking a risk to prove oneself or impress others is the macho attitude. Its antidote is, \"Taking chances is foolish.\" No rule is being rejected here, so it is not anti-authority."
+  },
+  {
+    "prompt": "AC 107-2A, Appendix A: A risk assessment lists each hazard, rates it, and records how it will be reduced.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "A crew has tried every control it can think of, and one risk on its assessment is still too high to accept. What does AC 107-2A say to do?",
+    "answers": [
+      "Do not fly until it can be reduced to an acceptable level",
+      "Fly, once every crew member has agreed to accept the risk",
+      "Do not fly until the FAA has approved the assessment",
+      "Fly, and write the outcome down for the next assessment"
+    ],
+    "correctAnswer": "Do not fly until it can be reduced to an acceptable level",
+    "hint": "Ask what the assessment is for if its result changes nothing.",
+    "points": 1,
+    "domain": "Decision-making",
+    "explanation": "Appendix A says to develop controls that bring all risks to an acceptable level and, if that is not possible, not to operate the aircraft until it is."
+  },
+  {
+    "prompt": "AC 107-2A, Appendix A: Good crew communication continues after the briefing, for as long as the flight lasts.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Partway through a flight the wind rises, and the remote pilot in command decides to skip the last two legs of the route. What should happen next?",
+    "answers": [
+      "The crew carries on until the flight is over",
+      "The visual observer decides whether to agree",
+      "The change is explained after the landing",
+      "The remote pilot briefs the crew on the change"
+    ],
+    "correctAnswer": "The remote pilot briefs the crew on the change",
+    "hint": "The crew is still working to the old plan.",
+    "points": 1,
+    "domain": "Crew resource management",
+    "explanation": "AC 107-2A says that as conditions change, the remote pilot in command should brief the crew on the changes and any adjustments needed. A visual observer expecting the old route may look in the wrong part of the sky."
+  },
+  {
+    "prompt": "AC 107-2A, Appendix A: The remote pilot, the person at the controls and the visual observer must have a way to communicate that does not distract them.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "Before takeoff, a remote pilot finds that the visual observer cannot be heard over a nearby generator. What should be done?",
+    "answers": [
+      "Take off, and ask the observer to walk over with any warning",
+      "Do not fly until the observer holds a pilot certificate",
+      "Settle on a method that works, such as radios, before flying",
+      "Take off, and rely on the camera view to spot other aircraft"
+    ],
+    "correctAnswer": "Settle on a method that works, such as radios, before flying",
+    "hint": "A warning is only useful if it arrives in time.",
+    "points": 1,
+    "domain": "Crew resource management",
+    "explanation": "107.33 requires the crew to maintain effective communication at all times when a visual observer is used. AC 107-2A says to choose the method before the flight, such as handheld radios."
+  },
+  {
+    "prompt": "AIM, paragraph 8-1-8: How another aircraft moves across the view says a good deal about where it is going.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html",
+    "questionText": "A visual observer beside the drone's pilot sees a distant airplane that does not shift left, right, up or down, but keeps getting bigger. What does this suggest?",
+    "answers": [
+      "It is flying away from them",
+      "It is coming straight toward them",
+      "It will pass well to one side",
+      "It is circling a nearby airport"
+    ],
+    "correctAnswer": "It is coming straight toward them",
+    "hint": "An aircraft that will pass to one side drifts across the view.",
+    "points": 1,
+    "domain": "Crew resource management",
+    "explanation": "The AIM says a target with no lateral or vertical motion that increases in size calls for evasive action. The observer should warn the remote pilot at once, and the drone must give way."
+  },
+  {
+    "prompt": "AIM, paragraph 8-1-1: The effects of alcohol can outlast the alcohol itself.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html",
+    "questionText": "A remote pilot stopped drinking 10 hours ago and has a bad hangover. Is it safe to fly?",
+    "answers": [
+      "No, a hangover can still seriously impair a pilot",
+      "Yes, the required 8 hours have already passed",
+      "Yes, if the pilot first drinks enough coffee",
+      "No, the law requires a wait of 24 hours"
+    ],
+    "correctAnswer": "No, a hangover can still seriously impair a pilot",
+    "hint": "What does the 8-hour rule measure, and what does it leave out?",
+    "points": 1,
+    "domain": "Physiological effects",
+    "explanation": "The AIM warns that a pilot can be severely impaired by a hangover for many hours, even after the alcohol has gone, and that nothing speeds up recovery. The rule is 8 hours and not under the influence, but the AIM recommends at least 12 to 24."
+  },
+  {
+    "prompt": "AIM, paragraph 8-1-6: The eyes see fine detail only in a very small area at the center of the view.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html",
+    "questionText": "A visual observer is scanning the sky for other aircraft by day. Which technique does the AIM recommend?",
+    "answers": [
+      "One smooth, continuous sweep from one side of the sky to the other",
+      "A steady gaze straight ahead, relying on the corners of the eyes",
+      "Quick glances that jump to a new part of the sky without a pause",
+      "Short, regular eye movements, pausing at least 1 second on each area"
+    ],
+    "correctAnswer": "Short, regular eye movements, pausing at least 1 second on each area",
+    "hint": "The eyes need a moment to pick out something small.",
+    "points": 1,
+    "domain": "Physiological effects",
+    "explanation": "Only the center of the eye sees sharply, so each part of the sky has to be looked at directly. The AIM recommends movements of no more than 10 degrees, with at least 1 second on each area."
+  },
+  {
+    "prompt": "AIM, paragraph 8-1-1: The last item on the AIM's personal checklist for pilots is emotion.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap8_section_1.html",
+    "questionText": "An hour before a job, a remote pilot is badly upset by news of a death in the family. The pilot is rested, sober and healthy. What does the AIM advise?",
+    "answers": [
+      "Fly, since every physical check is fine",
+      "Fly, but keep the drone below 200 feet",
+      "Do not fly until satisfactorily recovered",
+      "Do not fly until a doctor signs a release"
+    ],
+    "correctAnswer": "Do not fly until satisfactorily recovered",
+    "hint": "Fitness to fly is not only physical.",
+    "points": 1,
+    "domain": "Physiological effects",
+    "explanation": "The AIM says any pilot who has an emotionally upsetting event should not fly until satisfactorily recovered from it. Such events reduce alertness and can lead to taking risks."
+  },
+  {
+    "prompt": "AIM, paragraph 4-3-2: On the downwind leg, an airplane flies beside the runway in the direction opposite to landing.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html",
+    "questionText": "On the CTAF, a pilot reports \"left downwind, runway one eight.\" Where is the airplane?",
+    "answers": [
+      "West of the runway, flying north",
+      "East of the runway, flying north",
+      "East of the runway, flying south",
+      "West of the runway, flying south"
+    ],
+    "correctAnswer": "East of the runway, flying north",
+    "hint": "Find the landing direction and reverse it. In a left pattern, the runway is on the pilot's left.",
+    "points": 1,
+    "domain": "Airport operations",
+    "explanation": "Runway 18 is landed on heading south, so downwind is flown north. In a left pattern the runway stays on the pilot's left, and when flying north, left is west. The airplane is therefore east of the runway."
+  },
+  {
+    "prompt": "AIM, paragraphs 4-3-4 and 4-3-6: Airplanes normally land and take off into the wind, and the large end of a wind sock points into it.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html",
+    "questionText": "An airport has one runway, 9/27. The large open end of its wind sock points west and the narrow end trails to the east. Which way will airplanes most likely land?",
+    "answers": [
+      "On runway 27, heading west",
+      "On runway 9, heading east",
+      "On runway 27, heading east",
+      "On runway 9, heading west"
+    ],
+    "correctAnswer": "On runway 27, heading west",
+    "hint": "Work out where the wind comes from, then which runway faces it.",
+    "points": 1,
+    "domain": "Airport operations",
+    "explanation": "The wind enters the large end, so it is blowing from the west. Landing into it means heading west, about 270 degrees, which is runway 27. Arrivals will come in low from the east."
+  },
+  {
+    "prompt": "AIM, paragraph 4-1-9: At an airport without a working control tower, pilots announce their position on the common frequency.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_1.html",
+    "questionText": "A remote pilot monitoring the CTAF hears an airplane report a five-mile final for runway two seven. In which part of the sky should the pilot look for it?",
+    "answers": [
+      "West of the airport, flying east",
+      "North of the airport, flying south",
+      "South of the airport, flying north",
+      "East of the airport, flying west"
+    ],
+    "correctAnswer": "East of the airport, flying west",
+    "hint": "The runway number gives the direction the airplane is heading.",
+    "points": 1,
+    "domain": "Radio procedures",
+    "explanation": "Runway 27 is landed on heading about 270 degrees, which is west. An airplane still five miles out on a straight path to it must be to the east, coming down toward the airport."
+  },
+  {
+    "prompt": "AIM, paragraph 4-2-12: The FAA uses Coordinated Universal Time (UTC) for all operations. Central Standard Time is 6 hours behind it.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_2.html",
+    "questionText": "A flight restriction ends at 2100 UTC. The site keeps Central Standard Time, 6 hours behind UTC. When does the restriction end on a local clock?",
+    "answers": ["3:00 a.m.", "9:00 p.m.", "3:00 p.m.", "5:00 p.m."],
+    "correctAnswer": "3:00 p.m.",
+    "hint": "Behind means earlier, so subtract.",
+    "points": 1,
+    "domain": "Radio procedures",
+    "explanation": "2100 minus 6 hours is 1500, which is 3:00 p.m. Reading 2100 as local time would give 9:00 p.m., six hours late. During daylight saving time the difference is only 5 hours."
+  },
+  {
+    "prompt": "PHAK, Chapter 5: In a level turn at a 60° bank, the load factor is 2.\n\nSource: https://www.faa.gov/sites/faa.gov/files/07_phak_ch5_0.pdf",
+    "questionText": "A 20-pound fixed-wing unmanned aircraft makes a level turn at a 60° bank. About how much weight must its structure support?",
+    "answers": ["20 pounds", "40 pounds", "30 pounds", "60 pounds"],
+    "correctAnswer": "40 pounds",
+    "hint": "Multiply the weight by the load factor for that bank.",
+    "points": 1,
+    "domain": "Loading and performance",
+    "explanation": "Load factor is the load on the wings divided by the weight. At a 60° bank in a level turn it is 2, so 20 pounds times 2 is 40. At 30° it is only about 1.15, or roughly 23 pounds."
+  },
+  {
+    "prompt": "AC 107-2A, Appendix B: Before any flight, the remote pilot should verify that the aircraft is loaded within the manufacturer's weight and balance limits.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    "questionText": "The manufacturer's maximum takeoff weight is 15 pounds. The aircraft weighs 11.5 with its battery, the camera 2.5 and its mount 1.5. May it take off within that limit?",
+    "answers": [
+      "No, it is 0.5 pounds too heavy",
+      "Yes, with 1 pound to spare",
+      "Yes, it weighs exactly 15 pounds",
+      "No, it is 4 pounds too heavy"
+    ],
+    "correctAnswer": "No, it is 0.5 pounds too heavy",
+    "hint": "Count the mount as well as the camera.",
+    "points": 1,
+    "domain": "Loading and performance",
+    "explanation": "11.5 plus 2.5 plus 1.5 is 15.5 pounds. Leaving out the mount would give 14 and look safe. Being far below the 55-pound limit in part 107 does not make it safe to exceed the manufacturer's limit."
+  },
+  {
+    "prompt": "14 CFR 107.21: In an emergency that needs immediate action, a remote pilot in command may deviate from part 107 as far as necessary.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.21",
+    "questionText": "In an in-flight emergency, a remote pilot in command must break a part 107 rule for a moment to avoid hitting a medical helicopter. No one is hurt and nothing is damaged. When must a written report go to the FAA?",
+    "answers": [
+      "Within 24 hours of the flight",
+      "Within 10 calendar days of the flight",
+      "Never, because it was an emergency",
+      "If the FAA asks for one"
+    ],
+    "correctAnswer": "If the FAA asks for one",
+    "hint": "Did anything happen that must be reported automatically?",
+    "points": 1,
+    "domain": "Emergency procedures",
+    "explanation": "107.21(b) requires a written report of the deviation upon request of the FAA. The 10-day report in 107.9 applies to serious injury, loss of consciousness, or damage over $500 to property other than the drone, and none of those happened."
   }
 ]
