@@ -7,7 +7,7 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { ShareScore } from "@/components/ShareScore";
 import { formatDate } from "@/lib/format";
-import { messageFrom } from "@/lib/errors";
+import { useLocale } from "@/lib/i18n/use-locale";
 import type { Role } from "@/types";
 import {
   Alert,
@@ -158,6 +158,7 @@ interface UpdateLoginStreakVars {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { locale, t, name, path, errorText } = useLocale();
   const [username, setUsername] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -187,9 +188,9 @@ export default function ProfilePage() {
   // error link watches for, so nothing else moved them along.
   useEffect(() => {
     if (!loading && !profileUser) {
-      router.push("/login");
+      router.push(path("/login"));
     }
-  }, [loading, profileUser, router]);
+  }, [loading, profileUser, router, path]);
 
   useEffect(() => {
     const userId = profileUser?.id;
@@ -208,21 +209,23 @@ export default function ProfilePage() {
       if (!updated) {
         // errorPolicy "all" resolves rather than throws, so "Username is
         // already taken" arrives here and never reached the catch below.
-        fail(messageFrom(result.error, "Failed to update username"));
+        fail(errorText(result.error, "Failed to update username"));
         return;
       }
-      succeed(`Username updated successfully: ${updated.username}`);
+      succeed(
+        t("Username updated successfully: {name}", { name: updated.username }),
+      );
       setUsername("");
       refetch();
     } catch (err) {
-      fail(messageFrom(err, "Failed to update username"));
+      fail(errorText(err, "Failed to update username"));
     }
   };
 
   const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      fail("New passwords do not match");
+      fail(t("New passwords do not match"));
       return;
     }
     try {
@@ -231,19 +234,19 @@ export default function ProfilePage() {
       });
       const updated = result.data?.updatePassword;
       if (!updated?.success) {
-        fail(messageFrom(result.error, "Failed to update password"));
+        fail(errorText(result.error, "Failed to update password"));
         return;
       }
-      succeed(updated.message);
+      succeed(t("Password updated successfully"));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      fail(messageFrom(err, "Failed to update password"));
+      fail(errorText(err, "Failed to update password"));
     }
   };
 
-  if (loading) return <Spinner label="Loading record" />;
+  if (loading) return <Spinner label={t("Loading record")} />;
 
   // The effect above is already pushing to /login.
   if (!profileUser) return null;
@@ -272,16 +275,16 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-wide px-4 sm:px-8 py-16">
       <Label tag="///" className="mb-6">
-        Operator Record
+        {t("Operator Record")}
       </Label>
       <h1 className="m-0 mb-10 text-2xl font-medium tracking-tight text-bone-100">
-        {profileUser?.username ?? "Operator"}
+        {profileUser?.username ?? t("Operator")}
       </h1>
 
       {error && (
         <div className="mb-8">
-          <Alert tone="caution" kicker="PARTIAL">
-            {messageFrom(
+          <Alert tone="caution" kicker={t("PARTIAL")}>
+            {errorText(
               error,
               "Part of this record could not be loaded. Try again shortly.",
             )}
@@ -301,20 +304,20 @@ export default function ProfilePage() {
         <div className="mb-8 grid grid-cols-2 gap-px border border-line-hairline bg-line-hairline lg:grid-cols-4">
           <div className="bg-ink-800">
             <Readout
-              label="Lifetime"
+              label={t("Lifetime")}
               value={profileUser.score.toLocaleString()}
-              unit="pts"
+              unit={t("pts")}
             />
           </div>
           <div className="bg-ink-800">
             <Readout
-              label="Answered"
+              label={t("Answered")}
               value={profileUser.questionsAnswered.toLocaleString()}
             />
           </div>
           <div className="bg-ink-800">
             <Readout
-              label="Accuracy"
+              label={t("Accuracy")}
               value={accuracy === null ? "\u2014" : accuracy}
               unit={accuracy === null ? undefined : "%"}
               tone={accuracy === null ? "muted" : toneFor(accuracy)}
@@ -322,9 +325,9 @@ export default function ProfilePage() {
           </div>
           <div className="bg-ink-800">
             <Readout
-              label="Streak"
+              label={t("Streak")}
               value={profileUser.consecutiveLoginDays ?? 0}
-              unit="days"
+              unit={t("days")}
               tone="signal"
             />
           </div>
@@ -345,12 +348,13 @@ export default function ProfilePage() {
 
       <div className="grid gap-px border border-line-hairline bg-line-hairline lg:grid-cols-[1.2fr_1fr]">
         <div className="bg-ink-800 p-8">
-          <Label className="mb-6">Accuracy by Domain</Label>
+          <Label className="mb-6">{t("Accuracy by Domain")}</Label>
 
           {domains.length === 0 ? (
             <p className="m-0 max-w-[46ch] text-sm leading-normal text-mute-500">
-              No answers yet. Finish a run and your accuracy in each topic
-              appears here.
+              {t(
+                "No answers yet. Finish a run and your accuracy in each topic appears here.",
+              )}
             </p>
           ) : (
             /*
@@ -362,12 +366,12 @@ export default function ProfilePage() {
               {domains.map((d) => (
                 <Link
                   key={d.domain}
-                  href={`/quiz?domain=${encodeURIComponent(d.domain)}`}
+                  href={path(`/quiz?domain=${encodeURIComponent(d.domain)}`)}
                   className="group block transition-fast focus-signal"
                 >
                   <div className="mb-2 flex justify-between gap-4">
                     <span className="text-sm text-mute-400 group-hover:text-bone-100">
-                      {d.domain}
+                      {name(d.domain)}
                     </span>
                     <span className="font-mono text-3xs tracking-mono text-mute-500">
                       <span className={BAR[toneFor(d.accuracy)].text}>
@@ -393,7 +397,7 @@ export default function ProfilePage() {
           {badges.length > 0 && (
             <>
               <Rule className="my-6" />
-              <Label className="mb-4">Badges</Label>
+              <Label className="mb-4">{t("Badges")}</Label>
               <div className="flex flex-wrap gap-2">
                 {badges.map((badge) => (
                   <Status key={badge} tone="info" dot={false}>
@@ -406,18 +410,18 @@ export default function ProfilePage() {
         </div>
 
         <div className="bg-ink-800 p-8">
-          <Label className="mb-6">Account</Label>
+          <Label className="mb-6">{t("Account")}</Label>
 
           <form onSubmit={handleUsernameUpdate}>
             <TextField
               id="username"
-              label="New Username"
+              label={t("New Username")}
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
             <Button type="submit" variant="outline" size="sm" fullWidth>
-              Update Username
+              {t("Update Username")}
             </Button>
           </form>
 
@@ -426,29 +430,29 @@ export default function ProfilePage() {
           <form onSubmit={handlePasswordUpdate}>
             <TextField
               id="currentPassword"
-              label="Current Password"
+              label={t("Current Password")}
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
             <TextField
               id="newPassword"
-              label="New Password"
+              label={t("New Password")}
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              hint="Minimum 8 characters"
+              hint={t("Minimum 8 characters")}
             />
             <TextField
               id="confirmPassword"
-              label="Confirm New Password"
+              label={t("Confirm New Password")}
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               error={confirmPassword !== "" && confirmPassword !== newPassword}
             />
             <Button type="submit" variant="outline" size="sm" fullWidth>
-              Update Password
+              {t("Update Password")}
             </Button>
           </form>
 
@@ -456,27 +460,27 @@ export default function ProfilePage() {
 
           <div className="flex flex-col gap-3">
             <div className="flex justify-between gap-4">
-              <Label>Email</Label>
+              <Label>{t("Email")}</Label>
               <span className="font-mono text-3xs text-mute-400">
                 {profileUser?.email}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <Label>Role</Label>
+              <Label>{t("Role")}</Label>
               <span className="font-mono text-3xs text-mute-400">
                 {profileUser?.role.replace("_", " ")}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <Label>Created</Label>
+              <Label>{t("Created")}</Label>
               <span className="font-mono text-3xs text-mute-400">
-                {formatDate(profileUser?.createdAt)}
+                {formatDate(profileUser?.createdAt, locale)}
               </span>
             </div>
             <div className="flex justify-between gap-4">
-              <Label>Last Login</Label>
+              <Label>{t("Last Login")}</Label>
               <span className="font-mono text-3xs text-mute-400">
-                {formatDate(profileUser?.lastLoginDate)}
+                {formatDate(profileUser?.lastLoginDate, locale)}
               </span>
             </div>
           </div>
@@ -487,19 +491,22 @@ export default function ProfilePage() {
 }
 
 function ReviewMistakes() {
+  const { t, path } = useLocale();
   const { data } = useQuery(GET_MISSED_COUNT);
   const count = data?.missedCount ?? 0;
   if (count === 0) return null;
   return (
     <Link
-      href="/quiz?set=missed"
+      href={path("/quiz?set=missed")}
       className={buttonClass({
         variant: "signal",
         size: "md",
         className: "mt-8",
       })}
     >
-      Review {count} {count === 1 ? "Mistake" : "Mistakes"}
+      {t(count === 1 ? "Review {n} Mistake" : "Review {n} Mistakes", {
+        n: count,
+      })}
     </Link>
   );
 }

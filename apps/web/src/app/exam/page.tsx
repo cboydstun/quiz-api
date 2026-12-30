@@ -582,7 +582,10 @@ function Results({ exam }: { exam: GradedExam }) {
         <div className="mb-6">
           <Alert tone="caution">
             {t("This exam is not on your record yet.")}{" "}
-            <Link href="/login" className="underline underline-offset-4">
+            <Link
+              href={path("/login")}
+              className="underline underline-offset-4"
+            >
               {t("Sign in again")}
             </Link>
             {t(", then open this page in the same tab.")}
@@ -676,13 +679,13 @@ function Results({ exam }: { exam: GradedExam }) {
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/register"
+                href={path("/register")}
                 className={buttonClass({ variant: "signal", size: "md" })}
               >
                 {t("Create Free Account")}
               </Link>
               <Link
-                href="/login"
+                href={path("/login")}
                 className={buttonClass({ variant: "outline", size: "md" })}
               >
                 {t("Sign In")}

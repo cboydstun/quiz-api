@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
-import { routerMock } from "../../../vitest.setup";
+import { GraphQLError } from "graphql";
+import { chooseLocale } from "@/lib/i18n/locale";
+import { routerMock, setPathname } from "../../../vitest.setup";
 import LoginPage from "./page";
 
 const authLogin = vi.fn();
@@ -152,5 +154,53 @@ describe("LoginPage — Google OAuth callback", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /Failed to initiate Google Sign-In/i,
     );
+  });
+});
+
+describe("LoginPage — in Spanish", () => {
+  it("hands a Google code to the Spanish page without spending it", async () => {
+    chooseLocale("es");
+    window.history.replaceState({}, "", "/login?code=abc");
+    const { Provider, operations } = createRecordingClient(() => ({
+      data: { passwordResetAvailable: false },
+    }));
+    render(
+      <Provider>
+        <LoginPage />
+      </Provider>,
+    );
+    await waitFor(() =>
+      expect(routerMock.replace).toHaveBeenCalledWith("/es/login?code=abc"),
+    );
+    expect(operations.map((o) => o.operationName)).not.toContain(
+      "AuthenticateWithGoogle",
+    );
+  });
+
+  it.each([
+    ["Enter a valid email address", "Escriba un correo electrónico válido"],
+    [
+      "Something nobody translated",
+      "No se pudo iniciar sesión. Revise su correo y contraseña e inténtelo de nuevo.",
+    ],
+  ])("explains %j in Spanish", async (reason, shown) => {
+    setPathname("/es/login");
+    const { Provider } = createRecordingClient(({ operationName }) =>
+      operationName === "Login"
+        ? { data: null, errors: [new GraphQLError(reason)] }
+        : { data: { passwordResetAvailable: false } },
+    );
+    render(
+      <Provider>
+        <LoginPage />
+      </Provider>,
+    );
+    await userEvent.type(
+      screen.getByLabelText("Correo electrónico"),
+      "a@example.com",
+    );
+    await userEvent.type(screen.getByLabelText("Contraseña"), "hunter2");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByText(shown)).toBeInTheDocument();
   });
 });

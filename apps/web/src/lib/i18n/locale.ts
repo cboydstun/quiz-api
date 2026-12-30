@@ -6,7 +6,15 @@
 export type Locale = "en" | "es";
 
 /** The pages that exist in Spanish. Links to any other go to the English one. */
-const TRANSLATED = ["/", "/quiz", "/exam", "/practice"];
+const TRANSLATED = [
+  "/",
+  "/quiz",
+  "/exam",
+  "/practice",
+  "/login",
+  "/register",
+  "/profile",
+];
 
 export function localeOf(pathname: string): Locale {
   return pathname === "/es" || pathname.startsWith("/es/") ? "es" : "en";
@@ -42,14 +50,26 @@ export function alternatesFor(path: string, locale: Locale) {
 
 const LAST_KEY = "language";
 
+/** English pages people pass through from either language. */
+const PASSING = ["/login", "/register", "/profile"];
+
 /**
- * Notes which language this tab is reading in. Signing in passes through pages
- * with no Spanish version, and through Google, so the address forgets. A page
- * that exists only in English says nothing about what the visitor wants.
+ * Notes which language this tab is reading in. Pages with no Spanish version
+ * link to the English sign-in page, and Google returns everybody to it, so
+ * being on one of those says nothing about what the visitor wants.
  */
 export function rememberLocale(pathname: string): void {
   const locale = localeOf(pathname);
-  if (locale === "en" && !isTranslated(pathname)) return;
+  if (
+    locale === "en" &&
+    (!isTranslated(pathname) || PASSING.includes(pathname))
+  )
+    return;
+  chooseLocale(locale);
+}
+
+/** For the language button, which leaves no doubt. */
+export function chooseLocale(locale: Locale): void {
   try {
     sessionStorage.setItem(LAST_KEY, locale);
   } catch {

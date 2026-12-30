@@ -17,7 +17,7 @@ import {
   type Theme,
 } from "@/lib/theme";
 import type { Message } from "@/lib/i18n/translate";
-import { switchLanguage } from "@/lib/i18n/locale";
+import { chooseLocale, localeOf, switchLanguage } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/use-locale";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { isRunActive } from "@/lib/active-run";
@@ -82,8 +82,10 @@ export default function Navbar() {
   const otherLanguage = switchLanguage(pathname);
   // At click time: reading the query during render would make every static
   // page wait for the browser.
-  const goToOtherLanguage = () =>
+  const goToOtherLanguage = () => {
+    chooseLocale(localeOf(otherLanguage));
     router.push(otherLanguage + window.location.search);
+  };
   const handleLanguageClick = (event: MouseEvent) => {
     // Leave a new tab or window to the browser.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -98,7 +100,7 @@ export default function Navbar() {
         await logout();
         router.push(path("/"));
       } else {
-        router.push("/login");
+        router.push(path("/login"));
       }
     } catch (err) {
       if (CombinedGraphQLErrors.is(err)) {

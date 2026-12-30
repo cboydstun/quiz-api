@@ -11,7 +11,7 @@ import {
 } from "@apollo/client/react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Alert, Button, Panel, TextField } from "@/components/ds";
-import { messageFrom } from "@/lib/errors";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { returnPath } from "@/lib/i18n/locale";
 import { trackEvent } from "@/lib/analytics";
 import type { Role } from "@/types";
@@ -52,6 +52,7 @@ interface RegisterUserVars {
 
 const RegisterPage = () => {
   const router = useRouter();
+  const { t, path, errorText } = useLocale();
   const { login } = useAuth();
   const [registerUser] = useMutation(REGISTER_USER);
   const [getGoogleAuthUrl] = useLazyQuery(GET_GOOGLE_AUTH_URL);
@@ -65,12 +66,14 @@ const RegisterPage = () => {
       const { data } = await getGoogleAuthUrl();
       const url = data?.getGoogleAuthUrl?.url;
       if (!url) {
-        setError("Failed to start Google sign-up. Please try again.");
+        setError(t("Failed to initiate Google Sign-In. Please try again."));
         return;
       }
       window.location.href = url;
     } catch (err) {
-      setError(messageFrom(err, "Failed to start Google sign-up."));
+      setError(
+        errorText(err, "Failed to initiate Google Sign-In. Please try again."),
+      );
     }
   };
 
@@ -101,7 +104,7 @@ const RegisterPage = () => {
         // errorPolicy is "all", so this resolved rather than threw and the
         // server's message is on `result.error`, not in the catch below.
         setError(
-          messageFrom(result.error, "Registration failed. Please try again."),
+          errorText(result.error, "Registration failed. Please try again."),
         );
         return;
       }
@@ -112,7 +115,7 @@ const RegisterPage = () => {
       // least convincing thing a new account can be shown.
       router.push(returnPath("/quiz"));
     } catch (err) {
-      setError(messageFrom(err, "An error occurred during registration"));
+      setError(errorText(err, "Registration failed. Please try again."));
     }
   };
 
@@ -124,9 +127,9 @@ const RegisterPage = () => {
           somebody has to approve — a strange thing to say to a visitor who
           arrived from a link and can sign up in ten seconds.
         */}
-        <Panel label="Create Account" tag="///" padding="lg">
+        <Panel label={t("Create Account")} tag="///" padding="lg">
           <h1 className="m-0 mb-6 text-xl font-medium tracking-tight text-bone-100">
-            Create an operator account
+            {t("Create an operator account")}
           </h1>
 
           {error && (
@@ -139,41 +142,43 @@ const RegisterPage = () => {
             <TextField
               id="username"
               name="username"
-              label="Callsign"
+              label={t("Callsign")}
               type="text"
               required
-              placeholder="Username"
+              placeholder={t("Username")}
             />
             <TextField
               id="email-address"
               name="email"
-              label="Email"
+              label={t("Email")}
               type="email"
               autoComplete="email"
               required
-              placeholder="Email address"
+              placeholder={t("Email address")}
             />
             <TextField
               id="password"
               name="password"
-              label="Password"
+              label={t("Password")}
               type="password"
               // Not "current-password": that makes a password manager offer a
               // saved credential here instead of generating a new one.
               autoComplete="new-password"
               required
-              placeholder="Password"
-              hint="Minimum 8 characters"
+              placeholder={t("Password")}
+              hint={t("Minimum 8 characters")}
             />
 
             <Button type="submit" variant="signal" size="md" fullWidth>
-              Create Free Account
+              {t("Create Free Account")}
             </Button>
           </form>
 
           <div className="my-6 flex items-center gap-4">
             <div className="h-px flex-1 bg-line-hairline" />
-            <span className="label-mono text-mute-500">Or continue with</span>
+            <span className="label-mono text-mute-500">
+              {t("Or continue with")}
+            </span>
             <div className="h-px flex-1 bg-line-hairline" />
           </div>
 
@@ -196,16 +201,16 @@ const RegisterPage = () => {
               />
             }
           >
-            Sign up with Google
+            {t("Sign up with Google")}
           </Button>
         </Panel>
 
         <div className="mt-4 text-center">
           <Link
-            href="/login"
+            href={path("/login")}
             className="label-mono text-mute-500 transition-fast hover:text-signal"
           >
-            Already have an account
+            {t("Already have an account")}
           </Link>
         </div>
       </div>

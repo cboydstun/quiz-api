@@ -176,7 +176,7 @@ export function Navbar({
           )}
           {!loggedIn && (
             <Link
-              href="/register"
+              href={path("/register")}
               className={buttonClass({
                 variant: "ghost",
                 size: "sm",
@@ -231,10 +231,10 @@ export function Navbar({
           ))}
           {!loggedIn && (
             <NavLink
-              href="/register"
+              href={path("/register")}
               label={t("Create Account")}
               block
-              active={activeHref === "/register"}
+              active={activeHref === path("/register")}
               onNavigate={close}
             />
           )}

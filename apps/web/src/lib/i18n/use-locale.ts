@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { localeOf, localePath } from "./locale";
+import { ES } from "./es";
 import { messageFrom } from "@/lib/errors";
 import { translateName, translator, type Message } from "./translate";
 
@@ -15,10 +16,16 @@ export function useLocale() {
       t: translator(locale),
       name: (text: string) => translateName(text, locale),
       path: (href: string) => localePath(href, locale),
-      /** The server explains itself in English only. */
+      /**
+       * Why something failed. The server explains itself in English, so in
+       * Spanish a reason with no translation gives way to the fallback.
+       */
       errorText: (err: unknown, fallback: Message) => {
-        const text = translator(locale)(fallback);
-        return locale === "en" ? messageFrom(err, text) : text;
+        const reason = messageFrom(err, fallback);
+        if (locale === "en") return reason;
+        return translator(locale)(
+          Object.hasOwn(ES, reason) ? (reason as Message) : fallback,
+        );
       },
     }),
     [locale],
