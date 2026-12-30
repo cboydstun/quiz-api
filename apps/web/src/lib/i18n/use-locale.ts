@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { localeOf, localePath } from "./locale";
-import { translateName, translator } from "./translate";
+import { messageFrom } from "@/lib/errors";
+import { translateName, translator, type Message } from "./translate";
 
 /** The page's language, and everything that depends on it. */
 export function useLocale() {
@@ -14,6 +15,11 @@ export function useLocale() {
       t: translator(locale),
       name: (text: string) => translateName(text, locale),
       path: (href: string) => localePath(href, locale),
+      /** The server explains itself in English only. */
+      errorText: (err: unknown, fallback: Message) => {
+        const text = translator(locale)(fallback);
+        return locale === "en" ? messageFrom(err, text) : text;
+      },
     }),
     [locale],
   );

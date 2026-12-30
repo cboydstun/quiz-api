@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
 import { Offers } from "@/components/Offers";
 import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
+import { spanishMetadata } from "@/lib/i18n/metadata";
 import { translateName, translator } from "@/lib/i18n/translate";
 import { publisher, serializeJsonLd } from "@/lib/json-ld";
 import { listDomains, listPublishedQuestions } from "@/lib/server/bank";
@@ -54,6 +55,7 @@ export async function practiceDomainMetadata(
   if (!domain) return {};
   const { title, description } = describe(domain, locale);
   const path = `/practice/${slug}`;
+  if (locale === "es") return spanishMetadata(path, title, description);
   return {
     title,
     description,
@@ -151,7 +153,11 @@ export async function PracticeDomainView({
       <div className="mb-12 flex flex-wrap gap-2">
         <Link
           href={runHref}
-          className={buttonClass({ variant: "signal", size: "md" })}
+          className={buttonClass({
+            variant: "signal",
+            size: "md",
+            className: "text-center max-md:whitespace-normal",
+          })}
         >
           {t("Take a timed run on {domain}", { domain: name })}
         </Link>
@@ -224,9 +230,13 @@ export async function PracticeDomainView({
             </p>
             <Link
               href={runHref}
-              className={buttonClass({ variant: "signal", size: "lg" })}
+              className={buttonClass({
+                variant: "signal",
+                size: "lg",
+                className: "text-center max-md:whitespace-normal",
+              })}
             >
-              {t("Start a {domain} run", { domain: name })}
+              {t("Start a run on {domain}", { domain: name })}
             </Link>
           </div>
 

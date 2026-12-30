@@ -18,8 +18,8 @@ export const ES = {
   Record: "Historial",
   Blog: "Blog",
   Gear: "Equipo",
-  "Sign In": "Iniciar sesión",
-  "Sign Out": "Cerrar sesión",
+  "Sign In": "Entrar",
+  "Sign Out": "Salir",
   "Create Account": "Crear cuenta",
   "Create Free Account": "Crear cuenta gratis",
   Menu: "Menú",
@@ -61,6 +61,33 @@ export const ES = {
   "Show in English": "Ver en inglés",
   "Show in Spanish": "Ver en español",
   "{n} pts": "{n} pts",
+  FAULT: "ERROR",
+  CAUTION: "PRECAUCIÓN",
+  CONFIRMED: "CONFIRMADO",
+  Clear: "Cerrar",
+  "Dismiss message": "Cerrar mensaje",
+  "{n} consecutive days answered": "{n} días seguidos respondiendo",
+  "An error occurred with the authentication service. Please try again later.":
+    "Hubo un error con el servicio de autenticación. Inténtelo más tarde.",
+  "An unexpected error occurred. Please try again.":
+    "Ocurrió un error inesperado. Inténtelo de nuevo.",
+  "Change language and lose this run?":
+    "¿Cambiar de idioma y perder esta práctica?",
+  "The run in progress is not kept. To read a question in English, use the button under its answers.":
+    "La práctica en curso no se conserva. Para leer una pregunta en inglés, use el botón debajo de sus respuestas.",
+  "The run in progress is not kept.": "La práctica en curso no se conserva.",
+  "Change Language": "Cambiar idioma",
+  "RUN SAVED": "GUARDADA",
+  "The run you finished before signing in could not be saved yet.":
+    "La práctica que terminó antes de iniciar sesión aún no se pudo guardar.",
+  "The run you finished before signing in could not be saved.":
+    "La práctica que terminó antes de iniciar sesión no se pudo guardar.",
+  "The run you finished before signing in was not added: it, or that day's trail, is already on your record.":
+    "La práctica que terminó antes de iniciar sesión no se añadió: esa práctica, o la ruta de ese día, ya está en su historial.",
+  "{correct} correct, {points} point added to your record.":
+    "{correct} correctas, {points} punto añadido a su historial.",
+  "{correct} correct, {points} points added to your record.":
+    "{correct} correctas, {points} puntos añadidos a su historial.",
   pts: "pts",
 
   // Domains, as the bank names them
@@ -151,10 +178,10 @@ export const ES = {
   "Full-length Part 107 practice exam":
     "Examen de práctica completo de la Parte 107",
   "The same length, clock, pass mark and topic mix as the FAA knowledge test. No hints. Every miss is explained at the end.":
-    "La misma duración, el mismo tiempo, el mismo puntaje para aprobar y la misma mezcla de temas que el examen de conocimientos de la FAA. Sin pistas. Al final se explica cada error.",
+    "El mismo número de preguntas, el mismo tiempo, el mismo puntaje para aprobar y la misma distribución de temas que el examen de conocimientos de la FAA. Sin pistas. Al final se explica cada error.",
   Time: "Tiempo",
   "To Pass": "Para aprobar",
-  "Topic Mix": "Mezcla de temas",
+  "Topic Mix": "Distribución de temas",
   "Answer in any order, and flag questions to come back to.":
     "Responda en cualquier orden y marque las preguntas a las que quiera volver.",
   "A question left blank counts as wrong.":
@@ -163,8 +190,8 @@ export const ES = {
     "El reloj no se detiene. Si recarga esta página, el examen sigue aquí. Si cierra la pestaña, se pierde.",
   Loading: "Cargando",
   "Start Exam": "Empezar examen",
-  "This is practice, not an FAA test, and the questions are not from one. The real test also has 5 unscored questions and uses charts and figures. Length, time, pass mark and mix are from the FAA test provider's bulletin of September 29, 2025.":
-    "Esto es práctica, no un examen de la FAA, y las preguntas no provienen de uno. El examen real también tiene 5 preguntas que no puntúan y usa cartas y figuras. La duración, el tiempo, el puntaje para aprobar y la mezcla de temas son del boletín del proveedor de exámenes de la FAA del 29 de septiembre de 2025.",
+  "This is practice, not an FAA test, and the questions are not from one. The real test also has 5 unscored questions, and questions with chart images on screen. Length, time, pass mark and mix are from the FAA test provider's bulletin of September 29, 2025.":
+    "Esto es práctica, no un examen de la FAA, y las preguntas no provienen de uno. El examen real también tiene 5 preguntas que no puntúan y preguntas con imágenes de cartas en pantalla. El número de preguntas, el tiempo, el puntaje para aprobar y la distribución de temas son del boletín del proveedor de exámenes de la FAA del 29 de septiembre de 2025.",
   "The exam could not be loaded. Try again.":
     "No se pudo cargar el examen. Inténtelo de nuevo.",
   "The exam could not be graded. Your answers are still here. Try again.":
@@ -174,7 +201,7 @@ export const ES = {
   "Time left": "Tiempo restante",
   "Less than 10 minutes left": "Quedan menos de 10 minutos",
   "The bank is short of questions in one topic, so {n} here come from others. The mix differs from the FAA's.":
-    "Faltan preguntas de un tema, así que {n} de este examen son de otros. La mezcla difiere de la de la FAA.",
+    "Faltan preguntas de un tema, así que {n} de este examen son de otros. La distribución difiere de la de la FAA.",
   Flag: "Marcar",
   "Remove Flag": "Quitar marca",
   "Question {n}, answered": "Pregunta {n}, respondida",
@@ -282,5 +309,5 @@ export const ES = {
   "Ready to be timed on it?": "¿Listo para hacerlo con reloj?",
   "Reading the answers is the easy half. A run draws questions at random and holds you to a clock, which is the part the real test measures.":
     "Leer las respuestas es la parte fácil. Una práctica elige preguntas al azar y le pone un límite de tiempo, como el examen real.",
-  "Start a {domain} run": "Empezar práctica de {domain}",
+  "Start a run on {domain}": "Empezar práctica de {domain}",
 } as const satisfies Record<string, string>;

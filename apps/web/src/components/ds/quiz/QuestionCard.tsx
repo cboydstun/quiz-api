@@ -50,6 +50,8 @@ export function QuestionCard({
   children,
 }: QuestionCardProps) {
   const { t } = useLocale();
+  // The original wording is English inside a page marked as Spanish.
+  const lang = original ? "en" : undefined;
   const pct = Math.round((index / total) * 100);
   return (
     <Panel
@@ -78,14 +80,20 @@ export function QuestionCard({
           )}
         </div>
         {prompt && (
-          <p className="m-0 mb-4 max-w-[70ch] text-sm leading-normal text-mute-500">
+          <p
+            lang={lang}
+            className="m-0 mb-4 max-w-[70ch] text-sm leading-normal text-mute-500"
+          >
             {prompt}
           </p>
         )}
-        <p className="m-0 mb-8 max-w-[44ch] text-2xl font-medium leading-snug tracking-tight text-bone-100">
+        <p
+          lang={lang}
+          className="m-0 mb-8 max-w-[44ch] text-2xl font-medium leading-snug tracking-tight text-bone-100"
+        >
           {questionText}
         </p>
-        <div className="mb-6 flex flex-col gap-2">
+        <div lang={lang} className="mb-6 flex flex-col gap-2">
           {answers.map((a, i) => (
             <AnswerOption
               key={a}

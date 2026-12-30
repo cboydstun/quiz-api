@@ -27,7 +27,6 @@ import { RunReview } from "@/components/RunReview";
 import { ShareScore } from "@/components/ShareScore";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
-import { messageFrom } from "@/lib/errors";
 import {
   answersToGrade,
   clearExam,
@@ -101,7 +100,7 @@ function Briefing() {
   });
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
-  const { t } = useLocale();
+  const { t, errorText } = useLocale();
 
   const start = async () => {
     setError(null);
@@ -129,7 +128,7 @@ function Briefing() {
       trackEvent("exam_start", { signed_in: Boolean(user) });
     } catch (err) {
       console.error("Error loading the exam:", err);
-      setError(messageFrom(err, t("The exam could not be loaded. Try again.")));
+      setError(errorText(err, "The exam could not be loaded. Try again."));
     }
   };
 
@@ -196,7 +195,7 @@ function Briefing() {
 
       <p className="mt-10 mb-0 max-w-[62ch] text-xs leading-normal text-mute-500">
         {t(
-          "This is practice, not an FAA test, and the questions are not from one. The real test also has 5 unscored questions and uses charts and figures. Length, time, pass mark and mix are from the FAA test provider's bulletin of September 29, 2025.",
+          "This is practice, not an FAA test, and the questions are not from one. The real test also has 5 unscored questions, and questions with chart images on screen. Length, time, pass mark and mix are from the FAA test provider's bulletin of September 29, 2025.",
         )}
       </p>
     </div>
@@ -212,7 +211,7 @@ function Sitting({ exam }: { exam: ExamSession }) {
   const [submitting, setSubmitting] = useState(false);
   const [gradeAnswers] = useMutation(GRADE_ANSWERS);
   const { user, loading: userLoading } = useAuth();
-  const { t } = useLocale();
+  const { t, errorText } = useLocale();
   const { ready, bankText, original, toggleOriginal } = useBankText();
 
   const { questions, answers, flagged, index } = exam;
@@ -261,11 +260,9 @@ function Sitting({ exam }: { exam: ExamSession }) {
       } catch (err) {
         console.error("Error submitting the exam:", err);
         setError(
-          messageFrom(
+          errorText(
             err,
-            t(
-              "The exam could not be graded. Your answers are still here. Try again.",
-            ),
+            "The exam could not be graded. Your answers are still here. Try again.",
           ),
         );
         setSubmitting(false);
@@ -273,7 +270,7 @@ function Sitting({ exam }: { exam: ExamSession }) {
         inFlight.current = false;
       }
     },
-    [exam, gradeAnswers, t, user],
+    [exam, gradeAnswers, errorText, user],
   );
 
   // Once. A failure leaves the exam on screen with a button to try again. Not

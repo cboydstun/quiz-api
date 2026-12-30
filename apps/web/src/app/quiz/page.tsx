@@ -21,7 +21,7 @@ import { Offers } from "@/components/Offers";
 import { RunReview } from "@/components/RunReview";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
-import { messageFrom } from "@/lib/errors";
+import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
@@ -146,7 +146,7 @@ function QuizRun() {
    * accuracy bars and the flash-card deck link to: seeing that a domain is
    * weak is only useful if there is a way to act on it from there.
    */
-  const { t, name, path } = useLocale();
+  const { t, name, path, errorText } = useLocale();
   const { ready, bankText, original, toggleOriginal } = useBankText();
   const searchParams = useSearchParams();
   const domainFilter = searchParams.get("domain");
@@ -189,6 +189,13 @@ function QuizRun() {
   const served = missedOnly
     ? missed.data?.missedQuestions
     : sample.data?.sampleQuestions;
+  // Questions are on screen and not yet handed in.
+  const running = difficulty !== null && !quizSubmitted;
+  useEffect(() => {
+    setRunActive(running);
+    return () => setRunActive(false);
+  }, [running]);
+
   const [submitAnswer] = useMutation(SUBMIT_ANSWER);
   const [gradeAnswers] = useMutation(GRADE_ANSWERS);
 
@@ -259,10 +266,7 @@ function QuizRun() {
     } catch (err) {
       console.error("Error submitting quiz:", err);
       setNotice(
-        messageFrom(
-          err,
-          t("There was an error submitting your run. Try again."),
-        ),
+        errorText(err, "There was an error submitting your run. Try again."),
       );
     }
   }, [
@@ -273,7 +277,7 @@ function QuizRun() {
     currentUser,
     difficulty,
     retrySet,
-    t,
+    errorText,
   ]);
 
   // Moves to the next question (or submits) without requiring an answer.
@@ -815,7 +819,9 @@ function QuizRun() {
               {showHint && (
                 <div className="mt-4">
                   <Alert tone="caution" kicker={t("HINT")}>
-                    {bankText(question.hint)}
+                    <span lang={original ? "en" : undefined}>
+                      {bankText(question.hint)}
+                    </span>
                   </Alert>
                 </div>
               )}

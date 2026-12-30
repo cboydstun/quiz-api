@@ -1,7 +1,12 @@
 // src/components/Navbar.tsx
 
 "use client";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+} from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CombinedGraphQLErrors } from "@apollo/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,6 +19,8 @@ import {
 import type { Message } from "@/lib/i18n/translate";
 import { switchLanguage } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/use-locale";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { isRunActive } from "@/lib/active-run";
 import { MANAGEMENT_ROLES } from "@/types";
 import {
   Alert,
@@ -44,6 +51,7 @@ const PUBLIC_LINKS: PageLink[] = [
 
 export default function Navbar() {
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const { user, logout, loading } = useAuth();
   const theme = useSyncExternalStore<Theme>(
     subscribeTheme,
@@ -71,11 +79,24 @@ export default function Navbar() {
     }));
   }, [isLoggedIn, canAccessManagement, path, t]);
 
+  const otherLanguage = switchLanguage(pathname);
+  // At click time: reading the query during render would make every static
+  // page wait for the browser.
+  const goToOtherLanguage = () =>
+    router.push(otherLanguage + window.location.search);
+  const handleLanguageClick = (event: MouseEvent) => {
+    // Leave a new tab or window to the browser.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    if (isRunActive()) setConfirming(true);
+    else goToOtherLanguage();
+  };
+
   const handleAuthClick = async () => {
     try {
       if (isLoggedIn) {
         await logout();
-        router.push("/");
+        router.push(path("/"));
       } else {
         router.push("/login");
       }
@@ -83,11 +104,13 @@ export default function Navbar() {
       if (CombinedGraphQLErrors.is(err)) {
         console.error("Apollo Error:", err);
         setError(
-          "An error occurred with the authentication service. Please try again later.",
+          t(
+            "An error occurred with the authentication service. Please try again later.",
+          ),
         );
       } else {
         console.error("Unexpected Error:", err);
-        setError("An unexpected error occurred. Please try again.");
+        setError(t("An unexpected error occurred. Please try again."));
       }
     }
   };
@@ -97,7 +120,7 @@ export default function Navbar() {
       <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
         <div className="mx-auto flex h-16 max-w-shell items-center px-4 sm:px-8">
           <Logo />
-          <span className="sr-only">Loading</span>
+          <span className="sr-only">{t("Loading")}</span>
         </div>
       </nav>
     );
@@ -108,7 +131,8 @@ export default function Navbar() {
       links={links}
       activeHref={pathname}
       language={{
-        href: switchLanguage(pathname),
+        href: otherLanguage,
+        onClick: handleLanguageClick,
         code: locale === "es" ? "EN" : "ES",
         name: locale === "es" ? "English" : "Español",
         lang: locale === "es" ? "en" : "es",
@@ -119,7 +143,23 @@ export default function Navbar() {
       theme={theme}
       onThemeClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       banner={
-        error ? (
+        confirming ? (
+          <ConfirmDialog
+            title={t("Change language and lose this run?")}
+            message={t(
+              locale === "es"
+                ? "The run in progress is not kept. To read a question in English, use the button under its answers."
+                : "The run in progress is not kept.",
+            )}
+            confirmLabel={t("Change Language")}
+            cancelLabel={t("Cancel")}
+            onCancel={() => setConfirming(false)}
+            onConfirm={() => {
+              setConfirming(false);
+              goToOtherLanguage();
+            }}
+          />
+        ) : error ? (
           <Alert tone="abort" onDismiss={() => setError(null)}>
             {error}
           </Alert>

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { SITE_NAME } from "@/lib/site";
 import { Logo } from "../core/Logo";
 
@@ -45,8 +48,12 @@ export function Footer({
   year = new Date().getFullYear(),
   note = "Independent study tool. Not affiliated with the Federal Aviation Administration.",
 }: FooterProps) {
+  const { locale, t } = useLocale();
   return (
-    <footer className="border-t border-line-hairline bg-ink-900 font-display">
+    <footer
+      lang={locale}
+      className="border-t border-line-hairline bg-ink-900 font-display"
+    >
       <div className="mx-auto max-w-shell px-4 sm:px-8 pt-16 pb-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
           <div>
@@ -77,7 +84,7 @@ export function Footer({
           <span>
             &copy; {year} {SITE_NAME}
           </span>
-          <span>Part 107 &middot; Remote Pilot</span>
+          <span>{t("Part 107 · Remote Pilot")}</span>
         </div>
       </div>
     </footer>
