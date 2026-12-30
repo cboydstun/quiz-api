@@ -33,6 +33,8 @@ const authLink = new SetContextLink(({ headers }) => {
     headers: {
       ...headers,
       authorization: token ? `Bearer ${token}` : "",
+      // Which day it is for them, which is what a streak counts. Not stored.
+      "x-time-zone": Intl.DateTimeFormat().resolvedOptions().timeZone ?? "",
     },
   };
 });

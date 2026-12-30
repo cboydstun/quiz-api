@@ -12,6 +12,7 @@ import React, {
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useApolloClient, useQuery } from "@apollo/client/react";
 import { clearExam } from "@/lib/exam-session";
+import { clearTrailSession } from "@/lib/trail-session";
 import { clearAllPendingRuns } from "@/lib/pending-run";
 import type { User } from "@/types";
 
@@ -93,6 +94,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       // One that failed to save belongs to whoever is leaving.
       clearAllPendingRuns();
       clearExam();
+      clearTrailSession();
     }
     setToken(null);
     client.resetStore();

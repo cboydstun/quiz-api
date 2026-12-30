@@ -48,7 +48,8 @@ export const leaderboardResolvers: Resolvers = {
        *
        * A windowed board is an inner join, so it lists only people who
        * answered something in the window rather than padding the table with
-       * everyone on nil.
+       * everyone on nil. Flash cards are left out: they carry an empty answer
+       * (see recordReview) and are worth no points on the all-time board.
        */
       const result = await context.db.execute<RankedRow>(
         since === null
@@ -76,6 +77,7 @@ export const leaderboardResolvers: Resolvers = {
           join user_responses r on r.user_id = u.id
           join questions q on q.id = r.question_id
           where r.created_at >= now() - ${sql.raw(`interval '${since}'`)}
+            and r.selected_answer <> ''
           group by u.id, u.username
         ),
         ranked as (

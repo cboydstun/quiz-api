@@ -305,6 +305,33 @@ describe("getLeaderboard", () => {
       ).toBe(true);
     });
 
+    it("gives no points for flash cards", async () => {
+      const student = await h.createUser({ username: "cards" });
+      const [question] = await h.db
+        .insert(questions)
+        .values({
+          prompt: "p",
+          questionText: "q",
+          answers: ["a", "b"],
+          correctAnswer: "a",
+          points: 7,
+          createdBy: student.id,
+        })
+        .returning();
+      await h.execute(
+        `mutation($id: ID!) { recordReview(questionId: $id, known: true) { success } }`,
+        { token: h.tokenFor(student), variables: { id: question!.id } },
+      );
+      const res = await h.execute<Result>(LEADERBOARD, {
+        variables: { limit: 100, period: "DAILY" },
+      });
+      expect(
+        res.data!.getLeaderboard.leaderboard.some(
+          (e) => e.user.username === "cards",
+        ),
+      ).toBe(false);
+    });
+
     it("returns no email address on a windowed board either", async () => {
       const res = await h.execute<Result>(LEADERBOARD, {
         variables: { limit: 100, period: "MONTHLY" },

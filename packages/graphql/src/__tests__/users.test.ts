@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { users } from "@quiz/db";
 import { createHarness, type TestHarness } from "./harness";
-import { calendarDaysBetween, nextStreak } from "../resolvers/users";
 
 const PROFILE = /* GraphQL */ `
   query GetUserProfile {
@@ -27,27 +26,6 @@ const PROFILE = /* GraphQL */ `
     }
   }
 `;
-
-describe("streak arithmetic", () => {
-  it("counts whole calendar days, ignoring the time of day", () => {
-    const late = new Date("2026-03-01T23:59:00Z");
-    const early = new Date("2026-03-02T00:01:00Z");
-    expect(calendarDaysBetween(late, early)).toBe(1);
-  });
-
-  it("leaves the streak alone on a second login the same day", () => {
-    expect(nextStreak(5, 0)).toBe(5);
-  });
-
-  it("extends the streak on consecutive days", () => {
-    expect(nextStreak(5, 1)).toBe(6);
-  });
-
-  it("resets to 1 after a missed day", () => {
-    expect(nextStreak(5, 2)).toBe(1);
-    expect(nextStreak(5, 30)).toBe(1);
-  });
-});
 
 describe("user queries and mutations", () => {
   let h: TestHarness;

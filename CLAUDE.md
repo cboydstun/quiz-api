@@ -109,8 +109,11 @@ introspect the db object.
 
 `neon-http` has **no transactions**. Anything that must be atomic has to be a
 single SQL statement — see `submitAnswer` in `packages/graphql/src/resolvers/responses.ts`,
-which is one CTE precisely because the quiz page fires every answer at once
-through `Promise.all` and read-modify-write counters would lose writes.
+which is one CTE precisely because several can run at once for one user and
+read-modify-write counters would lose writes. A quiz run is one `saveRun`, sent
+with an id made once per run, so a second press or a retry records nothing twice.
+Keep it that way: `submitAnswer` always inserts. A flash-card review is stored
+with an empty `selected_answer`, which is what keeps it off the windowed boards.
 
 `questions.domain` is nullable and nothing backfilled it — the bank predates
 the column and no value is guessed for the rows that came over from MongoDB.
@@ -137,6 +140,11 @@ goes through `packages/graphql/src/auth/guards.ts` (`requireAuth`,
 nothing, and `no-floating-promises` is on to catch it. They load the account
 once per request and judge the caller by that row, never by the token, so a
 demotion, a deletion or a revoked token takes effect at once.
+
+A streak is counted in the visitor's own days: the client sends `x-time-zone`, and
+`src/streak.ts` is the only place that decides where a day begins. The stored
+number never ends by itself, so read it through `User.consecutiveLoginDays`.
+`/trail` is on UTC days on purpose: everyone flies the same route.
 
 `SUPER_ADMIN` is granted only in the database: `changeUserRole` and `register`
 both refuse it.
@@ -172,6 +180,9 @@ an existing account clears its password and sets `users.tokens_valid_from`,
 which refuses every older token: registration never verifies an email, so the
 password may belong to someone who claimed the address first. A linked account
 signs in with Google only, and password reset will not give it a password.
+
+The way back from Google is `/login?code=`, and only the tab that left may use it:
+`src/lib/google-state.ts` in the web app adds a one-time `state` and checks it.
 
 Password reset (`src/auth/reset.ts`) stores nothing: the link is signed with a key
 that includes the current password hash, so changing the password kills it. It is
@@ -248,11 +259,13 @@ a post the first Tuesday no post holds, and no job has to run. Bodies are Markdo
 by `src/components/Markdown.tsx`, which must never allow raw HTML.
 
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
-by the date, and the unique index on `trail_runs` is what enforces the rule.
+by the date, and the unique index on `trail_runs` is what enforces the rule. A run
+in progress is kept in `sessionStorage` (`src/lib/trail-session.ts`), because each
+answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, practice, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, practice, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 

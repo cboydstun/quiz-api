@@ -4,30 +4,13 @@ import type { Resolvers } from "../generated/types";
 import { requireAuth, requireWithinRateLimit } from "../auth/guards";
 import { PUBLIC_RULE, SAVE_RUN_RULE, SUBMIT_RULE } from "../rate-limit";
 import { badInput, notFound } from "../errors";
+import { advanceStreak } from "../streak";
 import { assertPlausibleRun, assertRecordableDate } from "./trail";
 
 /** Matches the largest run the configuration screen offers. */
 const MAX_GRADED_RUN = 200;
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-/**
- * The streak moves with every answer as well as in updateLoginStreak.
- *
- * It used to advance only when /profile was opened, so somebody who answered
- * questions every day and never visited their record had a streak of zero.
- * Expressed in SQL rather than read-modify-write because a run fires these
- * concurrently, and expressed as calendar-day comparisons to match
- * nextStreak(): same day is a no-op, yesterday increments, anything older
- * starts again at one.
- */
-const ADVANCE_STREAK = sql.raw(`consecutive_login_days = case
-            when last_login_date is null then 1
-            when last_login_date::date = now()::date then greatest(consecutive_login_days, 1)
-            when last_login_date::date = (now() - interval '1 day')::date then consecutive_login_days + 1
-            else 1
-          end,
-          last_login_date     = now()`);
 
 interface SavedRunRow extends Record<string, unknown> {
   answered: number;
@@ -85,7 +68,7 @@ export const responseResolvers: Resolvers = {
           questions_correct   = questions_correct   + ${isCorrect ? 1 : 0},
           questions_incorrect = questions_incorrect + ${isCorrect ? 0 : 1},
           score               = score               + ${isCorrect ? question.points : 0},
-          ${ADVANCE_STREAK},
+          ${advanceStreak(context.timeZone)},
           updated_at          = now()
         where id = ${viewer.id}::uuid
           and exists (select 1 from response)
@@ -206,7 +189,7 @@ export const responseResolvers: Resolvers = {
             questions_correct   = questions_correct   + totals.correct,
             questions_incorrect = questions_incorrect + totals.answered - totals.correct,
             score               = score               + totals.points,
-            ${ADVANCE_STREAK},
+            ${advanceStreak(context.timeZone)},
             updated_at          = now()
           from totals
           where users.id = ${viewer.id}::uuid
@@ -237,9 +220,8 @@ export const responseResolvers: Resolvers = {
      * touch `score` — points come from runs, and a card you flipped until you
      * knew it is not evidence of answering it cold.
      *
-     * `selected_answer` carries the correct answer for a known card and an
-     * empty string otherwise. Nothing reads that column for a review; the
-     * verdict is `is_correct`.
+     * `selected_answer` is empty, which is how the windowed leaderboards tell a
+     * card from an answer. The verdict is `is_correct`.
      */
     recordReview: async (_parent, { questionId, known }, context) => {
       const viewer = await requireAuth(context);
@@ -259,7 +241,7 @@ export const responseResolvers: Resolvers = {
           values (
             ${viewer.id}::uuid,
             ${question.id}::uuid,
-            ${known ? question.correctAnswer : ""},
+            ${""},
             ${known}
           )
           returning 1
@@ -268,7 +250,7 @@ export const responseResolvers: Resolvers = {
           questions_answered  = questions_answered  + 1,
           questions_correct   = questions_correct   + ${known ? 1 : 0},
           questions_incorrect = questions_incorrect + ${known ? 0 : 1},
-          ${ADVANCE_STREAK},
+          ${advanceStreak(context.timeZone)},
           updated_at          = now()
         where id = ${viewer.id}::uuid
           and exists (select 1 from response)

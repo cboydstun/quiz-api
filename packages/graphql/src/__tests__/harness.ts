@@ -24,6 +24,7 @@ export interface ExecuteOptions {
   token?: string;
   /** The caller's address. Omitted, every request shares one bucket. */
   ip?: string;
+  timeZone?: string;
 }
 
 export interface TestHarness {
@@ -67,6 +68,7 @@ export async function createHarness(): Promise<TestHarness> {
       accept: APOLLO_ACCEPT,
       authorization: options.token ?? "",
       ...(options.ip ? { "x-forwarded-for": options.ip } : {}),
+      ...(options.timeZone ? { "x-time-zone": options.timeZone } : {}),
     };
 
     const response = await yoga.fetch(`${ORIGIN}${ENDPOINT}`, {

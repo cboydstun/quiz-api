@@ -190,7 +190,7 @@ export type Mutation = {
   /**
    * Grades a run without recording it. Public, and writes nothing: it exists so
    * a signed-out visitor can finish the run the landing page promised and see a
-   * real score. Signed-in runs go through submitAnswer, which is what counts
+   * real score. Signed-in runs are sent to saveRun first, which is what counts
    * towards stats and the leaderboard.
    */
   gradeAnswers: Array<GradedAnswer>;
