@@ -114,7 +114,7 @@ export function ExamEstimate() {
                     {Math.floor(share(row) * 100 + 1e-9)}%
                   </span>
                   {" \u00b7 "}
-                  {t("{n} exam questions", { n: row.items })}
+                  {t("{n} on the exam", { n: row.items })}
                 </>
               )}
             </span>

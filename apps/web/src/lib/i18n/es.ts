@@ -366,6 +366,7 @@ export const ES = {
   Lifetime: "Total",
   Answered: "Respondidas",
   Streak: "Racha",
+  day: "día",
   days: "días",
   "Accuracy by Domain": "Precisión por tema",
   "No answers yet. Finish a run and your accuracy in each topic appears here.":
@@ -652,5 +653,5 @@ export const ES = {
   "From your latest answer to each question, weighted like the real exam. Answers within a day of seeing the same question are left out. It is not a prediction: the FAA's questions are different.":
     "Según su última respuesta a cada pregunta, con el peso de cada área en el examen real. No cuentan las respuestas dadas menos de un día después de ver la misma pregunta. No es una predicción: las preguntas de la FAA son otras.",
   "{n} of {total} answered": "{n} de {total} respondidas",
-  "{n} exam questions": "Preguntas en el examen: {n}",
+  "{n} on the exam": "{n} en el examen",
 } as const satisfies Record<string, string>;

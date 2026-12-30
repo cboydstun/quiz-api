@@ -343,7 +343,7 @@ export default function ProfilePage() {
             <Readout
               label={t("Streak")}
               value={profileUser.consecutiveLoginDays ?? 0}
-              unit={t("days")}
+              unit={t(profileUser.consecutiveLoginDays === 1 ? "day" : "days")}
               tone="signal"
             />
           </div>
