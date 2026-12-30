@@ -4,11 +4,15 @@ import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
 import { readPendingRuns } from "@/lib/pending-run";
+import bankFile from "@/content/bank.es.json";
 import QuizPage from "./page";
 
-const nav = vi.hoisted(() => ({ search: "" }));
+const bankEs: Record<string, string> = bankFile;
+
+const nav = vi.hoisted(() => ({ search: "", pathname: "/quiz" }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
+  usePathname: () => nav.pathname,
 }));
 
 vi.mock("@/lib/offers", async (importOriginal) => {
@@ -573,5 +577,66 @@ describe("reviewing past mistakes", () => {
     expect(await screen.findByText(/Sign in to review/)).toBeVisible();
     expect(countOf("MissedQuestions")).toBe(0);
     expect(countOf("SampleQuestions")).toBe(0);
+  });
+});
+
+describe("in Spanish", () => {
+  afterEach(() => {
+    nav.pathname = "/quiz";
+  });
+
+  it("shows the translation, and answers in English", async () => {
+    nav.pathname = "/es/quiz";
+    // From the bank, so that there is a translation to find.
+    const [text, spanish] = Object.entries(bankEs).find(([en]) =>
+      en.endsWith("?"),
+    )!;
+    const answers = [
+      "To provide entertainment for aspiring pilots",
+      "To replace formal flight training",
+    ];
+    const user = userEvent.setup();
+    const { Provider, operations } = createRecordingClient((op) => {
+      if (op.operationName === "GetCurrentUser") return { data: { me } };
+      if (op.operationName === "SubmitAnswer")
+        return {
+          data: {
+            submitAnswer: {
+              __typename: "SubmitAnswerResponse",
+              success: true,
+              isCorrect: false,
+              correctAnswer: answers[1],
+              explanation: null,
+            },
+          },
+        };
+      return {
+        data: {
+          sampleQuestions: [
+            { ...questions[0]!, questionText: text, answers, hint: null },
+          ],
+        },
+      };
+    });
+    render(
+      <Provider>
+        <QuizPage />
+      </Provider>,
+    );
+    await user.click(await screen.findByRole("button", { name: "FÁCIL" }));
+    expect(screen.getByText(spanish)).toBeVisible();
+    await user.click(screen.getByLabelText(bankEs[answers[0]!]!));
+
+    await user.click(screen.getByRole("button", { name: "Ver en inglés" }));
+    expect(screen.getByText(text)).toBeVisible();
+    expect(screen.getByLabelText(answers[0]!)).toBeChecked();
+
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    await screen.findByText("0 / 1");
+    expect(screen.getByText(bankEs[answers[1]!]!)).toBeVisible();
+    expect(
+      operations.find((op) => op.operationName === "SubmitAnswer")!.variables
+        .selectedAnswer,
+    ).toBe(answers[0]);
   });
 });

@@ -9,6 +9,7 @@ import { APPLY_THEME } from "../lib/theme";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import ClassroomVisit from "../components/ClassroomVisit";
 import { SavePendingRun } from "../components/SavePendingRun";
+import { DocumentLanguage } from "../components/DocumentLanguage";
 import GoogleAnalytics from "../components/GoogleAnalytics";
 import { ApolloWrapper } from "../components/ApolloWrapper";
 
@@ -59,7 +60,6 @@ export const metadata: Metadata = {
     "drone pilot exam",
     "UAS knowledge test",
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -126,6 +126,7 @@ export default function RootLayout({
       </head>
       <body className="flex flex-col min-h-screen bg-ink-900 text-bone-100">
         <ApolloWrapper>
+          <DocumentLanguage />
           <Navbar />
           <SavePendingRun />
           <GoogleAnalytics />

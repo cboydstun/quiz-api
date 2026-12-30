@@ -250,6 +250,21 @@ by `src/components/Markdown.tsx`, which must never allow raw HTML.
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule.
 
+### Spanish
+
+`/es`, `/es/quiz`, `/es/exam` and `/es/practice` are the same components as the
+English pages; the address is the only thing that says which language it is
+(`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
+
+- Interface text goes through `t()`, whose keys are the English strings in
+  `i18n/es.ts`, so text without a translation does not compile.
+- The bank is translated in `src/content/bank.es.json`, keyed by exact English
+  text. **Editing a question in English makes it show in English on `/es`** until
+  the file has the new wording.
+- Only display is translated. Answers are chosen, stored and graded in English,
+  so never pass a `bankText()` result anywhere but the screen.
+- Links go through `path()`, which leaves pages with no Spanish version alone.
+
 ### Provider chain
 
 `layout.tsx` → `ApolloWrapper` → `ApolloProvider` → `AuthProvider` →

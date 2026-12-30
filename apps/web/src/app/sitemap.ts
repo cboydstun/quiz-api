@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listDomains } from "@/lib/server/bank";
 import { listPosts } from "@/lib/server/blog";
+import { localePath } from "@/lib/i18n/locale";
 import { hasLiveOffers } from "@/lib/offers";
 import { domainSlug, siteOrigin } from "@/lib/site";
 
@@ -57,6 +58,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  // Each Spanish page beside its English one, as search engines want it.
+  const translated = [
+    "/",
+    "/quiz",
+    "/exam",
+    "/practice",
+    ...domains.map((domain) => `/practice/${domainSlug(domain)}`),
+  ];
+
   return [
     ...staticRoutes,
     ...(posts[0]
@@ -74,6 +84,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified:
         post.updatedAt > post.publishAt ? post.updatedAt : post.publishAt,
       priority: 0.7,
+    })),
+    ...translated.map((path) => ({
+      url: `${origin}${localePath(path, "es")}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+      alternates: {
+        languages: {
+          en: `${origin}${path}`,
+          es: `${origin}${localePath(path, "es")}`,
+        },
+      },
     })),
     ...domains.map((domain) => ({
       url: `${origin}/practice/${domainSlug(domain)}`,

@@ -21,8 +21,9 @@ import { Offers } from "@/components/Offers";
 import { RunReview } from "@/components/RunReview";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
-import { messageFrom } from "@/lib/errors";
+import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, type GradedEntry } from "@/lib/grading";
+import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
@@ -145,6 +146,8 @@ function QuizRun() {
    * accuracy bars and the flash-card deck link to: seeing that a domain is
    * weak is only useful if there is a way to act on it from there.
    */
+  const { t, name, path, errorText } = useLocale();
+  const { ready, bankText, original, toggleOriginal } = useBankText();
   const searchParams = useSearchParams();
   const domainFilter = searchParams.get("domain");
   /** ?set=missed, from the profile: only what this account last got wrong. */
@@ -186,6 +189,13 @@ function QuizRun() {
   const served = missedOnly
     ? missed.data?.missedQuestions
     : sample.data?.sampleQuestions;
+  // Questions are on screen and not yet handed in.
+  const running = difficulty !== null && !quizSubmitted;
+  useEffect(() => {
+    setRunActive(running);
+    return () => setRunActive(false);
+  }, [running]);
+
   const [submitAnswer] = useMutation(SUBMIT_ANSWER);
   const [gradeAnswers] = useMutation(GRADE_ANSWERS);
 
@@ -256,7 +266,7 @@ function QuizRun() {
     } catch (err) {
       console.error("Error submitting quiz:", err);
       setNotice(
-        messageFrom(err, "There was an error submitting your run. Try again."),
+        errorText(err, "There was an error submitting your run. Try again."),
       );
     }
   }, [
@@ -267,6 +277,7 @@ function QuizRun() {
     currentUser,
     difficulty,
     retrySet,
+    errorText,
   ]);
 
   // Moves to the next question (or submits) without requiring an answer.
@@ -292,9 +303,11 @@ function QuizRun() {
       setNotice(null);
       advanceQuestion();
     } else {
-      setNotice("Please select an answer before moving to the next question.");
+      setNotice(
+        t("Please select an answer before moving to the next question."),
+      );
     }
-  }, [currentQuestionIndex, questions, userAnswers, advanceQuestion]);
+  }, [currentQuestionIndex, questions, userAnswers, advanceQuestion, t]);
 
   // One interval per question, not one per second. Keyed on the question index
   // so the countdown restarts when the question changes, and reads the latest
@@ -326,16 +339,19 @@ function QuizRun() {
     advanceQuestion();
   }, [timeRemaining, quizSubmitted, advanceQuestion]);
 
-  if (userLoading || feed.loading) return <Spinner label="Loading bank" />;
+  if (userLoading || feed.loading || !ready)
+    return <Spinner label={t("Loading bank")} />;
 
   if (missedOnly && !currentUser)
     return (
-      <MissedNotice text="Sign in to review the questions you have missed.">
+      <MissedNotice
+        text={t("Sign in to review the questions you have missed.")}
+      >
         <Link
           href="/login"
           className={buttonClass({ variant: "signal", size: "md" })}
         >
-          Sign In
+          {t("Sign In")}
         </Link>
       </MissedNotice>
     );
@@ -344,19 +360,23 @@ function QuizRun() {
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <Alert tone="abort">
-          Error loading questions. Please try again later.
+          {t("Error loading questions. Please try again later.")}
         </Alert>
       </div>
     );
 
   if (missedOnly && questions.length === 0)
     return (
-      <MissedNotice text="Nothing to review. Every question you have answered, you got right the last time.">
+      <MissedNotice
+        text={t(
+          "Nothing to review. Every question you have answered, you got right the last time.",
+        )}
+      >
         <Link
-          href="/quiz"
+          href={path("/quiz")}
           className={buttonClass({ variant: "signal", size: "md" })}
         >
-          Start a Run
+          {t("Start a Run")}
         </Link>
       </MissedNotice>
     );
@@ -366,10 +386,12 @@ function QuizRun() {
   if (questions.length === 0)
     return (
       <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
-        <Alert tone="caution" kicker="EMPTY">
+        <Alert tone="caution" kicker={t("EMPTY")}>
           {domainFilter
-            ? `No questions are classified under ${domainFilter} yet.`
-            : "No questions are available yet. Check back shortly."}
+            ? t("No questions are classified under {domain} yet.", {
+                domain: name(domainFilter),
+              })
+            : t("No questions are available yet. Check back shortly.")}
         </Alert>
       </div>
     );
@@ -472,20 +494,20 @@ function QuizRun() {
     {
       level: "EASY",
       tone: "go",
-      clock: "No clock",
-      detail: "Full scenario prompt. Hint available on request.",
+      clock: t("No clock"),
+      detail: t("Full scenario prompt. Hint available on request."),
     },
     {
       level: "MEDIUM",
       tone: "caution",
-      clock: "60s / item",
-      detail: "Prompt shown. Hint available on request.",
+      clock: t("60s / item"),
+      detail: t("Prompt shown. Hint available on request."),
     },
     {
       level: "HARD",
       tone: "abort",
-      clock: "30s / item",
-      detail: "Question and answers only. No hint, no prompt.",
+      clock: t("30s / item"),
+      detail: t("Question and answers only. No hint, no prompt."),
     },
   ];
 
@@ -494,15 +516,15 @@ function QuizRun() {
   const renderRunConfiguration = () => (
     <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
       <Label tag="///" className="mb-6">
-        Run Configuration
+        {t("Run Configuration")}
       </Label>
       <h1 className="m-0 mb-10 text-2xl font-medium tracking-tight text-bone-100">
-        {missedOnly ? "Review your mistakes" : "Configure evaluation run"}
+        {t(missedOnly ? "Review your mistakes" : "Configure evaluation run")}
       </h1>
 
       <Panel
-        label="Item Count"
-        meta={questionCount === "infinite" ? "ALL" : String(questionCount)}
+        label={t("Item Count")}
+        meta={questionCount === "infinite" ? t("ALL") : String(questionCount)}
         padding="md"
         className="mb-px"
       >
@@ -515,18 +537,18 @@ function QuizRun() {
               selected={questionCount === count}
               onClick={() => handleQuestionCountSelection(count)}
             >
-              {count === "infinite" ? "All" : count}
+              {count === "infinite" ? t("All") : count}
             </Button>
           ))}
         </div>
       </Panel>
 
-      <Panel label="Difficulty" padding="none">
+      <Panel label={t("Difficulty")} padding="none">
         <div className="grid gap-px bg-line-hairline md:grid-cols-3">
           {LEVELS.map((level) => (
             <div key={level.level} className="bg-ink-800 p-5">
               <Status tone={level.tone} filled>
-                {level.level}
+                {t(level.level)}
               </Status>
               <div className="mt-4 mb-2 font-mono text-3xs uppercase tracking-label text-mute-400">
                 {level.clock}
@@ -545,7 +567,7 @@ function QuizRun() {
                 fullWidth
                 onClick={() => handleDifficultySelection(level.level)}
               >
-                {level.level}
+                {t(level.level)}
               </Button>
             </div>
           ))}
@@ -576,25 +598,25 @@ function QuizRun() {
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <Panel
-          label="Run Complete"
+          label={t("Run Complete")}
           tag="///"
-          meta={difficulty ?? undefined}
+          meta={difficulty ? t(difficulty) : undefined}
           padding="none"
         >
           <div className="grid grid-cols-1 gap-px border-b border-line-hairline bg-line-hairline sm:grid-cols-3">
             <div className="bg-ink-800">
-              <Readout label="Score" value={`${score} / ${total}`} />
+              <Readout label={t("Score")} value={`${score} / ${total}`} />
             </div>
             <div className="bg-ink-800">
               <Readout
-                label="Accuracy"
+                label={t("Accuracy")}
                 value={accuracy}
                 unit="%"
                 tone={accuracy >= 70 ? "go" : "abort"}
               />
             </div>
             <div className="bg-ink-800">
-              <Readout label="Points" value={points} unit="pts" />
+              <Readout label={t("Points")} value={points} unit={t("pts")} />
             </div>
           </div>
 
@@ -628,27 +650,30 @@ function QuizRun() {
           {!currentUser && (
             <div className="border-t border-line-hairline bg-ink-700 px-5 py-6">
               <Label tag="///" className="mb-3">
-                Not Recorded
+                {t("Not Recorded")}
               </Label>
               <p className="m-0 mb-5 max-w-[52ch] text-sm leading-normal text-mute-400">
-                {retrySet
-                  ? "A retry is not saved, but the run it came from can be."
-                  : "This run was graded but not saved."}{" "}
-                Create an account or sign in from this tab to add it to your
-                record, track accuracy by domain, and appear in the standings.
+                {t(
+                  retrySet
+                    ? "A retry is not saved, but the run it came from can be."
+                    : "This run was graded but not saved.",
+                )}{" "}
+                {t(
+                  "Create an account or sign in from this tab to add it to your record, track accuracy by domain, and appear in the standings.",
+                )}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/register"
                   className={buttonClass({ variant: "signal", size: "md" })}
                 >
-                  Create Free Account
+                  {t("Create Free Account")}
                 </Link>
                 <Link
                   href="/login"
                   className={buttonClass({ variant: "outline", size: "md" })}
                 >
-                  Sign In
+                  {t("Sign In")}
                 </Link>
               </div>
             </div>
@@ -657,7 +682,7 @@ function QuizRun() {
           <div className="flex flex-wrap gap-2 border-t border-line-hairline px-5 py-4">
             {missedCount > 0 && (
               <Button variant="signal" size="md" onClick={handleRetryMissed}>
-                Retry {missedCount} Missed
+                {t("Retry {n} Missed", { n: missedCount })}
               </Button>
             )}
             <Button
@@ -665,14 +690,14 @@ function QuizRun() {
               size="md"
               onClick={resetQuiz}
             >
-              New Run
+              {t("New Run")}
             </Button>
             {currentUser && (
               <Link
                 href="/profile"
                 className={buttonClass({ variant: "ghost", size: "md" })}
               >
-                View Record
+                {t("View Record")}
               </Link>
             )}
           </div>
@@ -703,17 +728,20 @@ function QuizRun() {
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Label tag="///">
-            {currentUser?.username ?? "Guest"} · {difficulty} run ·{" "}
-            {questionCount === "infinite" ? "all" : questionCount} items
+            {t("{name} · {difficulty} run · {count} items", {
+              name: currentUser?.username ?? t("Guest"),
+              difficulty: difficulty ? t(difficulty) : "",
+              count: questionCount === "infinite" ? t("all") : questionCount,
+            })}
             {missedOnly
-              ? " · Mistakes"
+              ? ` · ${t("Mistakes")}`
               : domainFilter
-                ? ` · ${domainFilter}`
+                ? ` · ${name(domainFilter)}`
                 : ""}
           </Label>
           {difficulty && (
             <Status tone={tone} filled>
-              {difficulty}
+              {t(difficulty)}
             </Status>
           )}
         </div>
@@ -722,7 +750,7 @@ function QuizRun() {
           <div className="mb-6">
             <Alert
               tone="caution"
-              kicker="NOTICE"
+              kicker={t("NOTICE")}
               onDismiss={() => setNotice(null)}
             >
               {notice}
@@ -731,14 +759,17 @@ function QuizRun() {
         )}
 
         <QuestionCard
-          label="Evaluation"
+          label={t("Evaluation")}
           index={currentQuestionIndex + 1}
           total={questions.length}
           points={question.points}
           timeRemaining={timeRemaining}
-          prompt={difficulty !== "HARD" ? question.prompt : undefined}
-          questionText={question.questionText}
+          prompt={difficulty !== "HARD" ? bankText(question.prompt) : undefined}
+          questionText={bankText(question.questionText)}
           answers={question.answers}
+          answerText={bankText}
+          original={original}
+          onToggleOriginal={toggleOriginal}
           selected={userAnswers[question.id]}
           onSelect={(answer) => handleAnswerSelection(question.id, answer)}
           footer={
@@ -749,11 +780,11 @@ function QuizRun() {
                 disabled={currentQuestionIndex === 0}
                 onClick={handlePreviousQuestion}
               >
-                Previous
+                {t("Previous")}
               </Button>
               <div className="flex flex-wrap gap-2">
                 <Button variant="ghost" size="sm" onClick={handleQuit}>
-                  Abort
+                  {t("Abort")}
                 </Button>
                 {!isLast && (
                   <Button
@@ -761,7 +792,7 @@ function QuizRun() {
                     size="sm"
                     onClick={handleSkipQuestion}
                   >
-                    Skip
+                    {t("Skip")}
                   </Button>
                 )}
                 <Button
@@ -770,7 +801,7 @@ function QuizRun() {
                   disabled={!isAnswered}
                   onClick={isLast ? handleSubmitQuiz : handleNextQuestion}
                 >
-                  {isLast ? "Submit Run" : "Next"}
+                  {t(isLast ? "Submit Run" : "Next")}
                 </Button>
               </div>
             </div>
@@ -783,12 +814,14 @@ function QuizRun() {
                 size="sm"
                 onClick={() => setShowHint(!showHint)}
               >
-                {showHint ? "Hide Hint" : "Show Hint"}
+                {t(showHint ? "Hide Hint" : "Show Hint")}
               </Button>
               {showHint && (
                 <div className="mt-4">
-                  <Alert tone="caution" kicker="HINT">
-                    {question.hint}
+                  <Alert tone="caution" kicker={t("HINT")}>
+                    <span lang={original ? "en" : undefined}>
+                      {bankText(question.hint)}
+                    </span>
                   </Alert>
                 </div>
               )}
@@ -798,8 +831,8 @@ function QuizRun() {
 
         <Modal
           open={showQuitConfirmation}
-          label="Confirm"
-          title="Abort this run?"
+          label={t("Confirm")}
+          title={t("Abort this run?")}
           onDismiss={() => setShowQuitConfirmation(false)}
           actions={
             <>
@@ -808,15 +841,15 @@ function QuizRun() {
                 size="sm"
                 onClick={() => setShowQuitConfirmation(false)}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button variant="abort" size="sm" onClick={confirmQuit}>
-                Abort Run
+                {t("Abort Run")}
               </Button>
             </>
           }
         >
-          Progress for this run will not be recorded.
+          {t("Progress for this run will not be recorded.")}
         </Modal>
       </div>
     );
@@ -834,10 +867,11 @@ function MissedNotice({
   text: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
       <h1 className="m-0 mb-4 text-2xl font-medium tracking-tight text-bone-100">
-        Review your mistakes
+        {t("Review your mistakes")}
       </h1>
       <p className="m-0 mb-8 max-w-[52ch] text-sm leading-normal text-mute-400">
         {text}

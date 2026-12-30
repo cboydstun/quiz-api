@@ -12,6 +12,16 @@ const hasLiveOffers = vi.fn();
 vi.mock("@/lib/offers", () => ({ hasLiveOffers: () => hasLiveOffers() }));
 
 import robots from "./robots";
+vi.mock("@/lib/server/blog", () => ({
+  listPosts: async () => [
+    {
+      slug: "remote-id-basics",
+      publishAt: new Date("2026-12-01T14:00:00Z"),
+      updatedAt: new Date("2026-12-02T14:00:00Z"),
+    },
+  ],
+}));
+
 import sitemap from "./sitemap";
 
 /**
@@ -95,4 +105,11 @@ describe("sitemap.xml", () => {
     hasLiveOffers.mockReturnValue(true);
     expect((await sitemap()).map((entry) => entry.url)).toContain(gear);
   });
+});
+
+it("lists the blog once there is a post on it", async () => {
+  const entries = await sitemap();
+  const urls = entries.map(({ url }) => new URL(url).pathname);
+  expect(urls).toContain("/blog");
+  expect(urls).toContain("/blog/remote-id-basics");
 });

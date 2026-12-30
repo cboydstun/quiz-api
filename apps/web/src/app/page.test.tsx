@@ -12,7 +12,9 @@ vi.mock("@/lib/server/bank", () => ({
 }));
 vi.mock("@/lib/server/users", () => ({ countUsers: () => countUsers() }));
 
-import Home from "./page";
+import { HomeView } from "@/views/HomeView";
+
+const Home = () => HomeView({ locale: "en" });
 
 describe("the landing page", () => {
   beforeEach(() => {

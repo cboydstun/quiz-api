@@ -46,7 +46,6 @@ interface GetCurrentUserResult {
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   // True until the stored token has been read on the client. Without this,
   // consumers see loading=false with user=null on the first render and
@@ -72,11 +71,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     fetchPolicy: "network-only",
   });
 
-  useEffect(() => {
-    if (data?.me) {
-      setUser(data.me);
-    }
-  }, [data]);
+  // Derived, not copied into state by an effect. A copy is one render late, and
+  // in that render `loading` is false with no user, which every protected page
+  // takes to mean "send them to /login".
+  const user = (token && data?.me) || null;
 
   const login = useCallback(
     (newToken: string) => {
@@ -97,7 +95,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       clearExam();
     }
     setToken(null);
-    setUser(null);
     client.resetStore();
   }, [client]);
 

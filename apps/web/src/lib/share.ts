@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n/locale";
 import { domainSlug } from "./site";
 
 /**
@@ -151,7 +152,14 @@ function percent(card: ShareCard): number {
 }
 
 /** What the person sharing says. Prefilled, and theirs to edit. */
-export function shareText(card: ShareCard): string {
+export function shareText(card: ShareCard, locale: Locale = "en"): string {
+  // Only the quiz and the exam exist in Spanish, so only they share from it.
+  if (locale === "es" && (card.kind === "quiz" || card.kind === "exam")) {
+    const score = `${card.correct}/${card.total} (${percent(card)} %)`;
+    return card.kind === "quiz"
+      ? `Saqué ${score} en una práctica de la Parte 107.`
+      : `Saqué ${score} en un examen de práctica completo de la Parte 107.`;
+  }
   switch (card.kind) {
     case "quiz":
       return `I scored ${card.correct}/${card.total} (${percent(card)}%) on a ${card.difficulty} Part 107 practice run.`;

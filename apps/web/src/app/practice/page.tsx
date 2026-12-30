@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Label, Rule } from "@/components/ds";
-import { countByDomain, listDomains } from "@/lib/server/bank";
-import { orNull } from "@/lib/server/cache";
-import { domainSlug } from "@/lib/site";
+import { alternatesFor } from "@/lib/i18n/locale";
+import { PracticeIndexView } from "@/views/PracticeIndexView";
 
 /**
  * The index of the study pages, and the only route that links to all of them.
@@ -29,7 +26,7 @@ export const metadata: Metadata = {
     "Free Part 107 practice questions grouped by the twelve FAA knowledge " +
     "areas — regulations, airspace, weather, loading and performance, and " +
     "the rest. Every question with its answer and an explanation.",
-  alternates: { canonical: "/practice" },
+  alternates: alternatesFor("/practice", "en"),
   openGraph: {
     title: "Part 107 Practice Questions by Knowledge Area",
     description:
@@ -39,60 +36,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function PracticeIndexPage() {
-  // One GROUP BY rather than a count query per domain.
-  // The counts are only labels, so the index stands without them.
-  const [domains, counts] = await Promise.all([
-    listDomains(),
-    orNull(countByDomain()),
-  ]);
-
-  return (
-    <div className="mx-auto max-w-wide px-4 py-16 sm:px-8">
-      <Label tag="///" className="mb-6">
-        Practice Questions
-      </Label>
-      <h1 className="m-0 mb-4 text-2xl font-medium tracking-tight text-bone-100">
-        Part 107 practice questions by knowledge area
-      </h1>
-      <p className="m-0 mb-10 max-w-[68ch] text-sm leading-normal text-mute-400">
-        The FAA remote pilot knowledge test draws from twelve subject areas.
-        Each page below lists real practice questions from that area with the
-        correct answer and an explanation, and links into a timed run on the
-        same material.
-      </p>
-
-      {domains.length === 0 ? (
-        <p className="m-0 text-sm text-mute-500">
-          No questions have been classified yet.
-        </p>
-      ) : (
-        <>
-          <Rule label="Knowledge Areas" className="mb-8" />
-          <div className="grid gap-px border border-line-hairline bg-line-hairline sm:grid-cols-2 lg:grid-cols-3">
-            {domains.map((domain, i) => (
-              <Link
-                key={domain}
-                href={`/practice/${domainSlug(domain)}`}
-                className="group bg-ink-800 p-6 transition-fast hover:bg-ink-700 focus-signal"
-              >
-                <span className="font-mono text-3xs tracking-mono text-signal">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h2 className="m-0 mt-3 mb-2 text-md font-medium tracking-tight text-bone-100">
-                  {domain}
-                </h2>
-                {counts && (
-                  <p className="m-0 text-sm text-mute-500">
-                    {counts[domain] ?? 0}{" "}
-                    {(counts[domain] ?? 0) === 1 ? "question" : "questions"}
-                  </p>
-                )}
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
+export default function PracticeIndexPage() {
+  return <PracticeIndexView locale="en" />;
 }

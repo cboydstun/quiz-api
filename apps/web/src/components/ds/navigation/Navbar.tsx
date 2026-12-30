@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   Bars3Icon,
   MoonIcon,
@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { Button, buttonClass } from "../core/Button";
 import { Logo } from "../core/Logo";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "../cn";
 
 export interface NavLinkSpec {
@@ -28,6 +29,14 @@ export interface NavbarProps {
    * is also the only page that used to advance it.
    */
   streakDays?: number;
+  /** The page in the other language. */
+  language?: {
+    href: string;
+    code: string;
+    name: string;
+    lang: string;
+    onClick: (event: MouseEvent) => void;
+  };
   /** Without a handler there is no switch. */
   theme?: "dark" | "light";
   onThemeClick?: () => void;
@@ -88,23 +97,32 @@ export function Navbar({
   loggedIn = false,
   onAuthClick,
   streakDays = 0,
+  language,
   theme = "dark",
   onThemeClick,
   banner,
 }: NavbarProps) {
+  const { locale, t, path } = useLocale();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const authLabel = loggedIn ? "Sign Out" : "Sign In";
-  const themeLabel = theme === "dark" ? "Light Mode" : "Dark Mode";
+  const authLabel = t(loggedIn ? "Sign Out" : "Sign In");
+  const themeLabel = t(theme === "dark" ? "Light Mode" : "Dark Mode");
   const ThemeIcon = theme === "dark" ? SunIcon : MoonIcon;
   // Whole class names: Tailwind only emits the ones it can read in the source.
   const row = loggedIn ? "min-[1360px]:flex" : "xl:flex";
   const menu = loggedIn ? "min-[1360px]:hidden" : "xl:hidden";
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
+    <nav
+      lang={locale}
+      className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900"
+    >
       <div className="mx-auto flex h-16 w-full max-w-shell items-center justify-between gap-2 px-4 sm:gap-6 sm:px-8">
-        <Link href="/" onClick={close} className="flex flex-none items-center">
+        <Link
+          href={path("/")}
+          onClick={close}
+          className="flex flex-none items-center"
+        >
           <Logo />
         </Link>
 
@@ -122,12 +140,28 @@ export function Navbar({
         <div className="flex flex-none items-center gap-2">
           {loggedIn && streakDays > 0 && (
             <span
-              title={`${streakDays} consecutive days answered`}
+              title={t("{n} consecutive days answered", { n: streakDays })}
               className="label-mono hidden items-center gap-2 border border-line-hairline px-2.5 py-1.5 text-mute-400 sm:inline-flex"
             >
               <span className="inline-block size-1.5 bg-signal" />
               {streakDays}d
             </span>
+          )}
+          {language && (
+            <Link
+              href={language.href}
+              lang={language.lang}
+              hrefLang={language.lang}
+              aria-label={language.name}
+              title={language.name}
+              onClick={(event) => {
+                close();
+                language.onClick(event);
+              }}
+              className="hidden h-[34px] items-center border border-line-hairline px-2.5 font-mono text-2xs tracking-mono text-mute-400 transition-fast focus-signal hover:text-bone-100 sm:inline-flex"
+            >
+              {language.code}
+            </Link>
           )}
           {onThemeClick && (
             <button
@@ -151,7 +185,7 @@ export function Navbar({
                 className: "max-xl:hidden",
               })}
             >
-              Create Account
+              {t("Create Account")}
             </Link>
           )}
           <Button
@@ -164,7 +198,7 @@ export function Navbar({
           </Button>
           <button
             type="button"
-            aria-label="Menu"
+            aria-label={t("Menu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             className={cn(
@@ -198,11 +232,25 @@ export function Navbar({
           {!loggedIn && (
             <NavLink
               href="/register"
-              label="Create Account"
+              label={t("Create Account")}
               block
               active={activeHref === "/register"}
               onNavigate={close}
             />
+          )}
+          {language && (
+            <Link
+              href={language.href}
+              lang={language.lang}
+              hrefLang={language.lang}
+              onClick={(event) => {
+                close();
+                language.onClick(event);
+              }}
+              className="block border-b border-l-2 border-b-line-hairline border-l-transparent px-4 py-3 label-mono text-mute-400 transition-fast hover:text-bone-100 sm:hidden"
+            >
+              {language.name}
+            </Link>
           )}
           {onThemeClick && (
             <button
