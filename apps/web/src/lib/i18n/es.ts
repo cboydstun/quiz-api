@@ -507,6 +507,19 @@ export const ES = {
   "Skip transmission": "Saltar transmisión",
   "Terrain profile for {place}": "Perfil del terreno: {place}",
 
+  // Shared scores
+  "Free Part 107 practice for the FAA remote pilot certificate. Every answer explained, no account needed to start.":
+    "Práctica gratis de la Parte 107 para el certificado de piloto remoto de la FAA. Cada respuesta explicada, sin crear una cuenta.",
+  "One trail a day, the same route for every operator. No account required.":
+    "Una ruta al día, la misma para todos. No necesita una cuenta.",
+  "Real Part 107 questions, every answer explained. No account required.":
+    "Preguntas de la Parte 107, con cada respuesta explicada. No necesita una cuenta.",
+  "Take the Exam": "Hacer el examen",
+  "Take a Run": "Practicar",
+  Result: "Resultado",
+  "Free Part 107 Practice": "Práctica Parte 107 gratis",
+  "No Account Needed": "Sin crear una cuenta",
+
   // Study materials
   "FAA remote pilot study guide":
     "Guía de estudio para pilotos remotos de la FAA",

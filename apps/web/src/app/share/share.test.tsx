@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+import SpanishSharePage from "../es/share/[card]/page";
 import SharePage, { generateMetadata } from "./[card]/page";
 
 const props = (card: string) => ({ params: Promise.resolve({ card }) });
@@ -66,6 +67,15 @@ describe("the shared score page", () => {
     expect(
       screen.getByRole("link", { name: "Fly Today's Trail" }),
     ).toHaveAttribute("href", "/trail");
+  });
+
+  it("is all in Spanish under /es, and leads on in Spanish", async () => {
+    render(await SpanishSharePage(props("quiz-8-10-hard-weather-sources")));
+    expect(screen.getByText("Fuentes meteorológicas")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Practicar" })).toHaveAttribute(
+      "href",
+      "/es/quiz?domain=Weather%20sources",
+    );
   });
 
   it("404s an impossible score", async () => {

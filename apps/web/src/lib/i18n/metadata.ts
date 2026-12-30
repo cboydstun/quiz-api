@@ -21,6 +21,7 @@ export function linkPreview({
   type?: "website" | "article";
   locale?: Locale;
 }): Pick<Metadata, "openGraph" | "twitter"> {
+  const picture = locale === "es" ? "/es/opengraph-image" : "/opengraph-image";
   return {
     openGraph: {
       type,
@@ -29,13 +30,13 @@ export function linkPreview({
       title,
       description,
       url,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+      images: [{ url: picture, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/opengraph-image"],
+      images: [picture],
     },
   };
 }

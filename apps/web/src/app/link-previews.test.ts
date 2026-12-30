@@ -20,7 +20,7 @@ it("leaves no page setting its preview by hand", () => {
     );
   expect(byHand.sort()).toEqual([
     "app/layout.tsx",
-    "app/share/[card]/page.tsx",
     "lib/i18n/metadata.ts",
+    "views/ShareView.tsx",
   ]);
 });
