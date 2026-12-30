@@ -1468,5 +1468,725 @@
     "points": 1,
     "domain": "Night operations",
     "explanation": "Position lights are fixed to the airframe: red on the left wingtip, green on the right, white at the tail — so green-right and red-left describes the aircraft's own sides no matter which way it is pointing. What tells you the direction is how they appear from where you stand. Facing an aircraft nose-on, its sides are reversed relative to yours, so you see red on your right and green on your left; watching one recede, the sides agree with yours and you see green on your right. A white light with no colour beside it is the tail, and that is the view of an aircraft going away."
+  },
+  {
+    "prompt": "14 CFR 107.12: Part 107 allows a person without a remote pilot certificate to manipulate the flight controls, but only while a certificated remote pilot in command directly supervises and is able to take over immediately.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.12",
+    "questionText": "A remote pilot in command lets an uncertificated friend fly while the pilot walks to a vehicle out of reach of the controls. Is this allowed under part 107?",
+    "answers": [
+      "No, because the remote pilot in command must be able to immediately take direct control",
+      "Yes, because the friend is still under the general supervision of a certificated remote pilot",
+      "Yes, provided the friend stays below 100 feet AGL",
+      "No, because only certificated pilots may ever touch the controls"
+    ],
+    "correctAnswer": "No, because the remote pilot in command must be able to immediately take direct control",
+    "hint": "Supervision has two halves: being in charge, and being able to act.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.12 permits an uncertificated person to fly only under direct supervision by a remote pilot in command who can immediately take direct control. Walking out of reach of the controls breaks the second condition even though someone is still nominally in charge."
+  },
+  {
+    "prompt": "14 CFR 107.7: A remote pilot exercising the privileges of the certificate must have certain documents physically available, not merely on file with the FAA.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.7",
+    "questionText": "What must a remote pilot in command have in their physical possession while operating under part 107?",
+    "answers": [
+      "The remote pilot certificate and identification",
+      "The knowledge test report and a government photo",
+      "A printed copy of 14 CFR part 107",
+      "The aircraft's purchase receipt and flight log"
+    ],
+    "correctAnswer": "The remote pilot certificate and identification",
+    "hint": "Two items: one proves you are certificated, the other proves you are you.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.7(a)(1) requires the remote pilot certificate with a small UAS rating and identification to be in the pilot's physical possession and readily accessible. The test report is used to apply for the certificate and does not stand in for it."
+  },
+  {
+    "prompt": "14 CFR 107.7: The rule lists who may ask to see a remote pilot certificate and identification. The list is wider than the FAA alone.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.7",
+    "questionText": "Besides the FAA, who may require a remote pilot to present their certificate and identification for inspection?",
+    "answers": [
+      "The NTSB, the TSA, and any federal, state, or local law enforcement officer",
+      "Only federal law enforcement officers holding a warrant",
+      "The owner of any property the aircraft flies over, if they ask during the flight",
+      "Only the air traffic control facility for that airspace"
+    ],
+    "correctAnswer": "The NTSB, the TSA, and any federal, state, or local law enforcement officer",
+    "hint": "Think of two federal transportation bodies, and police at every level.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.7(a)(2) names the Administrator, authorized representatives of the NTSB and TSA, and any federal, state, or local law enforcement officer. A local police officer's request therefore carries the same obligation as an FAA inspector's."
+  },
+  {
+    "prompt": "14 CFR 107.9: A report is triggered by property damage unless the repair cost, or in a total loss the fair market value, stays at or below a set amount.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.9",
+    "questionText": "A small unmanned aircraft destroys a garden ornament with a fair market value of $300. An exact replacement would cost $700. No one is hurt. Must this be reported to the FAA?",
+    "answers": [
+      "No, because in a total loss the fair market value is what counts",
+      "Yes, because the cost of an exact replacement is more than $500",
+      "Yes, because any total loss must be reported",
+      "No, because only injuries ever need to be reported"
+    ],
+    "correctAnswer": "No, because in a total loss the fair market value is what counts",
+    "hint": "The rule treats something that can be repaired differently from something that is gone.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.9(b) excuses a report if repair costs do not exceed $500, or, when the property is a total loss, if its fair market value does not exceed $500. Replacement cost is not one of the tests, so the $300 value settles it."
+  },
+  {
+    "prompt": "14 CFR 107.13: Part 107 points to the general operating rules for registration, and part 48 sets out the exceptions.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.13",
+    "questionText": "A 0.4-pound drone is flown under part 107 to photograph a house for sale. Must it be registered?",
+    "answers": [
+      "Yes, because the weight exception does not cover part 107 flights",
+      "No, because it weighs less than 0.55 pounds",
+      "No, because registration applies only to aircraft weighing 55 pounds or more",
+      "Yes, but only if it carries a camera"
+    ],
+    "correctAnswer": "Yes, because the weight exception does not cover part 107 flights",
+    "hint": "The weight exception belongs to a different kind of flying.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "The exception for aircraft weighing 0.55 pounds or less covers only aircraft flown exclusively as limited recreational operations. That exception is in 48.15(b). A flight under part 107 falls outside it, so the weight makes no difference."
+  },
+  {
+    "prompt": "14 CFR 107.17: The medical condition rule is not limited to the person holding the controls.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.17",
+    "questionText": "A visual observer knows they have a condition that would interfere with safe operation. What does 14 CFR 107.17 require?",
+    "answers": [
+      "The person may not serve as visual observer for the operation",
+      "The person may serve if the remote pilot accepts responsibility",
+      "The person may serve after obtaining a third-class medical certificate",
+      "The person may serve, because the rule covers only the remote pilot"
+    ],
+    "correctAnswer": "The person may not serve as visual observer for the operation",
+    "hint": "Look at who the rule names: it covers the whole crew.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.17 applies to the person flying, the remote pilot in command, the visual observer, and any direct participant. There is no provision for the remote pilot to accept the risk on someone else's behalf. Part 107 does not use medical certificates; it relies on each person to judge themselves."
+  },
+  {
+    "prompt": "14 CFR 107.19: Every operation must have one person who holds final authority. The rule also says when that person has to be named.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.19",
+    "questionText": "When must the remote pilot in command be designated?",
+    "answers": [
+      "Before or during the flight",
+      "Only after the aircraft has landed",
+      "At least 24 hours before the flight",
+      "Only if more than one certificated pilot is present"
+    ],
+    "correctAnswer": "Before or during the flight",
+    "hint": "The rule leaves room for the role to be handed over once airborne.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.19(a) requires a remote pilot in command to be designated before or during the flight. Allowing it during the flight is what lets one certificated pilot hand the role to another without landing."
+  },
+  {
+    "prompt": "14 CFR 107.23: Dropping an object from a small unmanned aircraft is addressed by the hazardous operation rule.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.23",
+    "questionText": "Under 14 CFR 107.23, when may an object be dropped from a small unmanned aircraft?",
+    "answers": [
+      "When doing so does not create an undue hazard to persons or property",
+      "Never, because dropping any object is prohibited",
+      "Only when the object weighs less than 0.55 pounds and is not made of metal",
+      "Only with prior authorization from air traffic control"
+    ],
+    "correctAnswer": "When doing so does not create an undue hazard to persons or property",
+    "hint": "The rule limits how it is done, not whether it is done.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.23(b) prohibits dropping an object in a manner that creates an undue hazard to persons or property. It is a limit on the hazard, not a ban on the act, and it sets no weight threshold. Hazardous material is barred separately by 107.36."
+  },
+  {
+    "prompt": "14 CFR 107.25: Operating from something that is itself moving is restricted, and the restriction depends on what that something is.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.25",
+    "questionText": "May a remote pilot operate a small unmanned aircraft while riding in a moving airplane, without a waiver?",
+    "answers": [
+      "No, operating from a moving aircraft is prohibited",
+      "Yes, if the area below is sparsely populated",
+      "Yes, if the airplane stays below 400 feet AGL",
+      "No, unless the airplane's pilot gives permission"
+    ],
+    "correctAnswer": "No, operating from a moving aircraft is prohibited",
+    "hint": "The sparsely populated exception covers land and water vehicles.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.25(a) prohibits operation from a moving aircraft outright. The sparsely populated area exception in paragraph (b) applies only to moving land or water-borne vehicles. Section 107.25 can be waived under 107.205(a), except to carry another person's property for hire."
+  },
+  {
+    "prompt": "14 CFR 107.33: When a visual observer is used, the whole crew takes on duties that they must coordinate.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.33",
+    "questionText": "A crew uses a visual observer. Which duty must the remote pilot, the person flying, and the observer coordinate to perform?",
+    "answers": [
+      "Scanning the airspace for collision hazards and tracking the aircraft by direct observation",
+      "Recording the flight on video for later review by the FAA",
+      "Relaying the aircraft's position to air traffic control and logging each report in writing",
+      "Taking turns at the controls so that no one becomes fatigued"
+    ],
+    "correctAnswer": "Scanning the airspace for collision hazards and tracking the aircraft by direct observation",
+    "hint": "Two tasks, and both are done by looking.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.33(c) requires the crew to coordinate to scan the airspace for potential collision hazards and to maintain awareness of the aircraft's position through direct visual observation. A telemetry display does not satisfy the second part."
+  },
+  {
+    "prompt": "14 CFR 107.35: The one-aircraft limit names several crew roles.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.35",
+    "questionText": "Two pilots are each flying one small unmanned aircraft. Can one person act as visual observer for both flights at the same time, without a waiver?",
+    "answers": [
+      "No, a visual observer may serve only one unmanned aircraft at a time",
+      "Yes, because the limit applies only to the person at the controls",
+      "Yes, if both aircraft stay within 400 feet of the observer",
+      "No, unless both pilots work for the same company"
+    ],
+    "correctAnswer": "No, a visual observer may serve only one unmanned aircraft at a time",
+    "hint": "Check which roles the one-aircraft limit covers.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.35 applies to anyone manipulating the controls, acting as remote pilot in command, or acting as visual observer. Section 107.35 is on the list of rules that can be waived under 107.205."
+  },
+  {
+    "prompt": "14 CFR 107.37: Yielding the right of way is defined in the rule itself, including where a small unmanned aircraft may not go.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.37",
+    "questionText": "While yielding to another aircraft, what may a small unmanned aircraft not do unless well clear?",
+    "answers": [
+      "Pass over, under, or ahead of it",
+      "Descend below 200 feet AGL",
+      "Hover, land, or return to its launch point",
+      "Turn to the right of its present course"
+    ],
+    "correctAnswer": "Pass over, under, or ahead of it",
+    "hint": "Three positions relative to the other aircraft.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.37(a) says yielding means giving way and not passing over, under, or ahead of the other aircraft unless well clear. The rule does not restrict descending, landing, or turning as such."
+  },
+  {
+    "prompt": "14 CFR 107.39: Flight over a person is prohibited unless an exception applies. One exception depends on what is between the person and the aircraft.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.39",
+    "questionText": "Without using an operations-over-people category or a waiver, over which of these people may a small unmanned aircraft be flown?",
+    "answers": [
+      "A person inside a parked car that offers reasonable protection",
+      "A cyclist wearing a helmet while riding on a public road",
+      "A spectator who has given verbal consent",
+      "A person inside a car moving slowly in traffic"
+    ],
+    "correctAnswer": "A person inside a parked car that offers reasonable protection",
+    "hint": "The exception needs protection overhead and something that is not moving.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.39(b) covers people under a covered structure or inside a stationary vehicle that can provide reasonable protection. A moving vehicle falls under 107.145 instead. Neither consent nor a helmet is an exception."
+  },
+  {
+    "prompt": "14 CFR 107.39: One exception to the ban on flight over people turns on a person's role in the operation.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.39",
+    "questionText": "Which person counts as directly participating in the operation, so that the aircraft may fly over them?",
+    "answers": [
+      "The visual observer assigned to the flight",
+      "A client watching the flight they paid for",
+      "A bystander who agreed to be filmed",
+      "A property owner who gave permission to launch"
+    ],
+    "correctAnswer": "The visual observer assigned to the flight",
+    "hint": "Ask who has a job that the safety of the flight depends on.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.39(a) excepts people directly participating in the operation of the aircraft, which covers crew such as the remote pilot, the person at the controls, and the visual observer. Part 107 does not define the term further. Paying for, watching, or allowing a flight is not taking part in operating it."
+  },
+  {
+    "prompt": "14 CFR 107.41: The authorization rule names Class B, C, and D airspace, and also one specific kind of Class E airspace.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.41",
+    "questionText": "In which Class E airspace does a remote pilot need prior ATC authorization?",
+    "answers": [
+      "The surface area of Class E airspace designated for an airport",
+      "All Class E airspace, at any altitude",
+      "Class E airspace that begins at 700 or 1,200 feet AGL near an airport",
+      "Class E airspace above 10,000 feet MSL"
+    ],
+    "correctAnswer": "The surface area of Class E airspace designated for an airport",
+    "hint": "The word to look for is where the airspace starts.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.41 requires authorization within the lateral boundaries of the surface area of Class E airspace designated for an airport. Class E that begins at 700 or 1,200 feet AGL lies above a normal part 107 flight and is not included."
+  },
+  {
+    "prompt": "14 CFR 107.45: Flight in a prohibited or restricted area needs permission from a specific body.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.45",
+    "questionText": "Whose permission is needed to operate a small unmanned aircraft in a restricted area?",
+    "answers": [
+      "The using or controlling agency",
+      "The nearest airport manager",
+      "The owner of the land beneath it",
+      "Any FAA Flight Standards office"
+    ],
+    "correctAnswer": "The using or controlling agency",
+    "hint": "The rule names the body that uses the area or controls it.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.45 requires permission from the using or controlling agency, as appropriate. Permission from the landowner, an airport manager, or an FAA office that is neither the using nor the controlling agency does not satisfy the rule."
+  },
+  {
+    "prompt": "14 CFR 107.49: Preflight duties include anything the aircraft is carrying.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.49",
+    "questionText": "A remote pilot attaches a new camera to a small unmanned aircraft. What does the preflight rule require of that attachment?",
+    "answers": [
+      "That it is secure and does not adversely affect flight characteristics or control",
+      "That it was made by the aircraft's manufacturer",
+      "That it weighs less than half the aircraft's empty weight",
+      "That it is listed on the aircraft's registration certificate and approved by the FAA"
+    ],
+    "correctAnswer": "That it is secure and does not adversely affect flight characteristics or control",
+    "hint": "The rule cares about two things: whether it stays on, and how the aircraft flies with it.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.49(e) requires any attached or carried object to be secure and not to adversely affect flight characteristics or controllability. It does not restrict brands or set a weight ratio, though total weight must still be less than 55 pounds."
+  },
+  {
+    "prompt": "14 CFR 107.49: The remote pilot in command has a duty to brief others before flight.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.49",
+    "questionText": "Who must the remote pilot in command brief before flight on emergency procedures, roles, and hazards?",
+    "answers": [
+      "Everyone directly participating in the operation",
+      "Everyone within 400 feet of the launch point",
+      "Only the person manipulating the controls",
+      "The nearest air traffic control facility"
+    ],
+    "correctAnswer": "Everyone directly participating in the operation",
+    "hint": "The briefing goes to people with a role, not to people nearby.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.49(b) requires all persons directly participating to be informed about operating conditions, emergency and contingency procedures, roles and responsibilities, and potential hazards. That is wider than the person flying and narrower than every bystander."
+  },
+  {
+    "prompt": "14 CFR 107.52: Crewed aircraft use transponders to be seen by radar and by other aircraft. Part 107 treats them differently for small unmanned aircraft.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.52",
+    "questionText": "May a small unmanned aircraft be operated under part 107 with its transponder turned on?",
+    "answers": [
+      "No, unless the Administrator authorizes it",
+      "Yes, and it is required in Class B airspace",
+      "Yes, whenever it flies above 200 feet AGL",
+      "No, and no authorization is available"
+    ],
+    "correctAnswer": "No, unless the Administrator authorizes it",
+    "hint": "The default for part 107 is off.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.52 prohibits operating with a transponder on unless otherwise authorized by the Administrator. The rule makes no exception for a class of airspace or an altitude."
+  },
+  {
+    "prompt": "14 CFR 107.53: ADS-B Out broadcasts an aircraft's position to controllers and other aircraft.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.53",
+    "questionText": "What does part 107 say about ADS-B Out on a small unmanned aircraft?",
+    "answers": [
+      "It may not be used in transmit mode unless the Administrator authorizes it",
+      "It must transmit at all times in controlled airspace",
+      "It may replace remote identification equipment",
+      "It must transmit whenever the aircraft flies at night or during civil twilight"
+    ],
+    "correctAnswer": "It may not be used in transmit mode unless the Administrator authorizes it",
+    "hint": "The restriction is on transmitting.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.53 prohibits operating with ADS-B Out in transmit mode unless authorized. It cannot replace remote identification either: 89.125 says ADS-B Out equipment cannot be used to comply with that rule. Receiving ADS-B signals is not restricted by this section."
+  },
+  {
+    "prompt": "14 CFR 107.57: A drug conviction can affect a remote pilot certificate even when it has nothing to do with flying.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.57",
+    "questionText": "A person is convicted of violating a state law on possession of narcotic drugs. How may this affect an application for a remote pilot certificate?",
+    "answers": [
+      "It may be denied for up to 1 year after the date of final conviction",
+      "It is unaffected unless the offense involved an aircraft",
+      "It is denied permanently",
+      "It may be denied for up to 90 days after the date of the arrest or charge"
+    ],
+    "correctAnswer": "It may be denied for up to 1 year after the date of final conviction",
+    "hint": "The period is counted from the final conviction.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.57(a) makes such a conviction, under federal or state law, grounds to deny an application for up to 1 year after final conviction, or to suspend or revoke an existing certificate. The rule does not require any link to aviation."
+  },
+  {
+    "prompt": "14 CFR 107.59: A law enforcement officer may, in the circumstances described in 91.17(c), ask a crewmember to take an alcohol test.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.59",
+    "questionText": "A certificated remote pilot refuses an alcohol test requested by a law enforcement officer under 14 CFR 91.17(c). What may the FAA do?",
+    "answers": [
+      "Suspend or revoke the remote pilot certificate",
+      "Issue a warning only, because no test result exists",
+      "Require the pilot to retake the initial knowledge test within 14 days",
+      "Nothing, because part 107 pilots are exempt from alcohol testing"
+    ],
+    "correctAnswer": "Suspend or revoke the remote pilot certificate",
+    "hint": "Refusing is treated as an offense in its own right.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.59 makes the refusal itself grounds for suspension or revocation, or for denying an application for up to 1 year. Without that, declining the test would be a way to avoid the consequences of failing it."
+  },
+  {
+    "prompt": "14 CFR 107.61: Eligibility for a remote pilot certificate includes a language requirement, with one stated exception.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.61",
+    "questionText": "An applicant cannot meet part of the English language requirement because of a medical condition. What may the FAA do?",
+    "answers": [
+      "Place operating limitations on the certificate as needed for safe operation",
+      "Refuse the application, because no exception exists",
+      "Waive the aeronautical knowledge test",
+      "Issue a certificate that is valid only for recreational flying in Class G airspace"
+    ],
+    "correctAnswer": "Place operating limitations on the certificate as needed for safe operation",
+    "hint": "The rule allows for medical reasons by adjusting what the certificate permits.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.61(b) requires an applicant to read, speak, write, and understand English, and lets the FAA place operating limitations on the certificate when a medical reason prevents one of these. The knowledge requirement in 107.61(d) still applies."
+  },
+  {
+    "prompt": "14 CFR 107.61: Pilots who already hold a part 61 certificate have a second way to demonstrate aeronautical knowledge.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.61",
+    "questionText": "Which person may obtain a remote pilot certificate by completing training instead of passing the initial knowledge test?",
+    "answers": [
+      "A private pilot who meets the flight review requirements",
+      "A student pilot who has flown solo",
+      "Any person over 21 with a driver's license",
+      "A private pilot whose flight review has lapsed"
+    ],
+    "correctAnswer": "A private pilot who meets the flight review requirements",
+    "hint": "Two conditions: the right kind of certificate, and current.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.61(d)(2) offers the training route to holders of a part 61 pilot certificate, other than a student certificate, who meet the flight review requirements of 61.56. Missing either condition means taking the initial knowledge test."
+  },
+  {
+    "prompt": "14 CFR 107.64: A temporary certificate lets a new remote pilot operate while the permanent one is processed.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.64",
+    "questionText": "For how long may a temporary remote pilot certificate be issued?",
+    "answers": [
+      "Up to 120 calendar days",
+      "Up to 30 calendar days",
+      "Up to 60 calendar days",
+      "Up to 24 calendar months"
+    ],
+    "correctAnswer": "Up to 120 calendar days",
+    "hint": "It is about four months.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.64(a) provides for a temporary certificate of up to 120 calendar days. It ends earlier if the permanent certificate arrives, or if the FAA gives notice that the certificate is denied or revoked."
+  },
+  {
+    "prompt": "14 CFR 107.67: Identification for a knowledge test must show a photograph, signature, date of birth, and permanent mailing address.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.67",
+    "questionText": "A knowledge test applicant's permanent mailing address is a post office box. What else must the applicant provide?",
+    "answers": [
+      "A current residential address",
+      "A second form of photo identification",
+      "A letter from the local postmaster",
+      "A notarized copy of a birth certificate"
+    ],
+    "correctAnswer": "A current residential address",
+    "hint": "A post office box is not where a person lives.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.67(b)(4) requires a permanent mailing address and, if that is a post office box, a current residential address as well. The identification must also show a photograph, a signature, and a date of birth."
+  },
+  {
+    "prompt": "14 CFR 107.69: The rule on cheating covers copying a test, giving or receiving help, and taking a test for someone else.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.69",
+    "questionText": "The FAA finds that an applicant received help from another person during a knowledge test. What is the consequence?",
+    "answers": [
+      "No FAA certificate, rating, or test may be applied for until 1 year after the act",
+      "The applicant may retest after 14 calendar days, as with any other unsuccessful attempt",
+      "The applicant is barred from FAA tests for life",
+      "Only the score is canceled, with no waiting period"
+    ],
+    "correctAnswer": "No FAA certificate, rating, or test may be applied for until 1 year after the act",
+    "hint": "This lasts much longer than the wait after an ordinary failed test.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.69(b) bars the applicant for 1 year after the act from applying for any certificate, rating, or authorization, and from applying for or taking any test, under this chapter. The 14-day wait in 107.71 is for people who simply failed. Certificates already held may also be suspended or revoked."
+  },
+  {
+    "prompt": "14 CFR 107.71: Failing the knowledge test does not end an application, but there is a waiting period.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.71",
+    "questionText": "An applicant fails the initial aeronautical knowledge test. When may they apply to take it again?",
+    "answers": [
+      "After 14 calendar days",
+      "The next business day",
+      "After 30 calendar days",
+      "After 1 year"
+    ],
+    "correctAnswer": "After 14 calendar days",
+    "hint": "The wait is counted in calendar days, and it is about two weeks.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.71 says an applicant who fails may not reapply for 14 calendar days after failing. The 1-year bar in 107.69 applies to cheating, not to failing. The rule sets no limit on how many times a person may try again."
+  },
+  {
+    "prompt": "14 CFR 107.77: A certificate holder who moves has a limited time to tell the FAA.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.77",
+    "questionText": "A remote pilot changes their permanent mailing address and does not notify the FAA. For how long may they keep exercising the privileges of the certificate?",
+    "answers": [
+      "30 days from the date of the change",
+      "10 days from the date of the change",
+      "14 days from the date of the change",
+      "Until the certificate's next 24-month training is due"
+    ],
+    "correctAnswer": "30 days from the date of the change",
+    "hint": "About one month.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.77(c) allows 30 days, after which the holder may not exercise the certificate's privileges until the FAA has been notified. Do not confuse this with aircraft registration details, which must be updated within 14 calendar days under 48.115."
+  },
+  {
+    "prompt": "14 CFR 107.110: Category 1 is the lightest of the four operations-over-people categories. It has a weight limit and one physical requirement.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.110",
+    "questionText": "Which aircraft may be used for a Category 1 operation over people?",
+    "answers": [
+      "One weighing 0.55 pounds or less with no exposed rotating parts that would lacerate skin",
+      "One weighing 0.55 pounds or less at takeoff, whether or not its propellers are exposed",
+      "One weighing under 55 pounds that carries an FAA-issued Category 1 label",
+      "One weighing 1 pound or less with an airworthiness certificate"
+    ],
+    "correctAnswer": "One weighing 0.55 pounds or less with no exposed rotating parts that would lacerate skin",
+    "hint": "Weight alone is not enough.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.110(a) sets two conditions: 0.55 pounds or less including everything attached, and no exposed rotating parts that would lacerate human skin on impact. A light drone with bare propellers can meet the first and still fail the second."
+  },
+  {
+    "prompt": "14 CFR 107.110: Crowds outdoors get extra protection, even from the lightest aircraft.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.110",
+    "questionText": "What is required for a Category 1 aircraft to make a sustained flight over an open-air assembly of people?",
+    "answers": [
+      "The aircraft must broadcast remote identification, built in or by a module",
+      "The aircraft must stay above 200 feet AGL and clear of the stage or field",
+      "The event organizer must sign a waiver",
+      "Nothing more, because Category 1 has no further limits"
+    ],
+    "correctAnswer": "The aircraft must broadcast remote identification, built in or by a module",
+    "hint": "The rule points to 14 CFR part 89.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.110(b) prohibits sustained flight over open-air assemblies unless the operation meets 89.110 or 89.115(a), the standard remote identification and broadcast module options. The same condition applies in Categories 2 and 4. Category 3 may not be flown over such assemblies at all."
+  },
+  {
+    "prompt": "14 CFR 107.120: Categories 2 and 3 are separated by how severe an injury the aircraft could cause, expressed as energy transferred by a rigid object.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.120",
+    "questionText": "What injury threshold must an aircraft stay below to be eligible for Category 2 operations?",
+    "answers": [
+      "The injury caused by a transfer of 11 foot-pounds of kinetic energy",
+      "The injury caused by a transfer of 25 foot-pounds of kinetic energy",
+      "The injury caused by a transfer of 55 foot-pounds of kinetic energy",
+      "Any injury at all, however minor"
+    ],
+    "correctAnswer": "The injury caused by a transfer of 11 foot-pounds of kinetic energy",
+    "hint": "Category 2 uses the lower of the two energy figures in the rule.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.120(a)(1) sets 11 foot-pounds for Category 2, and 107.130(a)(1) sets 25 foot-pounds for Category 3. The higher figure means a potentially more severe injury, which is why Category 3 has tighter limits on where it may be flown."
+  },
+  {
+    "prompt": "14 CFR 107.125: Category 3 aircraft may cause a more severe injury than Category 2 aircraft, so they face tighter operating limits.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.125",
+    "questionText": "Without a waiver, may an aircraft flown under Category 3 be operated over an open-air assembly of people?",
+    "answers": [
+      "No, Category 3 operations over open-air assemblies are prohibited",
+      "Yes, if it broadcasts remote identification",
+      "Yes, if it only passes over briefly",
+      "No, unless every person present has been given notice of the flight"
+    ],
+    "correctAnswer": "No, Category 3 operations over open-air assemblies are prohibited",
+    "hint": "Of the four categories, this one is the strictest about crowds.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.125(b) prohibits it with no exception for remote identification, brief transit, or notice. In Categories 1, 2, and 4, sustained flight over an assembly is allowed if remote identification is broadcast. Notice matters for closed- or restricted-access sites, which is a separate condition."
+  },
+  {
+    "prompt": "14 CFR 107.125: A Category 3 aircraft may be flown over people at certain sites if those people have been told.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.125",
+    "questionText": "A Category 3 aircraft will make a sustained flight over workers at a fenced construction site with controlled entry. What does part 107 require?",
+    "answers": [
+      "Everyone inside the site must be on notice that an aircraft may fly over them",
+      "Every worker must sign a liability waiver",
+      "The site must be at least 400 feet from any road, building, or person not involved",
+      "Every worker must hold a remote pilot certificate"
+    ],
+    "correctAnswer": "Everyone inside the site must be on notice that an aircraft may fly over them",
+    "hint": "It is about what the people inside have been told.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.125(c)(1) allows flight within or over a closed- or restricted-access site if everyone in it is on notice that a small unmanned aircraft may fly over them. Notice is not the same as written consent, and the rule sets no distance from roads."
+  },
+  {
+    "prompt": "14 CFR 107.135: Aircraft eligible for Category 2 or 3 operations must carry a label saying so.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.135",
+    "questionText": "A remote pilot finds that the Category 2 label on their aircraft has worn off. What must they do before flying over people?",
+    "answers": [
+      "Put a correct, legible label in English on the aircraft",
+      "Return the aircraft to the manufacturer for a new label",
+      "Apply to the FAA for a replacement declaration of compliance",
+      "Nothing, provided they carry the original packaging"
+    ],
+    "correctAnswer": "Put a correct, legible label in English on the aircraft",
+    "hint": "The rule puts this job on the remote pilot.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.135 has the remote pilot in command relabel the aircraft before operating over people. The label must be in English, legible, prominent, and stay on for the operation, and it must state the category the aircraft actually qualifies for."
+  },
+  {
+    "prompt": "14 CFR 107.140: Category 4 works differently from the other three categories: eligibility comes from FAA certification of the aircraft.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.140",
+    "questionText": "What must an aircraft have to be eligible for Category 4 operations over people?",
+    "answers": [
+      "An airworthiness certificate issued under part 21",
+      "A takeoff weight of 0.55 pounds or less",
+      "A label showing it stays below 25 foot-pounds",
+      "A certificate of waiver issued under 107.200"
+    ],
+    "correctAnswer": "An airworthiness certificate issued under part 21",
+    "hint": "Eligibility here comes from the FAA certifying the aircraft, not from its weight or a label.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.140(b)(1) requires an airworthiness certificate issued under part 21. The aircraft must also be operated within the limitations in its approved Flight Manual or as otherwise specified by the Administrator, and those limitations must not prohibit flight over people."
+  },
+  {
+    "prompt": "14 CFR 107.145: People inside moving vehicles are covered by their own rule. For Categories 1, 2, and 3 there are two ways to comply.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.145",
+    "questionText": "A Category 2 aircraft must cross a public road with moving traffic. No closed site is involved. What does part 107 require?",
+    "answers": [
+      "It must not maintain sustained flight over the moving vehicles",
+      "It must hold an airworthiness certificate",
+      "It must cross above 400 feet AGL",
+      "It must wait at the roadside until police or ATC have stopped the traffic"
+    ],
+    "correctAnswer": "It must not maintain sustained flight over the moving vehicles",
+    "hint": "Crossing is different from staying overhead.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.145(b) requires a Category 1, 2, or 3 aircraft either to stay within a closed- or restricted-access site where people are on notice, or not to maintain sustained flight over moving vehicles. On a public road only the second is available, so the aircraft may cross but not linger or follow."
+  },
+  {
+    "prompt": "14 CFR 107.200: A certificate of waiver allows a departure from a named rule. It does not remove the pilot's other obligations.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.200",
+    "questionText": "A remote pilot holds a certificate of waiver for one part 107 rule. Which statement is correct?",
+    "answers": [
+      "The pilot must comply with every condition and limitation in the waiver",
+      "The pilot may disregard all of part 107 during that operation",
+      "The pilot may extend the waiver to similar rules if the risk is lower",
+      "The pilot may ignore the waiver's conditions in good weather"
+    ],
+    "correctAnswer": "The pilot must comply with every condition and limitation in the waiver",
+    "hint": "A waiver gives permission, and comes with its own terms.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.200(d) lets the holder deviate only to the extent specified in the certificate and requires compliance with its conditions and limitations. Every part 107 rule that is not waived still applies in full."
+  },
+  {
+    "prompt": "14 CFR 107.205: Section 107.205 lists the rules that can be waived, and for some of them it says what a waiver will not be issued for.\n\nSource: https://www.ecfr.gov/current/title-14/section-107.205",
+    "questionText": "A company wants a waiver of the visual line of sight rule so it can deliver customers' packages for a fee. What does 14 CFR 107.205 say?",
+    "answers": [
+      "No waiver of that rule will be issued for carrying another's property for hire",
+      "The waiver is available if each package weighs under 5 pounds",
+      "The waiver is granted automatically once the company has registered its aircraft",
+      "Visual line of sight can never be waived for any purpose"
+    ],
+    "correctAnswer": "No waiver of that rule will be issued for carrying another's property for hire",
+    "hint": "The rule can be waived, but not for this purpose.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "107.205(c) lists visual line of sight as waivable but excludes carrying another person's property by aircraft for compensation or hire. The same exclusion applies to operating from a moving vehicle or aircraft."
+  },
+  {
+    "prompt": "14 CFR 89.105: Remote identification lets others receive identity and location information broadcast by a drone in flight.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.105",
+    "questionText": "Which is a way to comply with the remote identification rule in 14 CFR part 89?",
+    "answers": [
+      "Fly a standard remote identification aircraft that broadcasts from takeoff to shutdown",
+      "Turn on ADS-B Out before takeoff",
+      "Email the flight plan and the pilot's certificate number to the FAA before each flight",
+      "Paint the pilot's phone number on the aircraft"
+    ],
+    "correctAnswer": "Fly a standard remote identification aircraft that broadcasts from takeoff to shutdown",
+    "hint": "The information has to be broadcast by equipment made for the purpose.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.105 requires an operation to meet 89.110, a standard remote identification aircraft, or 89.115, a broadcast module or flight within an FAA-recognized identification area. ADS-B Out is specifically ruled out by 89.125."
+  },
+  {
+    "prompt": "14 CFR 89.110: A standard remote identification aircraft must broadcast from takeoff to shutdown. The rule also says what to do if the broadcast stops.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.110",
+    "questionText": "During a flight, a standard remote identification aircraft stops broadcasting its identification. What must the person at the controls do?",
+    "answers": [
+      "Land the aircraft as soon as practicable",
+      "Finish the flight, then report the failure within 10 days",
+      "Climb to 400 feet AGL to restore the signal",
+      "Continue, provided the aircraft stays in sight"
+    ],
+    "correctAnswer": "Land the aircraft as soon as practicable",
+    "hint": "The answer is about ending the flight, without treating it as a crash landing.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.110(a)(2) requires landing as soon as practicable once the message elements are no longer being broadcast. Keeping the aircraft in sight is a separate duty and does not make up for the lost broadcast."
+  },
+  {
+    "prompt": "14 CFR 89.115: An aircraft without built-in remote identification can be fitted with a broadcast module. The rule adds a condition on how it is flown.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.115",
+    "questionText": "An older drone complies with remote identification by using an add-on broadcast module. What must the person flying it be able to do throughout the flight?",
+    "answers": [
+      "See the unmanned aircraft at all times",
+      "Read the broadcast on a second device",
+      "Stay within an FAA-recognized identification area",
+      "Maintain radio contact with air traffic control"
+    ],
+    "correctAnswer": "See the unmanned aircraft at all times",
+    "hint": "An aircraft with a module may not be flown beyond the view of the person at the controls.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.115(a)(2)(ii) requires the person manipulating the controls to be able to see the aircraft at all times. Staying inside an FAA-recognized identification area is the separate option for aircraft with no remote identification equipment at all."
+  },
+  {
+    "prompt": "14 CFR 89.115: Some places are recognized by the FAA for flying aircraft that have no remote identification equipment.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.115",
+    "questionText": "Where may a drone that must be registered, but has no remote identification equipment, be flown without special FAA authorization?",
+    "answers": [
+      "Within an FAA-recognized identification area, with the person flying also inside it",
+      "Anywhere in Class G airspace below 400 feet AGL",
+      "Over any private land with the owner's written permission, below 400 feet AGL there",
+      "Within an FAA-recognized identification area, controlled from anywhere"
+    ],
+    "correctAnswer": "Within an FAA-recognized identification area, with the person flying also inside it",
+    "hint": "The boundary applies to the aircraft and to one other party.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.115(b) requires both the aircraft and the person manipulating the controls to remain within the boundaries of the FAA-recognized identification area, and that person must be able to see the aircraft throughout. Class G airspace gives no exemption."
+  },
+  {
+    "prompt": "14 CFR 89.305: A standard remote identification aircraft broadcasts a set list of message elements.\n\nSource: https://www.ecfr.gov/current/title-14/section-89.305",
+    "questionText": "Which of these does a standard remote identification aircraft broadcast?",
+    "answers": [
+      "The location of the control station",
+      "The remote pilot's name and telephone number",
+      "The aircraft's remaining battery percentage",
+      "The remote pilot's certificate number"
+    ],
+    "correctAnswer": "The location of the control station",
+    "hint": "The message says where things are, not who the person is.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "89.305 lists the aircraft's serial number or session ID, the position and altitude of both the aircraft and the control station, velocity, a time mark, and emergency status. The pilot's name, telephone number, and certificate number are not on the list."
+  },
+  {
+    "prompt": "14 CFR 48.100: Registration under part 48 is not permanent.\n\nSource: https://www.ecfr.gov/current/title-14/section-48.100",
+    "questionText": "How long is a small unmanned aircraft's certificate of registration valid under 14 CFR part 48 before it must be renewed?",
+    "answers": [
+      "3 years",
+      "1 year",
+      "24 calendar months",
+      "5 years"
+    ],
+    "correctAnswer": "3 years",
+    "hint": "It is longer than the interval for recurrent training.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "48.100(c) says a certificate expires 3 years after the date of issue unless renewed. The 24-month figure belongs to the remote pilot's knowledge recency under 107.65, which concerns the person and not the aircraft."
+  },
+  {
+    "prompt": "14 CFR 48.115: The holder of a registration certificate must keep its information accurate.\n\nSource: https://www.ecfr.gov/current/title-14/section-48.115",
+    "questionText": "A remote pilot sells a registered small unmanned aircraft. Within what period must the registration information be updated?",
+    "answers": [
+      "14 calendar days",
+      "24 hours",
+      "10 calendar days",
+      "30 calendar days"
+    ],
+    "correctAnswer": "14 calendar days",
+    "hint": "It is the same number of days as the wait to retake a failed knowledge test.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "48.115(b) requires an update within 14 calendar days of a change in the registration information, or of any event requiring cancellation, including sale, transfer, destruction, or export. The 10-day period belongs to safety event reports under 107.9."
+  },
+  {
+    "prompt": "14 CFR 48.205: A registered small unmanned aircraft must display its unique identifier, usually the registration number.\n\nSource: https://www.ecfr.gov/current/title-14/section-48.205",
+    "questionText": "A small unmanned aircraft uses its registration number as its unique identifier. Where must the number be displayed?",
+    "answers": [
+      "On an external surface of the aircraft, where it is legible",
+      "Inside the battery compartment, if it opens without tools",
+      "On the control station only",
+      "In the aircraft's original packaging"
+    ],
+    "correctAnswer": "On an external surface of the aircraft, where it is legible",
+    "hint": "Someone should be able to read it without opening anything.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "48.205(c) requires the unique identifier to be legibly displayed on an external surface. Paragraph (b) also requires it to be affixed so that it stays on for the whole operation."
+  },
+  {
+    "prompt": "14 CFR 48.25: The owner normally registers a small unmanned aircraft, but there is a minimum age for doing so.\n\nSource: https://www.ecfr.gov/current/title-14/section-48.25",
+    "questionText": "The owner of a small unmanned aircraft is 11 years old. Who must register it?",
+    "answers": [
+      "A person who is at least 13 years of age",
+      "The 11-year-old owner, using their own name",
+      "Only a certificated remote pilot",
+      "No one, because owners under 13 are exempt"
+    ],
+    "correctAnswer": "A person who is at least 13 years of age",
+    "hint": "The minimum age here is lower than for a remote pilot certificate.",
+    "points": 1,
+    "domain": "Regulations",
+    "explanation": "48.25(b) requires registration by the owner in the owner's legal name, unless the owner is under 13, in which case a person at least 13 years of age must register it. The minimum age of 16 applies to the remote pilot certificate."
   }
 ]
