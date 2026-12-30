@@ -20,6 +20,7 @@ import {
   TextField,
 } from "@/components/ds";
 import { messageFrom } from "@/lib/errors";
+import { returnPath } from "@/lib/i18n/locale";
 import { trackEvent } from "@/lib/analytics";
 import type { Role, User } from "@/types";
 
@@ -122,7 +123,7 @@ export default function LoginPage() {
           router.push("/management");
           break;
         case "USER":
-          router.push("/quiz");
+          router.push(returnPath("/quiz"));
           break;
         default:
           setError("Invalid user role");
