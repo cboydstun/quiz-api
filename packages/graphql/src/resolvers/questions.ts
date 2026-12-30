@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { questions, users } from "@quiz/db";
+import { asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { questions, userResponses, users, type Database } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
 import {
   requireAuth,
@@ -39,6 +39,19 @@ function assertAnswerable(answers: string[], correctAnswer: string): void {
   if (!answers.includes(correctAnswer)) {
     throw badInput("The correct answer must be one of the answers");
   }
+}
+
+/** One row per question a user has answered: how it went the last time. */
+function latestResponses(db: Database, userId: string) {
+  return db
+    .selectDistinctOn([userResponses.questionId], {
+      questionId: userResponses.questionId,
+      isCorrect: userResponses.isCorrect,
+    })
+    .from(userResponses)
+    .where(eq(userResponses.userId, userId))
+    .orderBy(userResponses.questionId, desc(userResponses.createdAt))
+    .as("latest");
 }
 
 export const questionResolvers: Resolvers = {
@@ -112,6 +125,43 @@ export const questionResolvers: Resolvers = {
         ...row,
         answers: dealAnswers(row.answers, row.id, run),
       }));
+    },
+
+    missedQuestions: async (_parent, { limit }, context) => {
+      const viewer = await requireAuth(context);
+      const latest = latestResponses(context.db, viewer.id);
+
+      const rows = await context.db
+        .select({
+          id: questions.id,
+          prompt: questions.prompt,
+          questionText: questions.questionText,
+          answers: questions.answers,
+          hint: questions.hint,
+          points: questions.points,
+          domain: questions.domain,
+        })
+        .from(latest)
+        .innerJoin(questions, eq(questions.id, latest.questionId))
+        .where(eq(latest.isCorrect, false))
+        .orderBy(sql`random()`)
+        .limit(clamp(limit ?? DEFAULT_RUN_SIZE, 1, MAX_RUN_SIZE));
+
+      const run = randomUUID();
+      return rows.map((row) => ({
+        ...row,
+        answers: dealAnswers(row.answers, row.id, run),
+      }));
+    },
+
+    missedCount: async (_parent, _args, context): Promise<number> => {
+      const viewer = await requireAuth(context);
+      const latest = latestResponses(context.db, viewer.id);
+      const [row] = await context.db
+        .select({ total: sql<number>`count(*)::int` })
+        .from(latest)
+        .where(eq(latest.isCorrect, false));
+      return row?.total ?? 0;
     },
 
     /**

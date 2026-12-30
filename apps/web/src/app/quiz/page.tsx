@@ -64,6 +64,23 @@ const GET_RUN_QUESTIONS: TypedDocumentNode<
   }
 `;
 
+/** The same shape, drawn from what this account last got wrong. */
+const GET_MISSED_QUESTIONS: TypedDocumentNode<
+  { missedQuestions: QuizQuestion[] | null },
+  { limit: number }
+> = gql`
+  query MissedQuestions($limit: Int) {
+    missedQuestions(limit: $limit) {
+      id
+      prompt
+      questionText
+      answers
+      hint
+      points
+    }
+  }
+`;
+
 const SUBMIT_ANSWER: TypedDocumentNode<SubmitAnswerResult, SubmitAnswerVars> =
   gql`
     mutation SubmitAnswer($questionId: ID!, $selectedAnswer: String!) {
@@ -113,7 +130,16 @@ const SECONDS_PER_QUESTION: Record<Difficulty, number | null> = {
   HARD: 30,
 };
 
+/**
+ * Keyed on the address: `/quiz` and `/quiz?set=missed` are one page to Next,
+ * which keeps its state, so following a link from one to the other mid-run
+ * would leave the answers so far against a different set of questions.
+ */
 export default function QuizPage() {
+  return <QuizRun key={useSearchParams().toString()} />;
+}
+
+function QuizRun() {
   /**
    * ?domain=Weather sources narrows the run. This is what the profile's
    * accuracy bars and the flash-card deck link to: seeing that a domain is
@@ -121,6 +147,8 @@ export default function QuizPage() {
    */
   const searchParams = useSearchParams();
   const domainFilter = searchParams.get("domain");
+  /** ?set=missed, from the profile: only what this account last got wrong. */
+  const missedOnly = searchParams.get("set") === "missed";
 
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
   const [questionCount, setQuestionCount] = useState<QuestionCount>(10);
@@ -145,17 +173,19 @@ export default function QuizPage() {
   const { loading: userLoading, data: userData } = useQuery(GET_CURRENT_USER);
   const currentUser = userData?.me ?? null;
 
-  const {
-    loading: questionsLoading,
-    error: questionsError,
-    data: questionsData,
-    refetch: refetchQuestions,
-  } = useQuery(GET_RUN_QUESTIONS, {
-    variables: {
-      limit: questionCount === "infinite" ? RUN_MAX : questionCount,
-      domain: domainFilter,
-    },
+  const limit = questionCount === "infinite" ? RUN_MAX : questionCount;
+  const sample = useQuery(GET_RUN_QUESTIONS, {
+    variables: { limit, domain: domainFilter },
+    skip: missedOnly,
   });
+  const missed = useQuery(GET_MISSED_QUESTIONS, {
+    variables: { limit },
+    skip: !missedOnly || !currentUser,
+  });
+  const feed = missedOnly ? missed : sample;
+  const served = missedOnly
+    ? missed.data?.missedQuestions
+    : sample.data?.sampleQuestions;
   const [submitAnswer] = useMutation(SUBMIT_ANSWER);
   const [gradeAnswers] = useMutation(GRADE_ANSWERS);
 
@@ -164,10 +194,7 @@ export default function QuizPage() {
   // every run identical. `retrySet` overrides the feed when the user chooses
   // to re-run only what they missed, which needs the same questions rather
   // than a fresh random draw.
-  const questions = useMemo(
-    () => retrySet ?? questionsData?.sampleQuestions ?? [],
-    [retrySet, questionsData],
-  );
+  const questions = useMemo(() => retrySet ?? served ?? [], [retrySet, served]);
 
   const resetTimer = useCallback(() => {
     setTimeRemaining(difficulty ? SECONDS_PER_QUESTION[difficulty] : null);
@@ -299,15 +326,39 @@ export default function QuizPage() {
     advanceQuestion();
   }, [timeRemaining, quizSubmitted, advanceQuestion]);
 
-  if (userLoading || questionsLoading) return <Spinner label="Loading bank" />;
+  if (userLoading || feed.loading) return <Spinner label="Loading bank" />;
 
-  if (questionsError)
+  if (missedOnly && !currentUser)
+    return (
+      <MissedNotice text="Sign in to review the questions you have missed.">
+        <Link
+          href="/login"
+          className={buttonClass({ variant: "signal", size: "md" })}
+        >
+          Sign In
+        </Link>
+      </MissedNotice>
+    );
+
+  if (feed.error)
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <Alert tone="abort">
           Error loading questions. Please try again later.
         </Alert>
       </div>
+    );
+
+  if (missedOnly && questions.length === 0)
+    return (
+      <MissedNotice text="Nothing to review. Every question you have answered, you got right the last time.">
+        <Link
+          href="/quiz"
+          className={buttonClass({ variant: "signal", size: "md" })}
+        >
+          Start a Run
+        </Link>
+      </MissedNotice>
     );
 
   // An empty bank used to render `null`: a blank white page with no
@@ -402,9 +453,9 @@ export default function QuizPage() {
     setRetrySet(null);
     // The variables have not changed, so nothing would refetch on its own and
     // "New Run" would deal the same hand again.
-    refetchQuestions().catch((err) =>
-      console.error("Error loading a new run:", err),
-    );
+    feed
+      .refetch()
+      .catch((err) => console.error("Error loading a new run:", err));
   };
 
   const confirmQuit = () => {
@@ -446,7 +497,7 @@ export default function QuizPage() {
         Run Configuration
       </Label>
       <h1 className="m-0 mb-10 text-2xl font-medium tracking-tight text-bone-100">
-        Configure evaluation run
+        {missedOnly ? "Review your mistakes" : "Configure evaluation run"}
       </h1>
 
       <Panel
@@ -548,8 +599,9 @@ export default function QuizPage() {
           </div>
 
           {/* Not for a retry: its answers were on this screen a minute ago, so
-              the score would claim more than it shows. */}
-          {difficulty && !retrySet && (
+              the score would claim more than it shows. Reviewing mistakes is
+              the same case. */}
+          {difficulty && !retrySet && !missedOnly && (
             <ShareScore
               className="border-b border-line-hairline"
               card={{
@@ -653,7 +705,11 @@ export default function QuizPage() {
           <Label tag="///">
             {currentUser?.username ?? "Guest"} · {difficulty} run ·{" "}
             {questionCount === "infinite" ? "all" : questionCount} items
-            {domainFilter ? ` · ${domainFilter}` : ""}
+            {missedOnly
+              ? " · Mistakes"
+              : domainFilter
+                ? ` · ${domainFilter}`
+                : ""}
           </Label>
           {difficulty && (
             <Status tone={tone} filled>
@@ -769,4 +825,24 @@ export default function QuizPage() {
   if (!difficulty || !questionCount) return renderRunConfiguration();
   if (quizSubmitted) return renderRunComplete();
   return renderQuestion();
+}
+
+function MissedNotice({
+  text,
+  children,
+}: {
+  text: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+      <h1 className="m-0 mb-4 text-2xl font-medium tracking-tight text-bone-100">
+        Review your mistakes
+      </h1>
+      <p className="m-0 mb-8 max-w-[52ch] text-sm leading-normal text-mute-400">
+        {text}
+      </p>
+      {children}
+    </div>
+  );
 }

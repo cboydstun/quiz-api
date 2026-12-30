@@ -12,6 +12,7 @@ import type { Role } from "@/types";
 import {
   Alert,
   Button,
+  buttonClass,
   Label,
   Readout,
   Rule,
@@ -47,6 +48,13 @@ const GET_USER_PROFILE: TypedDocumentNode<GetUserProfileResult> = gql`
         accuracy
       }
     }
+  }
+`;
+
+/** Its own query, so that failing cannot take the record down with it. */
+const GET_MISSED_COUNT: TypedDocumentNode<{ missedCount: number | null }> = gql`
+  query MissedCount {
+    missedCount
   }
 `;
 
@@ -374,6 +382,8 @@ export default function ProfilePage() {
             </div>
           )}
 
+          <ReviewMistakes />
+
           {badges.length > 0 && (
             <>
               <Rule className="my-6" />
@@ -467,5 +477,23 @@ export default function ProfilePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ReviewMistakes() {
+  const { data } = useQuery(GET_MISSED_COUNT);
+  const count = data?.missedCount ?? 0;
+  if (count === 0) return null;
+  return (
+    <Link
+      href="/quiz?set=missed"
+      className={buttonClass({
+        variant: "signal",
+        size: "md",
+        className: "mt-8",
+      })}
+    >
+      Review {count} {count === 1 ? "Mistake" : "Mistakes"}
+    </Link>
   );
 }

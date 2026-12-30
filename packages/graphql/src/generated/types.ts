@@ -336,6 +336,13 @@ export type Query = {
   getGoogleAuthUrl: GoogleAuthUrl;
   getLeaderboard: LeaderboardResponse;
   me?: Maybe<User>;
+  /** How many missedQuestions there are in all. */
+  missedCount: Scalars['Int']['output'];
+  /**
+   * Questions the viewer got wrong the last time they answered them, in random
+   * order. Getting one right takes it off the list. limit is clamped to 1-200.
+   */
+  missedQuestions: Array<RunQuestion>;
   /**
    * The viewer's run on today's trail, or null if they have not flown it.
    *
@@ -394,6 +401,11 @@ export type Query = {
 export type QueryGetLeaderboardArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   period?: InputMaybe<LeaderboardPeriod>;
+};
+
+
+export type QueryMissedQuestionsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -886,6 +898,8 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   getGoogleAuthUrl?: Resolver<ResolversTypes['GoogleAuthUrl'], ParentType, ContextType>;
   getLeaderboard?: Resolver<ResolversTypes['LeaderboardResponse'], ParentType, ContextType, Partial<QueryGetLeaderboardArgs>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
+  missedCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  missedQuestions?: Resolver<Array<ResolversTypes['RunQuestion']>, ParentType, ContextType, Partial<QueryMissedQuestionsArgs>>;
   myTrailRun?: Resolver<Maybe<ResolversTypes['TrailRun']>, ParentType, ContextType>;
   practiceExam?: Resolver<ResolversTypes['PracticeExam'], ParentType, ContextType>;
   publishedQuestions?: Resolver<Array<ResolversTypes['PublishedQuestion']>, ParentType, ContextType, RequireFields<QueryPublishedQuestionsArgs, 'domain'>>;
