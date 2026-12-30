@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  cleanup,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
@@ -550,6 +551,84 @@ describe("QuizPage", () => {
       screen.getByRole("heading", { name: "Part 107 practice test" }),
     ).toHaveFocus();
     expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  describe("a run left in progress", () => {
+    const leaveAtTwo = async (options?: { signedIn?: boolean }) => {
+      const user = userEvent.setup();
+      renderQuiz(gradeStrictly, options);
+      await startEasyQuiz(user);
+      await user.click(screen.getByLabelText("Class B"));
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      cleanup();
+      return user;
+    };
+
+    it("is taken up where it was, and recorded once", async () => {
+      const user = await leaveAtTwo();
+      const recorder = renderQuiz();
+      expect(await screen.findByText(/item 2 of 2/)).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "Resume" }));
+      await user.click(await screen.findByLabelText("Fog"));
+      await user.click(screen.getByRole("button", { name: "Submit Run" }));
+      // Only q1, answered before the page went away, is marked as right.
+      expect(await screen.findByText("1 / 2")).toBeVisible();
+      const sent = recorder.operations.filter(
+        (op) => op.operationName === "SaveRun",
+      );
+      expect(sent).toHaveLength(1);
+      expect(sent[0]!.variables.input).toMatchObject({
+        answers: [
+          { questionId: "q1", selectedAnswer: "Class B" },
+          { questionId: "q2", selectedAnswer: "Fog" },
+        ],
+      });
+
+      cleanup();
+      renderQuiz();
+      await screen.findByRole("button", { name: "EASY" });
+      expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+    });
+
+    it("is not shown to somebody else", async () => {
+      await leaveAtTwo({ signedIn: true });
+      renderQuiz(gradeStrictly, { signedIn: false });
+      await screen.findByRole("button", { name: "EASY" });
+      await waitFor(() =>
+        expect(screen.queryByRole("status")).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole("button", { name: "Resume" })).toBeNull();
+    });
+
+    it("still counts as signed out for somebody who may yet sign up", async () => {
+      const user = await leaveAtTwo({ signedIn: false });
+      renderQuiz(gradeStrictly, { signedIn: false });
+      await user.click(await screen.findByRole("button", { name: "Resume" }));
+      await user.click(await screen.findByLabelText("Fog"));
+      await user.click(screen.getByRole("button", { name: "Submit Run" }));
+      await screen.findByText("1 / 2");
+      expect(readPendingRuns()).toHaveLength(1);
+    });
+  });
+
+  it("gives a new run a new id after one that failed was quit", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    const recorder = renderQuiz(gradeStrictly, {
+      save: () => (attempts++ === 0 ? { data: { saveRun: null } } : saved()),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText(/there was an error submitting your run/i);
+    await user.click(screen.getByRole("button", { name: "Abort" }));
+    await user.click(screen.getByRole("button", { name: "Abort Run" }));
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText("1 / 2");
+    const ids = recorder.operations
+      .filter((op) => op.operationName === "SaveRun")
+      .map((op) => (op.variables.input as { runId: string }).runId);
+    expect(new Set(ids).size).toBe(2);
   });
 
   it("offers the run before the questions are in, and waits for them after", async () => {
