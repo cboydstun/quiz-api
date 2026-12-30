@@ -261,7 +261,9 @@ describe("ProfilePage — behaviour", () => {
     );
     await user.click(screen.getByRole("button", { name: /update password/i }));
 
-    expect(await screen.findByText("Password updated")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Password updated successfully"),
+    ).toBeInTheDocument();
     expect(client.countOf("UpdatePassword")).toBe(1);
   });
 });

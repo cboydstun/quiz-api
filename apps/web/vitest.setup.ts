@@ -12,9 +12,16 @@ export const routerMock = {
   prefetch: vi.fn(),
 };
 
+/** The address pages see. A test of a Spanish page sets it. */
+let pathname = "/";
+
+export function setPathname(value: string): void {
+  pathname = value;
+}
+
 vi.mock("next/navigation", () => ({
   useRouter: () => routerMock,
-  usePathname: () => "/",
+  usePathname: () => pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -48,5 +55,6 @@ afterEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   reducedMotion = false;
+  pathname = "/";
   Object.values(routerMock).forEach((fn) => fn.mockClear());
 });

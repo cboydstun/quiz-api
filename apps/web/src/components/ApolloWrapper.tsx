@@ -1,6 +1,7 @@
 // src/components/ApolloWrapper.tsx
 "use client";
 
+import { localeOf, localePath } from "@/lib/i18n/locale";
 import {
   ApolloClient,
   CombinedGraphQLErrors,
@@ -72,7 +73,10 @@ const errorLink = new ErrorLink(({ error, operation }) => {
           // Somebody resetting a password often has a dead session here.
           // Leaving would lose the link they came with.
           if (window.location.pathname !== "/reset-password") {
-            window.location.href = "/login";
+            window.location.href = localePath(
+              "/login",
+              localeOf(window.location.pathname),
+            );
           }
         }
       }

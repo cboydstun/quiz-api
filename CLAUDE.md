@@ -246,8 +246,8 @@ by the date, and the unique index on `trail_runs` is what enforces the rule.
 
 ### Spanish
 
-`/es`, `/es/quiz`, `/es/exam` and `/es/practice` are the same components as the
-English pages; the address is the only thing that says which language it is
+`/es`, with the quiz, exam, practice, sign-in, registration and profile pages under
+it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 
 - Interface text goes through `t()`, whose keys are the English strings in
@@ -258,6 +258,8 @@ English pages; the address is the only thing that says which language it is
 - Only display is translated. Answers are chosen, stored and graded in English,
   so never pass a `bankText()` result anywhere but the screen.
 - Links go through `path()`, which leaves pages with no Spanish version alone.
+- The server answers in English. `errorText()` translates the reasons listed in
+  `es.ts` word for word and shows the page's own fallback for any other.
 
 ### Provider chain
 

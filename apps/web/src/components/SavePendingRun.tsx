@@ -34,7 +34,7 @@ interface Outcome {
  */
 export function SavePendingRun() {
   const { user } = useAuth();
-  const { t } = useLocale();
+  const { t, path } = useLocale();
   const userId = user?.id;
   const [saveRun] = useMutation(SAVE_RUN);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -131,7 +131,7 @@ export function SavePendingRun() {
           { correct, points },
         )}{" "}
         <Link
-          href="/profile"
+          href={path("/profile")}
           className="whitespace-nowrap underline underline-offset-4 transition-fast hover:text-signal"
         >
           {t("View Record")}
