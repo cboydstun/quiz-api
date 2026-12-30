@@ -4,7 +4,7 @@
 import { localeOf, localePath } from "@/lib/i18n/locale";
 import { forgetRuns } from "@/lib/forget-runs";
 import { reloadPage } from "@/lib/reload";
-import { dropToken, readToken, userIdOf } from "@/lib/token";
+import { dropToken, isSessionRefused, readToken, userIdOf } from "@/lib/token";
 import {
   ApolloClient,
   CombinedGraphQLErrors,
@@ -90,7 +90,7 @@ const errorLink = new ErrorLink(({ error, operation }) => {
       );
     }
     const refused = error.errors.some(({ message }) =>
-      /unauthorized|unauthenticated/i.test(message),
+      isSessionRefused(message),
     );
     if (refused && !isAuthenticating && typeof window !== "undefined") {
       const { sentToken } = operation.getContext() as {

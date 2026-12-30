@@ -25,7 +25,7 @@ import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
-import { readToken } from "@/lib/token";
+import { isSessionRefused, readToken } from "@/lib/token";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
 
@@ -237,6 +237,18 @@ function QuizRun() {
       if (!currentUser) trackEvent("quiz_signup_prompt");
     } catch (err) {
       console.error("Error submitting quiz:", err);
+      // They are on their way to /login, and this page goes with its answers.
+      if (
+        currentUser &&
+        runId.current &&
+        err instanceof Error &&
+        isSessionRefused(err.message)
+      )
+        storePendingRun(
+          { kind: "quiz", answers },
+          currentUser.id,
+          runId.current,
+        );
       setNotice(
         errorText(err, "There was an error submitting your run. Try again."),
       );

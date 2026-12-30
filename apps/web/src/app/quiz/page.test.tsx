@@ -467,6 +467,24 @@ describe("QuizPage", () => {
     expect(countOf("SaveRun")).toBe(0);
   });
 
+  it("holds the run when the server refuses the session at the end", async () => {
+    const user = userEvent.setup();
+    const recorder = renderQuiz(gradeStrictly, {
+      save: () => new GraphQLError("Unauthenticated: Invalid/Expired token"),
+    });
+    await answerBoth(user);
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await waitFor(() => expect(readPendingRuns()).toHaveLength(1));
+    const sent = recorder.operations.find(
+      (op) => op.operationName === "SaveRun",
+    )!.variables.input as { runId: string };
+    expect(readPendingRuns()).toMatchObject([
+      { userId: me.id, runId: sent.runId },
+    ]);
+    // The answers are not shown for a run that is still to be recorded.
+    expect(recorder.countOf("GradeAnswers")).toBe(0);
+  });
+
   it("sends a failed run again under the same id", async () => {
     const user = userEvent.setup();
     let attempts = 0;
