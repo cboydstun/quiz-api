@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# The gate: scripts/ci.sh runs on this machine before anything reaches main. There is no GitHub Actions.
+# Wired by `pnpm install` (the `prepare` script sets core.hooksPath to .githooks).
+# Only a push to main is gated; a branch push only makes a Vercel preview. `git push --no-verify` bypasses it.
+set -euo pipefail
+gated=""
+pushed=""
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+    gated=1
+    pushed="$local_sha"
+  fi
+done
+[ -n "$gated" ] || exit 0
+cd "$(git rev-parse --show-toplevel)"
+
+# scripts/ci.sh checks the working tree, so the working tree has to be what is being pushed.
+if [ "$pushed" != "$(git rev-parse HEAD)" ]; then
+  echo "✗ the gate checks HEAD, and this push sends ${pushed:0:8}: check that commit out first" >&2
+  exit 1
+fi
+if ! git diff --quiet HEAD --; then
+  echo "✗ tracked files have uncommitted changes: commit or stash them first" >&2
+  exit 1
+fi
+
+# With sluicy's guards on, only the release queue's own push reaches main.
+if command -v sluicy > /dev/null && [ -e "${SLUICY_HOME:-$HOME/.local/state/sluicy}/guards-on" ]; then
+  sluicy guard push "$(git rev-parse HEAD)"
+fi
+
+# Refuse a push that would drop commits already on origin/main.
+git fetch -q origin main 2> /dev/null || true
+if git rev-parse -q --verify origin/main > /dev/null && ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "✗ origin/main has commits this push lacks: merge it first" >&2
+  exit 1
+fi
+
+# One gate per machine: flock on Linux, an atomic mkdir lock on macOS (no flock there).
+lock="${TMPDIR:-/tmp}/quiz-api-gate.lock"
+if command -v flock > /dev/null; then
+  exec 9> "$lock"
+  flock 9
+else
+  until mkdir "$lock.d" 2> /dev/null; do
+    pid="$(cat "$lock.d/pid" 2> /dev/null || true)"
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2> /dev/null; then
+      rm -rf "$lock.d"
+      continue
+    fi
+    sleep 2
+  done
+  echo $$ > "$lock.d/pid"
+  trap 'rm -rf "$lock.d"' EXIT
+fi
+
+scripts/ci.sh
+echo "✓ Pre-push CI passed, pushing"

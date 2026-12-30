@@ -1,0 +1,23 @@
+# quiz-api's settings for sluicy (https://github.com/cboydstun/sluicy), the release queue every repo in
+# ~/coding shares so only one gate runs at a time. `sluicy config check` shows what it reads.
+project = "quiz-api"
+
+# Vercel's Git integration builds and deploys every push to main: the push is the deploy.
+[deploy]
+kind = "none"
+
+[gate]
+waivers = ["SKIP_BUILD"]
+# scripts/ci.sh finds this machine's Node itself, so no machine paths here.
+mem_reserve_gb = 8
+red_line = '^\s*✗ (?!\d+ check)'
+
+[deps]
+"pnpm-lock.yaml" = ["bash", "scripts/pnpm-install.sh"]
+
+[init]
+copy_files = [".env.local"]
+install = [{ dir = ".", command = ["bash", "scripts/pnpm-install.sh"] }]
+
+[guard]
+deploy_patterns = ['\bvercel\b[^|;&]*--prod']
