@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
+import { setPathname } from "../../../vitest.setup";
 import FlashCardsPage from "./page";
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -53,7 +54,7 @@ const toQuestion = (card: Card) => ({
   createdBy: { __typename: "User", id: "e1", username: "editor" },
 });
 
-const renderPage = (cards: Card[] = CARDS) => {
+const renderPage = (cards: Card[] = CARDS, missing?: string) => {
   const client = createRecordingClient(({ operationName, variables }) => {
     if (operationName === "GetQuestionIds") {
       const domain = variables.domain as string | null;
@@ -68,7 +69,7 @@ const renderPage = (cards: Card[] = CARDS) => {
       return { data: { questionDomains: ["Regulations", "Weather"] } };
     }
     if (operationName === "GetQuestion") {
-      const card = cards.find((c) => c.id === variables.id);
+      const card = cards.find((c) => c.id === variables.id && c.id !== missing);
       return { data: { question: card ? toQuestion(card) : null } };
     }
     if (operationName === "RecordReview") {
@@ -96,6 +97,14 @@ const renderPage = (cards: Card[] = CARDS) => {
 const readout = (label: string) =>
   within(screen.getByText(label).parentElement!).getAllByText(/^\d+$/)[0]!
     .textContent;
+
+// Leaves a shuffle in the order it was given.
+beforeEach(() => {
+  vi.spyOn(Math, "random").mockReturnValue(0.999);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("FlashCardsPage — triage", () => {
   it("shows the first card in the deck", async () => {
@@ -152,9 +161,7 @@ describe("FlashCardsPage — triage", () => {
     await screen.findByText("Maximum altitude for a small UA?");
     await user.click(screen.getByRole("button", { name: /got it/i }));
 
-    expect(
-      await screen.findByText(/all 1 cards mastered/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Deck cleared: 1 of 1")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /run again/i }),
     ).toBeInTheDocument();
@@ -162,9 +169,6 @@ describe("FlashCardsPage — triage", () => {
 });
 
 describe("FlashCardsPage — keyboard", () => {
-  // The handler ignores events originating on a BUTTON, since the card face is
-  // itself a button. These dispatch with nothing focused, which is the only way
-  // the assertion means anything.
   it("2 masters the current card", async () => {
     const user = userEvent.setup();
     renderPage();
@@ -192,19 +196,39 @@ describe("FlashCardsPage — keyboard", () => {
     expect(readout("Requeued")).toBe("1");
   });
 
+  it("still takes 2 after the card was clicked", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    await user.click(screen.getByRole("button", { name: /space to reveal/i }));
+    await user.keyboard("2");
+    expect(
+      await screen.findByText("Minimum flight visibility?"),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves the browser's own shortcuts alone", async () => {
+    const user = userEvent.setup();
+    const { countOf } = renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    await user.keyboard("{Alt>}{ArrowLeft}{/Alt}");
+    expect(readout("Reviewed")).toBe("0");
+    expect(countOf("RecordReview")).toBe(0);
+  });
+
   it("Space reveals the answer", async () => {
     const user = userEvent.setup();
     renderPage();
 
     await screen.findByText("Maximum altitude for a small UA?");
-    const card = screen.getByRole("button", { name: /reveal answer/i });
+    const card = screen.getByRole("button", { name: /space to reveal/i });
     expect(card).toHaveAttribute("aria-pressed", "false");
 
     await user.keyboard(" ");
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: /show prompt/i }),
+        screen.getByRole("button", { name: /space to return/i }),
       ).toHaveAttribute("aria-pressed", "true"),
     );
   });
@@ -220,7 +244,7 @@ describe("FlashCardsPage — domain filter", () => {
     await screen.findByText("Minimum flight visibility?");
     expect(readout("Mastered")).toBe("1");
 
-    await user.click(screen.getByRole("button", { name: /^weather$/i }));
+    await user.selectOptions(screen.getByLabelText("Topic"), "Weather");
 
     await waitFor(() => {
       const domains = operations
@@ -280,5 +304,44 @@ describe("FlashCardsPage — persistence", () => {
     await user.click(screen.getByRole("button", { name: /got it/i }));
 
     await waitFor(() => expect(client.countOf("RecordReview")).toBe(2));
+  });
+});
+
+describe("FlashCardsPage — the deck", () => {
+  it("is dealt in a new order", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    renderPage();
+    expect(
+      await screen.findByText("Minimum flight visibility?"),
+    ).toBeInTheDocument();
+  });
+
+  it("is named by the question, then by the answer", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const card = await screen.findByRole("button", {
+      name: /maximum altitude for a small UA/i,
+    });
+    expect(card).not.toHaveAccessibleName(/400 feet/);
+    await user.click(card);
+    expect(card).toHaveAccessibleName(/400 feet AGL/);
+  });
+
+  it("offers another try, or the next card, when one fails", async () => {
+    const user = userEvent.setup();
+    renderPage([{ ...CARDS[0]!, id: "gone" }, CARDS[1]!], "gone");
+    await user.click(await screen.findByRole("button", { name: "Skip" }));
+    expect(
+      await screen.findByText("Minimum flight visibility?"),
+    ).toBeInTheDocument();
+  });
+
+  it("is in Spanish under /es", async () => {
+    setPathname("/es/flash-cards");
+    renderPage();
+    expect(await screen.findByRole("button", { name: "La sé" })).toBeVisible();
+    expect(screen.getByRole("option", { name: "Reglamento" })).toHaveValue(
+      "Regulations",
+    );
   });
 });

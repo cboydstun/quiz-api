@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/i18n/locale";
 
 /**
  * The page itself is a client component and cannot export metadata, so the
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: "Flash Cards",
   description:
     "Work through the Part 107 question bank as flash cards, filtered by knowledge area.",
-  alternates: { canonical: "/flash-cards" },
+  alternates: alternatesFor("/flash-cards", "en"),
   openGraph: {
     title: "Flash Cards",
     description:
