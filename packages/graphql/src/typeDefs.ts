@@ -531,6 +531,11 @@ export const typeDefs = /* GraphQL */ `
 
     changeUserRole(userId: ID!, newRole: Role!): User!
     deleteUser(userId: ID!): Boolean!
+    """
+    Deletes the caller's own account and its answer history. confirmation is
+    their password, or their email address if they sign in with Google.
+    """
+    deleteMyAccount(confirmation: String!): Boolean!
 
     updateUsername(username: String!): User!
     updatePassword(

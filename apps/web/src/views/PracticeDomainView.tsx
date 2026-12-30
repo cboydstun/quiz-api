@@ -13,13 +13,8 @@ import { bankTranslator } from "@/lib/server/bank-text";
 import { domainSlug, siteOrigin } from "@/lib/site";
 
 /**
- * How many questions each page publishes.
- *
- * 25 hid content: Weather sources holds 43 and Airspace 27, so twenty
- * questions were in the bank, classified, and rendered on no page anywhere.
- * 100 matches MAX_PUBLISHED_SIZE in the resolver and clears the largest domain
- * with room to spare. A domain passing 100 needs real pagination — a bigger
- * number here is not the fix a second time.
+ * How many questions a page holds. The rest of the topic goes on `/2`, `/3` and
+ * so on: a plain limit once hid twenty questions that no page anywhere showed.
  */
 const PAGE_SIZE = 100;
 
@@ -48,14 +43,28 @@ function describe(domain: string, locale: Locale) {
       };
 }
 
+/** `/practice/regulations`, then `/practice/regulations/2`. */
+const pagePath = (slug: string, page: number) =>
+  `/practice/${slug}${page > 1 ? `/${page}` : ""}`;
+
+/** Page 1 has the plain address, and only that one. Null is no page at all. */
+export function pageNumber(segment: string): number | null {
+  return /^([2-9]|[1-9]\d{1,2})$/.test(segment) ? Number(segment) : null;
+}
+
 export async function practiceDomainMetadata(
   slug: string,
   locale: Locale,
+  page: number | null = 1,
 ): Promise<Metadata> {
-  const domain = await resolveDomain(slug);
-  if (!domain) return {};
-  const { title, description } = describe(domain, locale);
-  const path = `/practice/${slug}`;
+  const domain = page && (await resolveDomain(slug));
+  if (!page || !domain) return {};
+  const about = describe(domain, locale);
+  const suffix =
+    page > 1 ? ` (${translator(locale)("Page {n}", { n: page })})` : "";
+  const title = about.title + suffix;
+  const description = about.description + suffix;
+  const path = pagePath(slug, page);
   if (locale === "es") return spanishMetadata(path, title, description);
   return {
     title,
@@ -74,25 +83,29 @@ export async function practiceDomainMetadata(
 export async function PracticeDomainView({
   slug,
   locale,
+  page = 1,
 }: {
   slug: string;
   locale: Locale;
+  page?: number | null;
 }) {
-  const domain = await resolveDomain(slug);
-  if (!domain) notFound();
+  const domain = page && (await resolveDomain(slug));
+  if (!page || !domain) notFound();
 
   const t = translator(locale);
   const name = translateName(domain, locale);
   const tr = bankTranslator(locale);
-  const questions = (await listPublishedQuestions(domain, PAGE_SIZE)).map(
-    (question) => ({
-      ...question,
-      questionText: tr(question.questionText),
-      answers: question.answers.map(tr),
-      correctAnswer: tr(question.correctAnswer),
-      explanation: question.explanation && tr(question.explanation),
-    }),
-  );
+  const all = await listPublishedQuestions(domain);
+  const pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  if (page > pages) notFound();
+  const first = (page - 1) * PAGE_SIZE;
+  const questions = all.slice(first, first + PAGE_SIZE).map((question) => ({
+    ...question,
+    questionText: tr(question.questionText),
+    answers: question.answers.map(tr),
+    correctAnswer: tr(question.correctAnswer),
+    explanation: question.explanation && tr(question.explanation),
+  }));
   const runHref = localePath(
     `/quiz?domain=${encodeURIComponent(domain)}`,
     locale,
@@ -114,7 +127,7 @@ export async function PracticeDomainView({
       name: `FAA Part 107 ${name}`,
     },
     publisher: publisher(),
-    url: `${siteOrigin()}${localePath(`/practice/${slug}`, locale)}`,
+    url: `${siteOrigin()}${localePath(pagePath(slug, page), locale)}`,
     hasPart: questions.map((question) => ({
       "@type": "Question",
       eduQuestionType: "Multiple choice",
@@ -147,8 +160,8 @@ export async function PracticeDomainView({
       </h1>
       <p className="m-0 mb-8 max-w-[68ch] text-sm leading-normal text-mute-400">
         {t(
-          "{n} practice questions on {domain} from the FAA remote pilot knowledge test, each with the correct answer and why it is correct.",
-          { n: questions.length, domain: name.toLowerCase() },
+          "{n} practice questions on {domain} for the FAA remote pilot knowledge test, each with the correct answer and why it is correct.",
+          { n: all.length, domain: name.toLowerCase() },
         )}
       </p>
 
@@ -183,7 +196,7 @@ export async function PracticeDomainView({
               <li key={question.id} className="bg-ink-800 p-5 sm:p-6">
                 <div className="mb-4 flex gap-4">
                   <span className="font-mono text-3xs tracking-mono text-signal">
-                    {String(i + 1).padStart(2, "0")}
+                    {String(first + i + 1).padStart(2, "0")}
                   </span>
                   <h2 className="m-0 text-md leading-normal font-medium text-bone-100">
                     {question.questionText}
@@ -220,6 +233,24 @@ export async function PracticeDomainView({
               </li>
             ))}
           </ol>
+
+          {pages > 1 && (
+            <nav
+              aria-label={t("Pages")}
+              className="mt-8 flex flex-wrap items-center gap-2"
+            >
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                <Link
+                  key={n}
+                  href={localePath(pagePath(slug, n), locale)}
+                  aria-current={n === page ? "page" : undefined}
+                  className={buttonClass({ size: "sm", selected: n === page })}
+                >
+                  {t("Page {n}", { n })}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           <div className="mt-12 border border-line-hairline bg-ink-800 p-6 sm:p-8">
             <h2 className="m-0 mb-3 text-xl font-medium tracking-tight text-bone-100">

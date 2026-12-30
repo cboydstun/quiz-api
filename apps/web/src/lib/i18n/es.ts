@@ -309,7 +309,7 @@ export const ES = {
   "Practice · {domain}": "Preguntas · {domain}",
   "{domain} — Part 107 practice questions":
     "{domain}: preguntas de práctica de la Parte 107",
-  "{n} practice questions on {domain} from the FAA remote pilot knowledge test, each with the correct answer and why it is correct.":
+  "{n} practice questions on {domain} for the FAA remote pilot knowledge test, each with the correct answer and why it is correct.":
     "{n} preguntas de práctica sobre {domain} para el examen de piloto remoto de la FAA, cada una con la respuesta correcta y el porqué.",
   "Take a timed run on {domain}": "Practicar {domain} con reloj",
   "All knowledge areas": "Todos los temas",
@@ -613,4 +613,18 @@ export const ES = {
     "El nombre de usuario debe tener al menos 3 caracteres",
   "Password must be at least 8 characters long":
     "La contraseña debe tener al menos 8 caracteres",
+  Pages: "Páginas",
+  "Page {n}": "Página {n}",
+  "Delete Account": "Eliminar cuenta",
+  "Delete your account?": "¿Eliminar su cuenta?",
+  "Your account, points, answer history and trail runs are deleted at once. This cannot be undone.":
+    "Su cuenta, sus puntos, su historial de respuestas y sus rutas se eliminan de inmediato. No se puede deshacer.",
+  "Your email address, to confirm": "Su correo electrónico, para confirmar",
+  "Your password, to confirm": "Su contraseña, para confirmar",
+  "The account could not be deleted. Try again.":
+    "No se pudo eliminar la cuenta. Inténtelo de nuevo.",
+  "That is not this account's email address":
+    "Ese no es el correo electrónico de esta cuenta",
+  "This account wrote questions in the bank. An admin has to delete those first":
+    "Esta cuenta escribió preguntas del banco. Un administrador debe eliminarlas primero",
 } as const satisfies Record<string, string>;

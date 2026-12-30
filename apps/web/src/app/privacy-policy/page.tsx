@@ -60,7 +60,7 @@ const SECTIONS = [
     code: "05",
     title: "Removing your data",
     body: [
-      "Ask and your account and its entire answer history will be deleted. Deletion cascades: no orphaned responses are kept.",
+      "You can delete your account yourself, at the foot of your operator record. It goes at once, with its entire answer history and trail runs, and that cannot be undone. An account that wrote questions in the bank needs an administrator to delete those first.",
       "You can change your username or password from your operator record at any time.",
     ],
   },
@@ -103,8 +103,8 @@ export default function PrivacyPolicyPage() {
 
       <Rule className="my-10" />
       <p className="m-0 text-sm text-mute-500">
-        Questions about any of this, or a deletion request, can be sent to the
-        address on the repository this site is built from.
+        Questions about any of this can be sent to the address on the repository
+        this site is built from.
       </p>
     </div>
   );

@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
 import { routerMock } from "../../../vitest.setup";
+import { leaveTo } from "@/lib/reload";
 import ProfilePage from "./page";
+
+const { logout } = vi.hoisted(() => ({ logout: vi.fn() }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ logout }) }));
+vi.mock("@/lib/reload", () => ({ leaveTo: vi.fn() }));
 
 const profile = (
   domainAccuracy: {
@@ -311,4 +316,46 @@ it("has no password form for an account that signs in with Google", async () => 
   renderPage(() => ({ data: { me: { ...profile([]), hasPassword: false } } }));
   expect(await screen.findByText(/You sign in with Google/)).toBeVisible();
   expect(screen.queryByLabelText("Current Password")).not.toBeInTheDocument();
+});
+
+describe("ProfilePage — deleting the account", () => {
+  it("asks for the password, says why it was refused, then leaves", async () => {
+    const user = userEvent.setup();
+    const replies: Record<string, unknown> = {
+      DeleteMyAccount: {
+        data: null,
+        errors: [new GraphQLError("Current password is incorrect")],
+      },
+    };
+    const { operations } = withProfile([], replies);
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Account" }),
+    );
+    const dialog = within(screen.getByRole("dialog"));
+    const confirm = dialog.getByRole("button", { name: "Delete Account" });
+    expect(confirm).toBeDisabled();
+    await user.type(dialog.getByLabelText(/your password/i), "example");
+    await user.click(confirm);
+    expect(
+      await dialog.findByText("Current password is incorrect"),
+    ).toBeVisible();
+    expect(logout).not.toHaveBeenCalled();
+
+    replies.DeleteMyAccount = { data: { deleteMyAccount: true } };
+    await user.click(confirm);
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith("/"));
+    expect(logout).toHaveBeenCalledOnce();
+    expect(operations.at(-1)?.variables).toEqual({ confirmation: "example" });
+  });
+
+  it("sends nothing when cancelled", async () => {
+    const user = userEvent.setup();
+    const { countOf } = withProfile();
+    await user.click(
+      await screen.findByRole("button", { name: "Delete Account" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(countOf("DeleteMyAccount")).toBe(0);
+  });
 });

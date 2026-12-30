@@ -6,6 +6,7 @@ import {
   Alert,
   Button,
   DataTable,
+  Label,
   Modal,
   Panel,
   Select,
@@ -42,6 +43,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
   });
   const [refusal, setRefusal] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
   const [sortField, setSortField] = useState<SortField>("username");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
@@ -83,12 +85,15 @@ const UserManagement: React.FC<UserManagementProps> = ({
     }
   };
 
+  const wanted = search.trim().toLowerCase();
   // Filter and sort users
   const filteredAndSortedUsers = (usersData?.users ?? [])
     .filter(
       (u) =>
         (user.role === "SUPER_ADMIN" || u.role !== "SUPER_ADMIN") &&
-        (roleFilter === "ALL" || u.role === roleFilter),
+        (roleFilter === "ALL" || u.role === roleFilter) &&
+        (u.username.toLowerCase().includes(wanted) ||
+          u.email.toLowerCase().includes(wanted)),
     )
     .sort((a, b) => {
       if (a[sortField] < b[sortField]) return sortDirection === "asc" ? -1 : 1;
@@ -166,6 +171,17 @@ const UserManagement: React.FC<UserManagementProps> = ({
         meta={`${filteredAndSortedUsers.length} records`}
         padding="none"
       >
+        <div className="border-b border-line-hairline p-4">
+          <Label className="mb-2">Search</Label>
+          <input
+            type="text"
+            aria-label="Search operators"
+            placeholder="Username or email"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="block w-full border border-line-hairline bg-ink-950 px-3.5 py-3 font-mono text-sm tracking-mono text-bone-100 placeholder:text-mute-600 outline-hidden transition-fast focus:border-signal focus:shadow-glow-focus"
+          />
+        </div>
         <DataTable
           columns={columns}
           rows={rows}

@@ -1,3 +1,4 @@
+import { MAX_RUN_SIZE } from "../run-size";
 import { randomUUID } from "node:crypto";
 import { asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { questions, userResponses, users, type Database } from "@quiz/db";
@@ -16,9 +17,7 @@ import type { QuestionModel } from "../models";
 
 /** Matches the ten-item run the landing page offers. */
 const DEFAULT_RUN_SIZE = 10;
-/** The "All" option on the run configuration screen. */
-const MAX_RUN_SIZE = 200;
-/** Ceiling on one page of the bank. Comfortably above today's 196 items. */
+/** Ceiling on one page of the bank. Has to stay above the size of the bank. */
 const MAX_QUESTION_PAGE = 500;
 /** How many questions a published study page shows. */
 const DEFAULT_PUBLISHED_SIZE = 25;

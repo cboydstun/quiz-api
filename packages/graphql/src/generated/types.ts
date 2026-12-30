@@ -185,6 +185,11 @@ export type Mutation = {
   changeUserRole: User;
   createQuestion: Question;
   deleteBlogPost: Scalars['Boolean']['output'];
+  /**
+   * Deletes the caller's own account and its answer history. confirmation is
+   * their password, or their email address if they sign in with Google.
+   */
+  deleteMyAccount: Scalars['Boolean']['output'];
   deleteQuestion: Scalars['Boolean']['output'];
   deleteUser: Scalars['Boolean']['output'];
   /**
@@ -265,6 +270,11 @@ export type MutationCreateQuestionArgs = {
 
 export type MutationDeleteBlogPostArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteMyAccountArgs = {
+  confirmation: Scalars['String']['input'];
 };
 
 
@@ -958,6 +968,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   changeUserRole?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationChangeUserRoleArgs, 'newRole' | 'userId'>>;
   createQuestion?: Resolver<ResolversTypes['Question'], ParentType, ContextType, RequireFields<MutationCreateQuestionArgs, 'input'>>;
   deleteBlogPost?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteBlogPostArgs, 'id'>>;
+  deleteMyAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMyAccountArgs, 'confirmation'>>;
   deleteQuestion?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteQuestionArgs, 'id'>>;
   deleteUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteUserArgs, 'userId'>>;
   gradeAnswers?: Resolver<Array<ResolversTypes['GradedAnswer']>, ParentType, ContextType, RequireFields<MutationGradeAnswersArgs, 'answers'>>;

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
-import { users } from "@quiz/db";
+import { questions, userResponses, users } from "@quiz/db";
 import { createHarness, type TestHarness } from "./harness";
 
 const PROFILE = /* GraphQL */ `
@@ -280,5 +280,88 @@ describe("user queries and mutations", () => {
       variables: { userId: target.id },
     });
     expect(byPeer.errors[0]?.message).toMatch(/forbidden/i);
+  });
+
+  describe("deleting one's own account", () => {
+    const remove = (token: string | undefined, confirmation: string) =>
+      h.execute<{ deleteMyAccount: boolean }>(
+        `mutation D($confirmation: String!) {
+          deleteMyAccount(confirmation: $confirmation)
+        }`,
+        { variables: { confirmation }, token },
+      );
+    const exists = async (id: string) =>
+      (await h.db.select().from(users).where(eq(users.id, id))).length === 1;
+
+    it("takes the password, and the history goes with it", async () => {
+      const author = await h.createUser({ role: "EDITOR" });
+      const user = await h.createUser();
+      const bystander = await h.createUser();
+      const [question] = await h.db
+        .insert(questions)
+        .values({
+          prompt: "p",
+          questionText: "q",
+          answers: ["a", "b"],
+          correctAnswer: "a",
+          points: 1,
+          createdBy: author.id,
+        })
+        .returning();
+      await h.db.insert(userResponses).values(
+        [user, bystander].map(({ id }) => ({
+          userId: id,
+          questionId: question!.id,
+          selectedAnswer: "a",
+          isCorrect: true,
+        })),
+      );
+      const token = h.tokenFor(user);
+
+      const wrong = await remove(token, "not-it");
+      expect(wrong.errors[0]?.message).toBe("Current password is incorrect");
+      expect(await exists(user.id)).toBe(true);
+
+      const done = await remove(token, "password123");
+      expect(done.data?.deleteMyAccount).toBe(true);
+      expect(await exists(user.id)).toBe(false);
+      const left = await h.db.select().from(userResponses);
+      expect(left.map((row) => row.userId)).toEqual([bystander.id]);
+
+      // The token outlives the account, and has to sign its holder out.
+      const after = await remove(token, "password123");
+      expect(after.errors[0]?.message).toMatch(/unauthenticated/i);
+    });
+
+    it("takes the email address of a Google account", async () => {
+      const user = await h.createUser({ password: null });
+      const token = h.tokenFor(user);
+      expect((await remove(token, "")).errors[0]?.message).toMatch(/email/);
+      expect(await exists(user.id)).toBe(true);
+      await remove(token, ` ${user.email.toUpperCase()} `);
+      expect(await exists(user.id)).toBe(false);
+    });
+
+    it("refuses a SUPER_ADMIN, an author, and nobody at all", async () => {
+      const owner = await h.createUser({ role: "SUPER_ADMIN" });
+      const author = await h.createUser({ role: "EDITOR" });
+      await h.db.insert(questions).values({
+        prompt: "p",
+        questionText: "q",
+        answers: ["a", "b"],
+        correctAnswer: "a",
+        points: 1,
+        createdBy: author.id,
+      });
+      for (const user of [owner, author]) {
+        const res = await remove(h.tokenFor(user), "password123");
+        expect(res.errors[0]?.message).toMatch(/^Forbidden/);
+        expect(await exists(user.id)).toBe(true);
+      }
+      const nobody = await remove(undefined, "password123");
+      expect(nobody.errors[0]?.message).toBe(
+        "Authorization header must be provided",
+      );
+    });
   });
 });
