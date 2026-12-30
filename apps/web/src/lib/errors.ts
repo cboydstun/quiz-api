@@ -4,6 +4,13 @@ import { CombinedGraphQLErrors } from "@apollo/client";
 const MASKED = "Unexpected error.";
 
 /**
+ * Wording the client acts on, by contract, rather than shows: see
+ * `auth-contract.test.ts`. "Unauthenticated: Invalid credentials" is a mistyped
+ * password.
+ */
+const FOR_THE_CLIENT = /unauthorized|unauthenticated|authorization header/i;
+
+/**
  * Pulls the server's own wording out of a failed operation.
  *
  * This exists because `errorPolicy: "all"` changes how mutations fail: they
@@ -24,5 +31,8 @@ export function messageFrom(error: unknown, fallback: string): string {
   const message = CombinedGraphQLErrors.is(error)
     ? error.errors[0]?.message
     : undefined;
-  return message && message !== MASKED ? message : fallback;
+  if (!message || message === MASKED || FOR_THE_CLIENT.test(message))
+    return fallback;
+  const reason = message.replace(/^Forbidden: /, "");
+  return reason.charAt(0).toUpperCase() + reason.slice(1);
 }
