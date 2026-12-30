@@ -131,9 +131,7 @@ export function TrailShell({
     if (crossing !== null) audioRef.current?.chime();
   }, [crossing]);
   useEffect(() => {
-    audioRef.current?.setSpeed(
-      mode === "BURST" ? 6 : mode === "CRASH" ? 0 : 1,
-    );
+    audioRef.current?.setSpeed(mode === "BURST" ? 6 : mode === "CRASH" ? 0 : 1);
   }, [mode]);
   useEffect(() => {
     if (run.battery > 0 && run.battery < 20) audioRef.current?.alert();
@@ -186,6 +184,7 @@ export function TrailShell({
 
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+      <h1 className="sr-only">Daily trail</h1>
       {/* The clock's variables land here: the feed and its aircraft are the
           only per-frame consumers, so the write recalcs nothing else. */}
       <div ref={clockRef as React.RefObject<HTMLDivElement>}>
