@@ -25,10 +25,14 @@ import {
   RESET_ADDRESS_RULE,
   RESET_CALLER_RULE,
 } from "../rate-limit";
-import { findUserById, isUniqueViolation } from "../shared";
+import {
+  findUserById,
+  isUniqueViolation,
+  sameUsername,
+  usableUsername,
+} from "../shared";
 
 const MIN_PASSWORD_LENGTH = 8;
-const MIN_USERNAME_LENGTH = 3;
 
 /**
  * Deliberately permissive: something before an @, something after it, a dot in
@@ -51,13 +55,8 @@ export const authResolvers: Resolvers = {
       });
 
       const email = input.email.trim().toLowerCase();
-      const username = input.username.trim();
+      const username = usableUsername(input.username);
 
-      if (username.length < MIN_USERNAME_LENGTH) {
-        throw badInput(
-          `Username must be at least ${MIN_USERNAME_LENGTH} characters long`,
-        );
-      }
       if (!EMAIL_PATTERN.test(email)) {
         throw badInput("Enter a valid email address");
       }
@@ -91,7 +90,7 @@ export const authResolvers: Resolvers = {
       const [existing] = await context.db
         .select({ id: users.id })
         .from(users)
-        .where(or(eq(users.email, email), eq(users.username, username)))
+        .where(or(eq(users.email, email), sameUsername(username)))
         .limit(1);
 
       if (existing) {
