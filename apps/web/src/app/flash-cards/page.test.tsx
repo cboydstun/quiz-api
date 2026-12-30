@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
 import { setPathname } from "../../../vitest.setup";
@@ -304,6 +310,63 @@ describe("FlashCardsPage — persistence", () => {
     await user.click(screen.getByRole("button", { name: /got it/i }));
 
     await waitFor(() => expect(client.countOf("RecordReview")).toBe(2));
+  });
+});
+
+describe("FlashCardsPage — a deck left part way", () => {
+  const masterOne = async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    await user.click(screen.getByRole("button", { name: /got it/i }));
+    await screen.findByText("Minimum flight visibility?");
+    return user;
+  };
+
+  it("is where it was after a refresh, with what changed in the bank", async () => {
+    await masterOne();
+    cleanup();
+    renderPage([
+      CARDS[0]!,
+      CARDS[2]!,
+      { ...CARDS[1]!, id: "4", questionText: "A new card?" },
+    ]);
+    // Card 2 has gone, and card 4 is added at the back.
+    expect(await screen.findByText("Maximum groundspeed?")).toBeInTheDocument();
+    expect(readout("Mastered")).toBe("1");
+    await userEvent.click(screen.getByRole("button", { name: /got it/i }));
+    expect(await screen.findByText("A new card?")).toBeInTheDocument();
+  });
+
+  it("is kept while another topic is open, which is the one reopened", async () => {
+    const user = await masterOne();
+    await user.selectOptions(screen.getByLabelText("Topic"), "Regulations");
+    await screen.findByText("Maximum altitude for a small UA?");
+    cleanup();
+
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    expect(screen.getByLabelText("Topic")).toHaveValue("Regulations");
+    await user.selectOptions(screen.getByLabelText("Topic"), "All");
+    await screen.findByText("Minimum flight visibility?");
+    expect(readout("Mastered")).toBe("1");
+  });
+
+  it("is dealt again after Restart, and for another account", async () => {
+    const user = await masterOne();
+    const kept = sessionStorage.getItem("flash-decks")!;
+    await user.click(screen.getByRole("button", { name: "Restart" }));
+    await screen.findByText("Maximum altitude for a small UA?");
+    cleanup();
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    expect(readout("Mastered")).toBe("0");
+    cleanup();
+
+    sessionStorage.setItem("flash-decks", kept.replace('"u1"', '"u2"'));
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    expect(readout("Mastered")).toBe("0");
   });
 });
 
