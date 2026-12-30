@@ -73,7 +73,7 @@ export default function Navbar() {
   if (loading) {
     return (
       <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
-        <div className="mx-auto flex h-16 max-w-shell items-center px-8 label-mono text-mute-500">
+        <div className="mx-auto flex h-16 max-w-shell items-center px-4 label-mono text-mute-500 sm:px-8">
           Loading
         </div>
       </nav>

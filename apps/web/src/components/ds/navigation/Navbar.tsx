@@ -48,7 +48,7 @@ function NavLink({
         active ? "text-bone-100" : "text-mute-400 hover:text-bone-100",
         block
           ? cn(
-              "block border-b border-l-2 border-b-line-hairline px-8 py-3",
+              "block border-b border-l-2 border-b-line-hairline px-4 py-3 sm:px-8",
               active
                 ? "border-l-signal bg-signal-wash"
                 : "border-l-transparent",
@@ -67,6 +67,10 @@ function NavLink({
 /**
  * Sticky 64px bar. The link row collapses behind the menu control below `lg`,
  * with CSS rather than a matchMedia listener.
+ *
+ * The auth button is also a row in that menu, for phones too narrow to hold it
+ * in the bar: Sign In below 360px, the wider Sign Out below `sm`. The two
+ * breakpoints must stay in step so that exactly one is ever visible.
  */
 export function Navbar({
   brand = "Drone Pilot Quiz",
@@ -79,10 +83,11 @@ export function Navbar({
 }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const authLabel = loggedIn ? "Sign Out" : "Sign In";
 
   return (
     <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
-      <div className="mx-auto flex h-16 w-full max-w-shell items-center justify-between gap-6 px-8">
+      <div className="mx-auto flex h-16 w-full max-w-shell items-center justify-between gap-2 px-4 sm:gap-6 sm:px-8">
         <Link
           href="/"
           onClick={close}
@@ -117,7 +122,9 @@ export function Navbar({
               className={buttonClass({
                 variant: "ghost",
                 size: "sm",
-                className: "hidden lg:inline-flex",
+                // Not `hidden lg:inline-flex`: the button's own `inline-flex`
+                // comes later in the stylesheet and would win.
+                className: "max-lg:hidden",
               })}
             >
               Create Account
@@ -127,8 +134,9 @@ export function Navbar({
             variant={loggedIn ? "outline" : "signal"}
             size="sm"
             onClick={onAuthClick}
+            className={loggedIn ? "max-sm:hidden" : "max-[360px]:hidden"}
           >
-            {loggedIn ? "Sign Out" : "Sign In"}
+            {authLabel}
           </Button>
           <button
             type="button"
@@ -171,6 +179,19 @@ export function Navbar({
               onNavigate={close}
             />
           )}
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              onAuthClick?.();
+            }}
+            className={cn(
+              "block w-full cursor-pointer border-b border-l-2 border-b-line-hairline border-l-transparent px-4 py-3 text-left label-mono text-mute-400 transition-fast hover:text-bone-100",
+              loggedIn ? "sm:hidden" : "min-[360px]:hidden",
+            )}
+          >
+            {authLabel}
+          </button>
         </div>
       )}
 
