@@ -9,6 +9,7 @@ import {
 } from "vitest";
 import { eq } from "drizzle-orm";
 import { users } from "@quiz/db";
+import { resetRateLimits } from "../rate-limit";
 
 // Stub the Google client so the OAuth code exchange is exercised without a
 // network call. The mock must be declared before the modules under test load.
@@ -29,9 +30,16 @@ vi.mock("google-auth-library", () => ({
 const { createHarness } = await import("./harness");
 type Harness = Awaited<ReturnType<typeof createHarness>>;
 
-function googleReturns(profile: { sub: string; email: string; name?: string }) {
+function googleReturns(profile: {
+  sub: string;
+  email: string;
+  name?: string;
+  email_verified?: boolean;
+}) {
   getToken.mockResolvedValue({ tokens: { id_token: "fake-id-token" } });
-  verifyIdToken.mockResolvedValue({ getPayload: () => profile });
+  verifyIdToken.mockResolvedValue({
+    getPayload: () => ({ email_verified: true, ...profile }),
+  });
 }
 
 const AUTHENTICATE = /* GraphQL */ `
@@ -58,7 +66,10 @@ describe("Google sign-in", () => {
     h = await createHarness();
   });
   afterAll(() => h.close());
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetRateLimits();
+  });
 
   it("hands out a consent URL without requiring a token", async () => {
     const res = await h.execute<{ getGoogleAuthUrl: { url: string } }>(
@@ -162,6 +173,88 @@ describe("Google sign-in", () => {
 
     // Same account, not a duplicate.
     expect(res.data?.authenticateWithGoogle.user.id).toBe(existing.id);
+  });
+
+  /**
+   * Registration never proves the address is yours, so whoever set the
+   * password on this account may not be the person Google just vouched for.
+   */
+  it("locks out whoever held the account before Google was linked", async () => {
+    const squatted = await h.createUser({ email: "victim@example.com" });
+    const oldToken = h.tokenFor(squatted);
+    // Tokens are dated to the second; the link has to land in a later one.
+    await new Promise((resolve) => setTimeout(resolve, 1_100));
+
+    googleReturns({ sub: "google-victim", email: "victim@example.com" });
+    const linked = await h.execute<{
+      authenticateWithGoogle: { token: string };
+    }>(AUTHENTICATE, { variables: { code: "code-victim" } });
+
+    const withPassword = await h.execute(
+      `mutation { login(email: "victim@example.com", password: "password123") { token } }`,
+    );
+    expect(withPassword.errors[0]?.message).toMatch(/invalid credentials/i);
+
+    const withOldToken = await h.execute("{ me { id } }", { token: oldToken });
+    expect(withOldToken.errors[0]?.message).toMatch(/unauthenticated/i);
+
+    const owner = await h.execute<{ me: { id: string } }>("{ me { id } }", {
+      token: `Bearer ${linked.data!.authenticateWithGoogle.token}`,
+    });
+    expect(owner.errors).toEqual([]);
+    expect(owner.data?.me.id).toBe(squatted.id);
+  });
+
+  it("refuses an email that belongs to a different Google account", async () => {
+    googleReturns({ sub: "google-original", email: "reused@example.com" });
+    await h.execute(AUTHENTICATE, { variables: { code: "code-original" } });
+
+    googleReturns({ sub: "google-newcomer", email: "reused@example.com" });
+    const res = await h.execute(AUTHENTICATE, {
+      variables: { code: "code-newcomer" },
+    });
+
+    expect(res.data?.authenticateWithGoogle ?? null).toBeNull();
+    expect(res.errors[0]?.message).toMatch(/different google account/i);
+  });
+
+  it("follows the Google id, not the email, when the two disagree", async () => {
+    googleReturns({ sub: "google-mover", email: "before@example.com" });
+    const first = await h.execute<{
+      authenticateWithGoogle: { user: { id: string } };
+    }>(AUTHENTICATE, { variables: { code: "code-before" } });
+    await h.createUser({ email: "after@example.com" });
+
+    googleReturns({ sub: "google-mover", email: "after@example.com" });
+    const second = await h.execute<{
+      authenticateWithGoogle: { user: { id: string } };
+    }>(AUTHENTICATE, { variables: { code: "code-after" } });
+
+    expect(second.data?.authenticateWithGoogle.user.id).toBe(
+      first.data?.authenticateWithGoogle.user.id,
+    );
+  });
+
+  it("matches an existing account whatever the case of the email", async () => {
+    const existing = await h.createUser({ email: "mixed@example.com" });
+    googleReturns({ sub: "google-mixed", email: "Mixed@Example.com" });
+
+    const res = await h.execute<{
+      authenticateWithGoogle: { user: { id: string } };
+    }>(AUTHENTICATE, { variables: { code: "code-mixed" } });
+    expect(res.data?.authenticateWithGoogle.user.id).toBe(existing.id);
+  });
+
+  it("refuses an email Google has not verified", async () => {
+    googleReturns({
+      sub: "google-unverified",
+      email: "unverified@example.com",
+      email_verified: false,
+    });
+    const res = await h.execute(AUTHENTICATE, {
+      variables: { code: "code-unverified" },
+    });
+    expect(res.errors[0]?.message).toMatch(/not verified/i);
   });
 
   it("surfaces a failed code exchange as an authentication error", async () => {

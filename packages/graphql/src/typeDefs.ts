@@ -76,9 +76,19 @@ export const typeDefs = /* GraphQL */ `
     classification; those are excluded from User.domainAccuracy.
     """
     domain: String
-    createdBy: User!
+    createdBy: QuestionAuthor!
     createdAt: String!
     updatedAt: String!
+  }
+
+  """
+  Deliberately not the User type, for the same reason as LeaderboardUser: any
+  signed-in user can read a question, and the author's email and role are not
+  theirs to see.
+  """
+  type QuestionAuthor {
+    id: ID!
+    username: String!
   }
 
   """
@@ -285,7 +295,7 @@ export const typeDefs = /* GraphQL */ `
     password: String!
     """
     Honoured only for callers who are already an ADMIN or SUPER_ADMIN. Public
-    self-registration is always forced to USER.
+    self-registration is always forced to USER. SUPER_ADMIN is always refused.
     """
     role: Role
   }

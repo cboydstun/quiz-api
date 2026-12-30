@@ -46,7 +46,7 @@ export type CreateUserInput = {
   password: Scalars['String']['input'];
   /**
    * Honoured only for callers who are already an ADMIN or SUPER_ADMIN. Public
-   * self-registration is always forced to USER.
+   * self-registration is always forced to USER. SUPER_ADMIN is always refused.
    */
   role?: InputMaybe<Role>;
   username: Scalars['String']['input'];
@@ -405,7 +405,7 @@ export type Question = {
    */
   correctAnswer: Scalars['String']['output'];
   createdAt: Scalars['String']['output'];
-  createdBy: User;
+  createdBy: QuestionAuthor;
   /**
    * Part 107 subject area, e.g. "Regulations". Null for questions that predate
    * classification; those are excluded from User.domainAccuracy.
@@ -420,6 +420,17 @@ export type Question = {
   prompt: Scalars['String']['output'];
   questionText: Scalars['String']['output'];
   updatedAt: Scalars['String']['output'];
+};
+
+/**
+ * Deliberately not the User type, for the same reason as LeaderboardUser: any
+ * signed-in user can read a question, and the author's email and role are not
+ * theirs to see.
+ */
+export type QuestionAuthor = {
+  __typename?: 'QuestionAuthor';
+  id: Scalars['ID']['output'];
+  username: Scalars['String']['output'];
 };
 
 export type RecordTrailRunInput = {
@@ -659,6 +670,7 @@ export type ResolversTypes = ResolversObject<{
   PublishedQuestion: ResolverTypeWrapper<PublishedQuestion>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Question: ResolverTypeWrapper<QuestionModel>;
+  QuestionAuthor: ResolverTypeWrapper<UserModel>;
   RecordTrailRunInput: RecordTrailRunInput;
   Role: Role;
   RunQuestion: ResolverTypeWrapper<RunQuestion>;
@@ -692,6 +704,7 @@ export type ResolversParentTypes = ResolversObject<{
   PublishedQuestion: PublishedQuestion;
   Query: Record<PropertyKey, never>;
   Question: QuestionModel;
+  QuestionAuthor: UserModel;
   RecordTrailRunInput: RecordTrailRunInput;
   RunQuestion: RunQuestion;
   String: Scalars['String']['output'];
@@ -798,7 +811,7 @@ export type QuestionResolvers<ContextType = GraphQLContext, ParentType extends R
   answers?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   correctAnswer?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  createdBy?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
+  createdBy?: Resolver<ResolversTypes['QuestionAuthor'], ParentType, ContextType>;
   domain?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   explanation?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   hint?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -807,6 +820,11 @@ export type QuestionResolvers<ContextType = GraphQLContext, ParentType extends R
   prompt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   questionText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type QuestionAuthorResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['QuestionAuthor'] = ResolversParentTypes['QuestionAuthor']> = ResolversObject<{
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  username?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type RunQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['RunQuestion'] = ResolversParentTypes['RunQuestion']> = ResolversObject<{
@@ -884,6 +902,7 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   PublishedQuestion?: PublishedQuestionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Question?: QuestionResolvers<ContextType>;
+  QuestionAuthor?: QuestionAuthorResolvers<ContextType>;
   RunQuestion?: RunQuestionResolvers<ContextType>;
   SubmitAnswerResponse?: SubmitAnswerResponseResolvers<ContextType>;
   TrailLeg?: TrailLegResolvers<ContextType>;

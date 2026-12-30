@@ -46,10 +46,14 @@ export async function exchangeCode(code: string): Promise<GoogleProfile> {
   if (!payload?.email) {
     throw new Error("Google token contained no email");
   }
+  // The address is used to find an existing account, so it has to be proven.
+  if (!payload.email_verified) {
+    throw new Error("Google has not verified this email address");
+  }
 
   return {
     googleId: payload.sub,
-    email: payload.email,
+    email: payload.email.toLowerCase(),
     name: payload.name ?? null,
   };
 }

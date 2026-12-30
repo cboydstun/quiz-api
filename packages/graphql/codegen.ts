@@ -12,6 +12,7 @@ const config: CodegenConfig = {
         // below let TypeScript check field resolvers against the real rows.
         mappers: {
           User: "../models#UserModel",
+          QuestionAuthor: "../models#UserModel",
           Question: "../models#QuestionModel",
         },
         enumsAsTypes: true,

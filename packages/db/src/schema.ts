@@ -38,6 +38,11 @@ export const users = pgTable(
     password: text("password"),
     googleId: text("google_id").unique(),
 
+    // Tokens issued before this are refused. Null: none have been revoked.
+    // Set when Google is first linked, to sign out whoever registered the
+    // address with a password they were never asked to prove was theirs.
+    tokensValidFrom: timestamp("tokens_valid_from", { withTimezone: true }),
+
     role: roleEnum("role").notNull().default("USER"),
 
     score: integer("score").notNull().default(0),

@@ -80,6 +80,54 @@ describe("rate limiting", () => {
     }
   });
 
+  /** register hands out a token, so a per-account allowance can be minted. */
+  it("does not give a new account a fresh login allowance", async () => {
+    const login = (token: string) =>
+      h.execute(LOGIN, {
+        token,
+        ip: "203.0.113.7",
+        variables: { email: "target@example.com", password: "wrong" },
+      });
+    const first = h.tokenFor(await h.createUser());
+    const second = h.tokenFor(await h.createUser());
+
+    for (let i = 0; i < 10; i += 1) await login(first);
+    const res = await login(second);
+    expect(res.errors[0]?.message).toMatch(/too many requests/i);
+  });
+
+  it("limits guesses at one account across many addresses", async () => {
+    const attempts = await Promise.all(
+      Array.from({ length: 40 }, (_, i) =>
+        h.execute(LOGIN, {
+          ip: `198.51.100.${i}`,
+          variables: { email: "Target@example.com", password: "wrong" },
+        }),
+      ),
+    );
+    const throttled = attempts.filter((res) =>
+      /too many requests/i.test(res.errors[0]?.message ?? ""),
+    );
+    expect(throttled).toHaveLength(10);
+  });
+
+  it("limits guesses at the current password", async () => {
+    const token = h.tokenFor(await h.createUser());
+    const attempts = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        h.execute(
+          `mutation { updatePassword(currentPassword: "wrong", newPassword: "long-enough") { success } }`,
+          { token },
+        ),
+      ),
+    );
+    expect(
+      attempts.filter((res) =>
+        /too many requests/i.test(res.errors[0]?.message ?? ""),
+      ),
+    ).toHaveLength(2);
+  });
+
   it("lets a normal number of attempts through untouched", async () => {
     const res = await h.execute(REGISTER, {
       variables: {
