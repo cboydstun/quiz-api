@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from "react";
 import { cn } from "../cn";
 
 export interface ModalProps {
@@ -34,6 +39,31 @@ export function Modal({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, onDismiss]);
 
+  const dialog = useRef<HTMLDivElement>(null);
+  // The page behind goes on living: on a timed run the next question arrives
+  // under the dialog. The keyboard must stay here until this closes.
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    // Something inside may have asked for it already.
+    if (!dialog.current?.contains(before)) dialog.current?.focus();
+    return () => before?.focus();
+  }, [open]);
+
+  const keepInside = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const stops = [
+      ...e.currentTarget.querySelectorAll<HTMLElement>(
+        "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)",
+      ),
+    ];
+    const at = stops.indexOf(document.activeElement as HTMLElement);
+    const leaving = e.shiftKey ? at <= 0 : at === stops.length - 1;
+    if (!leaving) return;
+    e.preventDefault();
+    (e.shiftKey ? stops.at(-1) : stops[0])?.focus();
+  };
+
   if (!open) return null;
 
   return (
@@ -43,12 +73,15 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-6"
     >
       <div
+        ref={dialog}
         role="dialog"
+        tabIndex={-1}
+        onKeyDown={keepInside}
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "w-full max-w-[480px] border border-line-strong bg-ink-800 font-display",
+          "w-full max-w-[480px] border border-line-strong bg-ink-800 font-display outline-hidden",
           className,
         )}
       >

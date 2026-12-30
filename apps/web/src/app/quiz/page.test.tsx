@@ -182,6 +182,50 @@ describe("QuizPage", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
 
+  it("moves on with Enter once answered, but never submits", async () => {
+    const user = userEvent.setup();
+    const { countOf } = renderQuiz();
+    await startEasyQuiz(user);
+    await user.keyboard("{Enter}");
+    expect(
+      screen.getByText("Which class needs ATC authorization?"),
+    ).toBeInTheDocument();
+    await user.keyboard("a{Enter}");
+    expect(
+      screen.getByText("What reduces visibility most?"),
+    ).toBeInTheDocument();
+    await user.keyboard("a{Enter}");
+    expect(
+      screen.getByText("What reduces visibility most?"),
+    ).toBeInTheDocument();
+    expect(countOf("GradeAnswers")).toBe(0);
+    expect(countOf("SaveRun")).toBe(0);
+  });
+
+  it("leaves the keyboard in the dialog when the clock moves on", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({
+      advanceTimers: (ms) => vi.advanceTimersByTime(ms),
+    });
+    renderQuiz();
+    await user.click(await screen.findByRole("button", { name: "HARD" }));
+    await screen.findByText("Which class needs ATC authorization?");
+    await user.click(screen.getByRole("button", { name: "Abort" }));
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(31_000);
+    });
+    expect(
+      await screen.findByText("What reduces visibility most?"),
+    ).toBeVisible();
+    expect(screen.getByRole("dialog")).toHaveFocus();
+    await user.keyboard("a");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toBeChecked();
+    }
+  });
+
   it("says a run was not recorded when the reply is empty", async () => {
     const user = userEvent.setup();
     renderQuiz(gradeStrictly, { save: () => ({ data: { saveRun: null } }) });
