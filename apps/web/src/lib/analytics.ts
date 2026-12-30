@@ -25,6 +25,7 @@ export type AnalyticsEvent =
   | "trail_start"
   | "trail_end"
   | "share_click"
+  | "run_saved"
   | "affiliate_click"
   | "sign_up"
   | "login";

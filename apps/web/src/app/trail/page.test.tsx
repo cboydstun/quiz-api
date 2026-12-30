@@ -11,6 +11,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
 import { setReducedMotion } from "../../../vitest.setup";
+import { readPendingRuns, storePendingRun } from "@/lib/pending-run";
 import TrailPage from "./page";
 import { TRAIL_RULES } from "./engine";
 
@@ -81,7 +82,10 @@ const legs = [
 
 const ANSWER_KEY: Record<string, { correct: string; explanation: string }> = {
   q1: { correct: "Fog", explanation: "Fog is cloud at the surface." },
-  q2: { correct: "Class B", explanation: "Class B sits over the busiest fields." },
+  q2: {
+    correct: "Class B",
+    explanation: "Class B sits over the busiest fields.",
+  },
 };
 
 const graded = (questionId: string, selectedAnswer: string) => {
@@ -203,6 +207,7 @@ const flyToTheEnd = async (user: User, second = "Class B") => {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
   // These tests are about the flow, not the reveal. Reduced motion makes every
   // transmission render whole on first paint; Teletype.test.tsx owns the typing
   // itself.
@@ -238,9 +243,7 @@ describe("TrailPage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Launch" }));
 
-    expect(
-      await screen.findByText(/Ceiling coming down/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Ceiling coming down/)).toBeInTheDocument();
     // The question is behind the crossing, not beside it.
     expect(
       screen.queryByText("What reduces visibility most?"),
@@ -258,12 +261,16 @@ describe("TrailPage", () => {
     renderTrail();
     await launch(user);
 
-    expect(screen.getByRole("group", { name: "Leg 1 of 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Leg 1 of 2" }),
+    ).toBeInTheDocument();
 
     await answer(user, "Fog");
     await cross(user);
 
-    expect(screen.getByRole("group", { name: "Leg 2 of 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Leg 2 of 2" }),
+    ).toBeInTheDocument();
   });
 
   it("draws the ground for the leg being crossed", async () => {
@@ -292,9 +299,7 @@ describe("TrailPage", () => {
     renderTrail();
     await launch(user);
 
-    expect(
-      screen.getByRole("meter", { name: "Battery" }),
-    ).toHaveAttribute(
+    expect(screen.getByRole("meter", { name: "Battery" })).toHaveAttribute(
       "aria-valuenow",
       String(TRAIL_RULES.START_BATTERY - TRAIL_RULES.TRANSIT_COST),
     );
@@ -390,7 +395,9 @@ describe("TrailPage", () => {
     await cross(user);
     await answer(user, "Class B");
 
-    expect(await screen.findByText(/The client gets the shots/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/The client gets the shots/),
+    ).toBeInTheDocument();
     // The debrief's review list is still behind it.
     expect(screen.queryByText("Reached")).not.toBeInTheDocument();
 
@@ -457,7 +464,33 @@ describe("TrailPage", () => {
     await flyToTheEnd(user);
 
     await screen.findByRole("link", { name: "Create Free Account" });
-    expect(window.localStorage.getItem(`trail:flown:${TRAIL_DATE}`)).not.toBeNull();
+    expect(
+      window.localStorage.getItem(`trail:flown:${TRAIL_DATE}`),
+    ).not.toBeNull();
+  });
+
+  it("holds a signed-out run for whoever signs up, and only that", async () => {
+    const user = userEvent.setup();
+    renderTrail({ signedIn: false });
+    await flyToTheEnd(user, "Class G");
+    await screen.findByRole("link", { name: "Create Free Account" });
+
+    expect(readPendingRuns()).toMatchObject([
+      {
+        kind: "trail",
+        answers: [
+          { questionId: "q1", selectedAnswer: "Fog" },
+          { questionId: "q2", selectedAnswer: "Class G" },
+        ],
+        trail: { trailDate: TRAIL_DATE, correct: 1, total: 2 },
+      },
+    ]);
+
+    cleanup();
+    window.sessionStorage.clear();
+    renderTrail();
+    await flyToTheEnd(user);
+    expect(readPendingRuns()).toEqual([]);
   });
 
   it("refuses a second attempt once the day is flown", async () => {
@@ -473,6 +506,29 @@ describe("TrailPage", () => {
         total: 3,
       },
     });
+
+    expect(await screen.findByText("Trail Flown")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Launch" }),
+    ).not.toBeInTheDocument();
+  });
+
+  /** Saved or not yet, a run flown before signing in has spent the day. */
+  it("refuses a second attempt while a run from before sign-in is unsaved", async () => {
+    storePendingRun({
+      kind: "trail",
+      answers: [],
+      trail: {
+        trailDate: TRAIL_DATE,
+        legsReached: 2,
+        completed: true,
+        batteryLeft: 40,
+        airframeLeft: 100,
+        correct: 2,
+        total: 2,
+      },
+    });
+    renderTrail();
 
     expect(await screen.findByText("Trail Flown")).toBeInTheDocument();
     expect(
@@ -507,9 +563,7 @@ describe("TrailPage", () => {
       const post = await screen.findByRole("link", { name: "Post to X" });
       return new URL(post.getAttribute("href")!).searchParams.get("url");
     };
-    const expected = new RegExp(
-      `/share/trail-${TRAIL_DATE}-2-2-2-2-arrived$`,
-    );
+    const expected = new RegExp(`/share/trail-${TRAIL_DATE}-2-2-2-2-arrived$`);
     const user = userEvent.setup();
 
     renderTrail({ signedIn: false });
@@ -614,7 +668,9 @@ describe("TrailPage", () => {
     await cross(user);
     await answer(user, "Class B");
 
-    expect(await screen.findByText(/The client gets the shots/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/The client gets the shots/),
+    ).toBeInTheDocument();
     // messageFrom surfaces the real error's message over the fallback.
     expect(
       await screen.findByText(/filing office unreachable/),
@@ -627,6 +683,8 @@ describe("TrailPage", () => {
     await flyToTheEnd(user);
 
     const reached = (await screen.findByText("Reached")).parentElement;
-    expect(within(reached as HTMLElement).getByText("2 / 2")).toBeInTheDocument();
+    expect(
+      within(reached as HTMLElement).getByText("2 / 2"),
+    ).toBeInTheDocument();
   });
 });

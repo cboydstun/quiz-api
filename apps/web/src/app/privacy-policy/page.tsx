@@ -25,7 +25,7 @@ const SECTIONS = [
     body: [
       "If you create an account: your email address, the username you choose, and a bcrypt hash of your password. If you sign in with Google, we receive your email address, your name, and your Google account identifier instead — we never see your Google password.",
       "As you use the site: which questions you answered, what you selected, whether it was correct, and when. These are what produce your score, your accuracy by domain, and your streak.",
-      "Analytics: Google Analytics and Vercel Analytics record page views and a small number of product events (starting a run, completing a run, sharing a score, following an affiliate link, signing up, signing in). These carry no question content and no personal identifiers beyond what those services collect by default.",
+      "Analytics: Google Analytics and Vercel Analytics record page views and a small number of product events (starting a run, completing a run, sharing a score, saving a run, following an affiliate link, signing up, signing in). These carry no question content and no personal identifiers beyond what those services collect by default.",
       "If you arrive from Google Classroom, your browser remembers that for 24 hours, so that affiliate links stay hidden. That note never leaves your browser.",
     ],
   },
@@ -35,7 +35,7 @@ const SECTIONS = [
     body: [
       "No payment details — the site is free and takes no payments.",
       "No advertising or cross-site tracking identifiers set by this site, and nothing is sold or shared with data brokers. Some pages may carry affiliate links; they are plain links and load nothing from the merchant until you follow one.",
-      "Nothing at all if you use the site signed out, beyond the analytics above. An anonymous practice run is graded and discarded; it is never written to the database.",
+      "Nothing at all if you use the site signed out, beyond the analytics above. A run finished signed out is graded and held in that browser tab for up to 24 hours. It is written to the database only if you create an account or sign in from that tab, and then it becomes part of your answer history.",
     ],
   },
   {

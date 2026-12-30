@@ -3,6 +3,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
+import { readPendingRuns } from "@/lib/pending-run";
 import QuizPage from "./page";
 
 vi.mock("@/lib/offers", async (importOriginal) => {
@@ -195,6 +196,48 @@ describe("QuizPage", () => {
     // Graded, never recorded.
     expect(recorder.countOf("GradeAnswers")).toBe(1);
     expect(recorder.countOf("SubmitAnswer")).toBe(0);
+    // Held for whoever signs up from this tab.
+    expect(readPendingRuns()).toMatchObject([
+      {
+        kind: "quiz",
+        answers: [
+          { questionId: "q1", selectedAnswer: "Class B" },
+          { questionId: "q2", selectedAnswer: "Sunshine" },
+        ],
+      },
+    ]);
+  });
+
+  it("holds the run, not a retry of its misses", async () => {
+    const user = userEvent.setup();
+    renderQuiz(gradeStrictly, { signedIn: false });
+    await startEasyQuiz(user);
+    await user.click(screen.getByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(await screen.findByLabelText("Sunshine"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await user.click(
+      await screen.findByRole("button", { name: /retry 1 missed/i }),
+    );
+    const held = readPendingRuns();
+    expect(held).toHaveLength(1);
+
+    await user.click(await screen.findByLabelText("Fog"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    expect(await screen.findByText(/a retry is not saved/i)).toBeVisible();
+    expect(readPendingRuns()).toEqual(held);
+  });
+
+  it("holds nothing for a signed-in run", async () => {
+    const user = userEvent.setup();
+    renderQuiz();
+    await startEasyQuiz(user);
+    await user.click(screen.getByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(await screen.findByLabelText("Fog"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+    await screen.findByText("1 / 2");
+    expect(readPendingRuns()).toEqual([]);
   });
 
   it("asks a signed-out visitor to sign up only once the score is on screen", async () => {

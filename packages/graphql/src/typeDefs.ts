@@ -233,6 +233,31 @@ export const typeDefs = /* GraphQL */ `
     selectedAnswer: String!
   }
 
+  """
+  A run finished while signed out, handed over once there is an account to put
+  it on. The answers are graded again here: the browser's score is not sent.
+  """
+  input SaveRunInput {
+    """
+    A UUID the browser gave the run when it finished. Sending the same one again
+    saves nothing more, so a retry after a lost response is safe.
+    """
+    runId: ID!
+    answers: [AnswerInput!]!
+    "Set for a trail run, which also spends that day. Null for a quiz run."
+    trail: RecordTrailRunInput
+  }
+
+  type SaveRunResult {
+    """
+    False when there was nothing to add: this run is already saved, or that
+    day's trail is already on the account.
+    """
+    saved: Boolean!
+    correct: Int!
+    points: Int!
+  }
+
   type GradedAnswer {
     questionId: ID!
     isCorrect: Boolean!
@@ -405,6 +430,12 @@ export const typeDefs = /* GraphQL */ `
     towards stats and the leaderboard.
     """
     gradeAnswers(answers: [AnswerInput!]!): [GradedAnswer!]!
+
+    """
+    Saves a run finished while signed out to the caller's account, all of it or
+    none of it. It counts as if each answer had gone through submitAnswer.
+    """
+    saveRun(input: SaveRunInput!): SaveRunResult!
 
     """
     Records a flash-card verdict.
