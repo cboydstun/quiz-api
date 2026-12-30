@@ -1,4 +1,6 @@
 import { Button, Panel, Status } from "@/components/ds";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { trailText } from "@/lib/i18n/trail";
 import { Teletype } from "../Teletype";
 import { TerrainProfile } from "../TerrainProfile";
 import type { TrailLeg } from "../types";
@@ -17,6 +19,7 @@ export interface DispatchProps {
  * a gate, and gating it would make the eighth run of the week a chore.
  */
 export function Dispatch({ leg, legCount, onContinue }: DispatchProps) {
+  const { locale, t, name } = useLocale();
   return (
     <div>
       <div className="grid-overlay grid-drift relative overflow-hidden">
@@ -36,27 +39,28 @@ export function Dispatch({ leg, legCount, onContinue }: DispatchProps) {
 
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="signal-in m-0 font-mono text-3xl font-medium tracking-tight text-bone-100">
-          {leg.terrain}
+          {trailText(leg.terrain, locale)}
         </h2>
         {leg.hazard && (
           <Status tone="abort" filled>
-            Hazard
+            {t("Hazard")}
           </Status>
         )}
       </div>
 
       <Panel
-        label={leg.domain}
+        label={name(leg.domain)}
         tag="///"
-        meta={`Leg ${String(leg.index).padStart(2, "0")} of ${String(
-          legCount,
-        ).padStart(2, "0")}`}
+        meta={t("Leg {n} of {total}", {
+          n: String(leg.index).padStart(2, "0"),
+          total: String(legCount).padStart(2, "0"),
+        })}
         padding="md"
       >
-        <Teletype lines={leg.dispatch} />
+        <Teletype lines={leg.dispatch.map((line) => trailText(line, locale))} />
         <div className="mt-6 border-t border-line-hairline pt-5">
           <Button variant="signal" size="md" onClick={onContinue} autoFocus>
-            Fly the leg
+            {t("Fly the leg")}
           </Button>
         </div>
       </Panel>

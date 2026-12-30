@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRecordingClient } from "@/test-utils/apollo";
-import { setReducedMotion } from "../../../vitest.setup";
+import { setPathname, setReducedMotion } from "../../../vitest.setup";
 import { readPendingRuns, storePendingRun } from "@/lib/pending-run";
 import TrailPage from "./page";
 import { TRAIL_RULES } from "./engine";
@@ -738,4 +738,19 @@ describe("TrailPage", () => {
       within(reached as HTMLElement).getByText("2 / 2"),
     ).toBeInTheDocument();
   });
+});
+
+it("reads in Spanish under /es, and is still answered in English", async () => {
+  setPathname("/es/trail");
+  const { operations } = renderTrail({ signedIn: false });
+  expect(await screen.findByText("CAPA DE HIELO")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Despegar" }));
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Volar el tramo" }),
+  );
+  await userEvent.click(await screen.findByRole("radio", { name: /Sunshine/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Responder" }));
+  expect(await screen.findByText("GOLPE")).toBeVisible();
+  const sent = operations.find((op) => op.operationName === "GradeAnswers");
+  expect(JSON.stringify(sent?.variables)).toContain("Sunshine");
 });

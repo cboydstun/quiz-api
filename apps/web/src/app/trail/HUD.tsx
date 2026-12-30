@@ -1,4 +1,6 @@
 import { Alert, Label, Meter, Status, cn } from "@/components/ds";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { trailText } from "@/lib/i18n/trail";
 import { RouteStrip } from "./RouteStrip";
 import { Telemetry } from "./Telemetry";
 import { routePosition, TRAIL_RULES, type TrailState } from "./engine";
@@ -42,6 +44,7 @@ export function HUD({
   onDismissNotice,
   audioSlot,
 }: HudProps) {
+  const { locale, t } = useLocale();
   const leg = legs[run.legIndex];
   const damaged = verdict !== null && !verdict.isCorrect;
 
@@ -49,13 +52,17 @@ export function HUD({
     <div className="mb-6">
       <div className="mb-6 flex items-center justify-between gap-4">
         <Label tag="///">
-          {operator} · Leg {leg?.index ?? run.legIndex + 1} of {legs.length} ·{" "}
-          {leg?.terrain}
+          {operator} ·{" "}
+          {t("Leg {n} of {total}", {
+            n: leg?.index ?? run.legIndex + 1,
+            total: legs.length,
+          })}{" "}
+          · {leg && trailText(leg.terrain, locale)}
         </Label>
         <div className="flex items-center gap-3">
           {leg?.hazard && (
             <Status tone="abort" filled>
-              Hazard
+              {t("Hazard")}
             </Status>
           )}
           {audioSlot}
@@ -80,17 +87,22 @@ export function HUD({
           <span>
             {damaged && (
               <span key={run.answered} className="damage-mark text-abort">
-                −{TRAIL_RULES.MISS_COST}% BATTERY
-                {verdict?.hazardStruck
-                  ? ` · −${TRAIL_RULES.HAZARD_DAMAGE}% AIRFRAME`
-                  : ""}
+                {t(
+                  verdict?.hazardStruck
+                    ? "−{miss}% BATTERY · −{hazard}% AIRFRAME"
+                    : "−{miss}% BATTERY",
+                  {
+                    miss: TRAIL_RULES.MISS_COST,
+                    hazard: TRAIL_RULES.HAZARD_DAMAGE,
+                  },
+                )}
               </span>
             )}
           </span>
           <span>
             {crossing !== null && (
               <span key={crossing} className="damage-mark text-mute-500">
-                TRANSIT −{TRAIL_RULES.TRANSIT_COST}%
+                {t("TRANSIT −{n}%", { n: TRAIL_RULES.TRANSIT_COST })}
               </span>
             )}
           </span>
@@ -103,20 +115,20 @@ export function HUD({
           )}
         >
           <div className="signal-in bg-ink-800">
-            <Meter label="Battery" value={run.battery} />
+            <Meter label={t("Battery")} value={run.battery} />
           </div>
           <div
             className="signal-in bg-ink-800"
             style={{ animationDelay: "var(--duration-fast)" }}
           >
-            <Meter label="Airframe" value={run.airframe} />
+            <Meter label={t("Airframe")} value={run.airframe} />
           </div>
           <div
             className="signal-in bg-ink-800"
             style={{ animationDelay: "calc(var(--duration-fast) * 2)" }}
           >
             <Meter
-              label="Daylight"
+              label={t("Daylight")}
               value={(daylight / TRAIL_RULES.SECONDS_PER_QUESTION) * 100}
               readout={`${daylight}s`}
             />
@@ -126,7 +138,11 @@ export function HUD({
 
       {notice && (
         <div className="mt-6">
-          <Alert tone="caution" kicker="NOTICE" onDismiss={onDismissNotice}>
+          <Alert
+            tone="caution"
+            kicker={t("NOTICE")}
+            onDismiss={onDismissNotice}
+          >
             {notice}
           </Alert>
         </div>

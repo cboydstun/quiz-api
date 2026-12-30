@@ -1,3 +1,5 @@
+import { trailText } from "@/lib/i18n/trail";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { buildSilhouette, PROFILE_HEIGHT, PROFILE_WIDTH } from "./terrain";
 
 export interface TerrainProfileProps {
@@ -23,6 +25,7 @@ export function TerrainProfile({
   hazard = false,
   className,
 }: TerrainProfileProps) {
+  const { locale, t } = useLocale();
   const { ground, fill } = buildSilhouette(terrain);
   const line = hazard ? "var(--color-abort)" : "var(--color-mute-600)";
 
@@ -35,7 +38,9 @@ export function TerrainProfile({
         className="block h-auto w-full"
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Terrain profile for ${terrain}`}
+        aria-label={t("Terrain profile for {place}", {
+          place: trailText(terrain, locale),
+        })}
       >
         <path d={fill} fill="var(--color-ink-700)" />
         <path

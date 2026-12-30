@@ -262,7 +262,7 @@ answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, practice, study, flash cards, standings, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, trail, practice, study, flash cards, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 
@@ -271,6 +271,9 @@ it, are the same components as the English pages; the address is the only thing 
 - The bank is translated in `src/content/bank.es.json`, keyed by exact English
   text. **Editing a question in English makes it show in English on `/es`** until
   the file has the new wording.
+- The trail's story is in `src/content/trail.es.json`, keyed the same way by the lines
+  in `packages/graphql/src/trail/narrative.ts`. The terrain name is also a drawing
+  key, so it is translated only where it is printed.
 - Only display is translated. Answers are chosen, stored and graded in English,
   so never pass a `bankText()` result anywhere but the screen.
 - Links go through `path()`, which leaves pages with no Spanish version alone.

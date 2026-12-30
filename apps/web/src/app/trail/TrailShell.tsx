@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Panel } from "@/components/ds";
+import { useLocale, type useBankText } from "@/lib/i18n/use-locale";
 import { HUD } from "./HUD";
 import { World } from "./World";
 import { Teletype } from "./Teletype";
@@ -33,6 +34,7 @@ export interface TrailShellProps {
   selected: string | null;
   grading: boolean;
   showHint: boolean;
+  bank: ReturnType<typeof useBankText>;
   /** The node the flight clock writes its CSS variables onto. */
   clockRef: React.RefObject<HTMLElement | null>;
   /** The clock's segment state, for the drone's posture. */
@@ -66,6 +68,7 @@ export function TrailShell({
   selected,
   grading,
   showHint,
+  bank,
   clockRef,
   mode,
   onSelect,
@@ -76,6 +79,7 @@ export function TrailShell({
   onDismissCrossing,
   onEndingSeen,
 }: TrailShellProps) {
+  const { t } = useLocale();
   /** The link-acquisition beat. Plays once per mount — once per run. */
   const [booting, setBooting] = useState(true);
 
@@ -142,12 +146,19 @@ export function TrailShell({
   let panel: React.ReactNode = null;
   if (booting) {
     panel = (
-      <Panel label="Ground Station" tag="///" meta={trailDate} padding="md">
+      <Panel
+        label={t("Ground Station")}
+        tag="///"
+        meta={trailDate}
+        padding="md"
+      >
         <Teletype lines={BOOT_LINES} onDone={() => setBooting(false)} />
       </Panel>
     );
   } else if (verdict) {
-    panel = <Verdict entry={verdict} onContinue={onResume} />;
+    panel = (
+      <Verdict entry={verdict} bankText={bank.bankText} onContinue={onResume} />
+    );
   } else if (crossing !== null) {
     const active = legs[crossing];
     panel = active ? (
@@ -175,6 +186,7 @@ export function TrailShell({
         selected={selected}
         grading={grading}
         showHint={showHint}
+        bank={bank}
         onSelect={onSelect}
         onToggleHint={onToggleHint}
         onCommit={onCommit}
@@ -184,7 +196,7 @@ export function TrailShell({
 
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
-      <h1 className="sr-only">Daily trail</h1>
+      <h1 className="sr-only">{t("Daily trail")}</h1>
       {/* The clock's variables land here: the feed and its aircraft are the
           only per-frame consumers, so the write recalcs nothing else. */}
       <div ref={clockRef as React.RefObject<HTMLDivElement>}>
@@ -213,7 +225,7 @@ export function TrailShell({
               onClick={toggleSound}
               className="label-mono text-mute-500 transition-fast hover:text-bone-100 focus-signal"
             >
-              {sound ? "Sound on" : "Sound off"}
+              {t(sound ? "Sound on" : "Sound off")}
             </button>
           }
         />

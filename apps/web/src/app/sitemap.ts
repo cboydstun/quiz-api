@@ -63,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/quiz",
     "/exam",
     "/practice",
+    "/trail",
     "/leaderboard",
     "/study-materials",
     "/register",

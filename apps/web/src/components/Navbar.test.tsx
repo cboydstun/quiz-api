@@ -45,7 +45,7 @@ it("asks before losing a run", async () => {
   expect(routerMock.push).toHaveBeenCalledOnce();
 });
 
-it("speaks Spanish, and leads to English pages where there is no Spanish one", () => {
+it("speaks Spanish, and stays in it", () => {
   nav.pathname = "/es/quiz";
   render(<Navbar />);
   expect(screen.getByRole("link", { name: "Examen" })).toHaveAttribute(
@@ -54,7 +54,7 @@ it("speaks Spanish, and leads to English pages where there is no Spanish one", (
   );
   expect(screen.getByRole("link", { name: "Ruta" })).toHaveAttribute(
     "href",
-    "/trail",
+    "/es/trail",
   );
   expect(screen.getByRole("button", { name: "Entrar" })).toBeVisible();
 });
