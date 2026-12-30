@@ -77,7 +77,7 @@ export function AdminSidebar({
           {role.replace("_", " ")}
         </Status>
       </div>
-      <nav>
+      <nav aria-label="Control">
         <ul className="m-0 list-none p-0">
           {canManageUsers && (
             <Item

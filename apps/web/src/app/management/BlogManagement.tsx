@@ -419,9 +419,9 @@ export default function BlogManagement() {
                     </span>
                   )}
                 </div>
-                <h3 className="m-0 mb-1 text-md font-medium text-bone-100">
+                <h2 className="m-0 mb-1 text-md font-medium text-bone-100">
                   {post.title}
-                </h3>
+                </h2>
                 <p className="m-0 mb-4 text-sm leading-normal text-mute-400">
                   {post.description}
                 </p>
