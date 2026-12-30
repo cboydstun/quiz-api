@@ -31,7 +31,12 @@ describe("light mode", () => {
   it("replaces every colour the dark theme sets", () => {
     expect(Object.keys(light).sort()).toEqual(Object.keys(dark).sort());
   });
+});
 
+describe.each([
+  ["dark", dark],
+  ["light", light],
+])("%s mode", (_name, theme) => {
   it.each(["ink-900", "ink-800", "ink-700"])("is readable on %s", (surface) => {
     for (const text of [
       "bone-100",
@@ -45,14 +50,14 @@ describe("light mode", () => {
       "info",
     ])
       expect(
-        contrast(light[text]!, light[surface]!),
+        contrast(theme[text]!, theme[surface]!),
         text,
       ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps button text readable, at rest and under the pointer", () => {
     for (const fill of ["signal", "bone-100"])
-      expect(contrast(light["ink-950"]!, light[fill]!)).toBeGreaterThanOrEqual(
+      expect(contrast(theme["ink-950"]!, theme[fill]!)).toBeGreaterThanOrEqual(
         4.5,
       );
   });

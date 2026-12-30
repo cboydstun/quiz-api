@@ -274,7 +274,10 @@ export default function ProfilePage() {
       {error && (
         <div className="mb-8">
           <Alert tone="caution" kicker="PARTIAL">
-            {error.message}
+            {messageFrom(
+              error,
+              "Part of this record could not be loaded. Try again shortly.",
+            )}
           </Alert>
         </div>
       )}
