@@ -235,7 +235,7 @@ export default function TrailPage() {
   const leg = state ? currentLeg(state, legs) : undefined;
   const question = leg?.questions[state?.questionIndex ?? 0];
   const flying = state?.status === "FLYING";
-  useScreenTop(state && !flying && endingSeen ? "debrief" : null);
+  useScreenTop(!state ? undefined : !flying && endingSeen ? "debrief" : null);
 
   /**
    * Anything on screen that is not a question. Daylight must not burn while

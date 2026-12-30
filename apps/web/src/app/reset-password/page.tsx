@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
               .
             </p>
           ) : (
-            <form onSubmit={handleSubmit}>
+            <form method="post" onSubmit={handleSubmit}>
               <TextField
                 id="new-password"
                 name="new-password"

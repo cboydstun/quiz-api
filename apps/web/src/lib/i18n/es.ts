@@ -76,8 +76,10 @@ export const ES = {
     "Su práctica lo esperará: presione Continuar en la otra página. Para leer una sola pregunta en inglés, use el botón debajo de sus respuestas.",
   "Your run will be waiting: press Resume there.":
     "Su práctica lo esperará: presione Continuar en la otra página.",
-  "You have a run in progress: item {n} of {total}.":
-    "Tiene una práctica en curso: pregunta {n} de {total}.",
+  "You have a run in progress: item {n} of {total}. Starting another replaces it.":
+    "Tiene una práctica en curso: pregunta {n} de {total}. Si empieza otra, la reemplaza.",
+  "This answer is already recorded. Submit again to see your score.":
+    "Esta respuesta ya está registrada. Envíe otra vez para ver su resultado.",
   Resume: "Continuar",
   "Change Language": "Cambiar idioma",
   "RUN SAVED": "GUARDADA",

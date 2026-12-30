@@ -26,7 +26,7 @@ import { trackEvent } from "@/lib/analytics";
 import { setRunActive } from "@/lib/active-run";
 import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
-import { storePendingRun } from "@/lib/pending-run";
+import { readPendingRuns, storePendingRun } from "@/lib/pending-run";
 import {
   clearQuizSession,
   readQuizSession,
@@ -34,7 +34,7 @@ import {
   type QuizSession,
 } from "@/lib/quiz-session";
 import { useScreenTop } from "@/lib/use-screen-top";
-import { isSessionRefused, readToken } from "@/lib/token";
+import { isSessionRefused, readToken, userIdOf } from "@/lib/token";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
 
@@ -147,7 +147,13 @@ function QuizRun() {
     score: number;
     totalQuestions: number;
     breakdown: GradedEntry[];
+    /** On their record, as opposed to graded and no more. */
+    recorded: boolean;
+    /** Not recorded, but kept in this tab for when somebody signs in. */
+    held: boolean;
   } | null>(null);
+  /** Answers the server has, from a submission whose grading then failed. */
+  const [recorded, setRecorded] = useState<Record<string, string>>({});
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showQuitConfirmation, setShowQuitConfirmation] = useState(false);
@@ -155,7 +161,7 @@ function QuizRun() {
   /** Questions to use in place of the feed: a retry, or a run taken up again. */
   const [dealt, setDealt] = useState<Pick<
     QuizSession,
-    "questions" | "retry" | "domain"
+    "questions" | "retry" | "missed" | "domain"
   > | null>(null);
   /** A run this tab still has from before. */
   const [unfinished, setUnfinished] = useState<QuizSession | null>(null);
@@ -212,11 +218,20 @@ function QuizRun() {
   /** One per run, so a run sent again after a failure is not counted twice. */
   const runId = useRef<string | null>(null);
 
+  /** Whose run it is. Null until somebody signs in. */
+  const runOwner = useRef<string | null>(null);
+
+  // A run taken up again is what it was, not what the address asks for.
   const domain = dealt ? dealt.domain : domainFilter;
+  const reviewing = dealt ? dealt.missed : missedOnly;
   const userId = currentUser?.id ?? null;
   useEffect(() => {
     if (!difficulty || quizSubmitted || waiting || questions.length === 0)
       return;
+    runOwner.current ??= userId;
+    // They have signed out, and the page has yet to follow. Written back, the
+    // run would be offered to the next person in this tab.
+    if (runOwner.current !== userId) return;
     runId.current ??= crypto.randomUUID();
     saveQuizSession({
       runId: runId.current,
@@ -224,10 +239,11 @@ function QuizRun() {
       difficulty,
       questionCount,
       questions,
-      // Mistakes under review count as a retry: see ShareScore below.
-      retry: dealt ? dealt.retry : missedOnly,
+      retry: dealt?.retry ?? false,
+      missed: reviewing,
       domain,
       answers: userAnswers,
+      recorded,
       index: currentQuestionIndex,
     });
   }, [
@@ -238,22 +254,28 @@ function QuizRun() {
     userId,
     questionCount,
     dealt,
-    missedOnly,
+    reviewing,
     domain,
     userAnswers,
+    recorded,
     currentQuestionIndex,
   ]);
 
   // Offered on the setup screen rather than taken up unasked: a timed run
-  // would start its clock before anybody was looking.
+  // would start its clock before anybody was looking. The token says whose it
+  // may be before `me` has answered: until then a new run could be started over
+  // the top of this one.
   useEffect(() => {
-    if (!difficulty && !userLoading) setUnfinished(readQuizSession(userId));
-  }, [difficulty, userLoading, userId]);
+    if (!difficulty)
+      setUnfinished(readQuizSession(userId ?? userIdOf(readToken())));
+  }, [difficulty, userId]);
 
   const handleResume = () => {
     const session = unfinished;
     if (!session) return;
     runId.current = session.runId;
+    runOwner.current = session.userId;
+    setRecorded(session.recorded ?? {});
     setDealt(session);
     setQuestionCount(session.questionCount as QuestionCount);
     setUserAnswers(session.answers);
@@ -268,6 +290,8 @@ function QuizRun() {
     setSubmitting(true);
     setTimeRemaining(null);
     setNotice(null);
+    // It is on its way, so it can no longer be called off.
+    setShowQuitConfirmation(false);
     const totalQuestions = questions.length;
     const answers = Object.entries(userAnswers).map(
       ([questionId, selectedAnswer]) => ({ questionId, selectedAnswer }),
@@ -284,28 +308,47 @@ function QuizRun() {
         });
         // errorPolicy is "all", so a refusal resolves with the data null.
         if (!saved.data?.saveRun) throw saved.error;
+        setRecorded(userAnswers);
       }
       const graded = await gradeAnswers({ variables: { answers } });
       const breakdown = graded.data?.gradeAnswers;
       if (!breakdown) throw graded.error;
+      const sentAs = runId.current ?? undefined;
       runId.current = null;
-      clearQuizSession();
-      // Held in this tab in case they sign up. Not for a retry: its answers
-      // had just been on screen, so the run it came from is the one to keep.
-      if (!signedIn && !dealt?.retry)
-        storePendingRun({ kind: "quiz", answers }, currentUser?.id ?? null);
+      if (sentAs) clearQuizSession(sentAs);
+      // Held in this tab in case they sign up. Not a retry of theirs: its
+      // answers had just been on screen, so the run it came from is the one to
+      // keep. Somebody whose session ran out would have had either recorded.
+      const held =
+        !signedIn &&
+        answers.length > 0 &&
+        (!dealt?.retry ||
+          (currentUser !== null &&
+            !readPendingRuns().some((run) => run.kind === "quiz")));
+      if (held)
+        storePendingRun(
+          { kind: "quiz", answers },
+          currentUser?.id ?? null,
+          sentAs,
+        );
 
       const score = breakdown.filter((entry) => entry.isCorrect).length;
 
       setQuizSubmitted(true);
-      setQuizScore({ score, totalQuestions, breakdown });
+      setQuizScore({
+        score,
+        totalQuestions,
+        breakdown,
+        recorded: signedIn,
+        held,
+      });
       trackEvent("quiz_complete", {
-        signed_in: Boolean(currentUser),
+        signed_in: signedIn,
         difficulty,
         items: totalQuestions,
         score,
       });
-      if (!currentUser) trackEvent("quiz_signup_prompt");
+      if (!signedIn) trackEvent("quiz_signup_prompt");
     } catch (err) {
       console.error("Error submitting quiz:", err);
       // They are on their way to /login, and this page goes with its answers.
@@ -320,7 +363,7 @@ function QuizRun() {
           currentUser.id,
           runId.current,
         );
-        clearQuizSession();
+        clearQuizSession(runId.current);
       }
       setNotice(
         errorText(err, "There was an error submitting your run. Try again."),
@@ -399,6 +442,22 @@ function QuizRun() {
     advanceQuestion();
   }, [timeRemaining, quizSubmitted, advanceQuestion]);
 
+  // Shown with every reason there is nothing to start: a kept run has its own
+  // questions.
+  const resumeOffer = unfinished && (
+    <Alert tone="info" className="mb-8">
+      <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {t(
+          "You have a run in progress: item {n} of {total}. Starting another replaces it.",
+          { n: unfinished.index + 1, total: unfinished.questions.length },
+        )}
+        <Button size="sm" onClick={handleResume}>
+          {t("Resume")}
+        </Button>
+      </span>
+    </Alert>
+  );
+
   // Choosing a run needs none of it, so the choice is not kept waiting.
   if (waiting && (missedOnly || difficulty))
     return <Spinner label={t("Loading bank")} />;
@@ -420,6 +479,7 @@ function QuizRun() {
   if (feed.error && !waiting && !dealt)
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
+        {resumeOffer}
         <Alert tone="abort">
           {t("Error loading questions. Please try again later.")}
         </Alert>
@@ -432,6 +492,7 @@ function QuizRun() {
         text={t(
           "Nothing to review. Every question you have answered, you got right the last time.",
         )}
+        above={resumeOffer}
       >
         <Link
           href={path("/quiz")}
@@ -447,6 +508,7 @@ function QuizRun() {
   if (questions.length === 0 && !waiting)
     return (
       <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+        {resumeOffer}
         <Alert tone="caution" kicker={t("EMPTY")}>
           {domainFilter
             ? t("No questions are classified under {domain} yet.", {
@@ -472,6 +534,14 @@ function QuizRun() {
   };
 
   const handleAnswerSelection = (questionId: string, answer: string) => {
+    // What was sent is what will be graded.
+    if (submitting) return;
+    if (recorded[questionId]) {
+      setNotice(
+        t("This answer is already recorded. Submit again to see your score."),
+      );
+      return;
+    }
     setNotice(null);
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
   };
@@ -508,9 +578,10 @@ function QuizRun() {
     });
     if (missed.length === 0) return;
 
-    setDealt({ questions: missed, retry: true, domain });
+    setDealt({ questions: missed, retry: true, missed: reviewing, domain });
     setCurrentQuestionIndex(0);
     setUserAnswers({});
+    setRecorded({});
     setQuizSubmitted(false);
     setQuizScore(null);
     setShowHint(false);
@@ -534,6 +605,8 @@ function QuizRun() {
     setShowHint(false);
     setNotice(null);
     setDealt(null);
+    setRecorded({});
+    runOwner.current = null;
     // Else the next run would be taken for this one, and not recorded.
     runId.current = null;
     clearQuizSession();
@@ -589,19 +662,7 @@ function QuizRun() {
         })}
       />
 
-      {unfinished && (
-        <Alert tone="info" className="mb-8">
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {t("You have a run in progress: item {n} of {total}.", {
-              n: unfinished.index + 1,
-              total: unfinished.questions.length,
-            })}
-            <Button size="sm" onClick={handleResume}>
-              {t("Resume")}
-            </Button>
-          </span>
-        </Alert>
-      )}
+      {resumeOffer}
 
       <Panel
         label={t("Item Count")}
@@ -705,7 +766,7 @@ function QuizRun() {
           {/* Not for a retry: its answers were on this screen a minute ago, so
               the score would claim more than it shows. Reviewing mistakes is
               the same case. */}
-          {difficulty && !dealt?.retry && !missedOnly && (
+          {difficulty && !dealt?.retry && !reviewing && (
             <ShareScore
               className="border-b border-line-hairline"
               card={{
@@ -729,14 +790,14 @@ function QuizRun() {
             just finished a run and been given a real score has a reason to
             keep the result; one who has seen nothing yet does not.
           */}
-          {!currentUser && (
+          {!quizScore?.recorded && (
             <div className="border-t border-line-hairline bg-ink-700 px-5 py-6">
               <Label tag="///" className="mb-3">
                 {t("Not Recorded")}
               </Label>
               <p className="m-0 mb-5 max-w-[52ch] text-sm leading-normal text-mute-400">
                 {t(
-                  dealt?.retry
+                  dealt?.retry && !quizScore?.held
                     ? "A retry is not saved, but the run it came from can be."
                     : "This run was graded but not saved.",
                 )}{" "}
@@ -774,7 +835,7 @@ function QuizRun() {
             >
               {t("New Run")}
             </Button>
-            {currentUser && (
+            {quizScore?.recorded && (
               <Link
                 href={path("/profile")}
                 className={buttonClass({ variant: "ghost", size: "md" })}
@@ -809,7 +870,7 @@ function QuizRun() {
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <h1 className="sr-only">
-          {t(missedOnly ? "Review your mistakes" : "Part 107 practice run")}
+          {t(reviewing ? "Review your mistakes" : "Part 107 practice run")}
         </h1>
         <div className="mb-6 flex items-center justify-between gap-4">
           <Label tag="///">
@@ -818,10 +879,10 @@ function QuizRun() {
               difficulty: difficulty ? t(difficulty) : "",
               count: questions.length,
             })}
-            {missedOnly
+            {reviewing
               ? ` · ${t("Mistakes")}`
-              : domainFilter
-                ? ` · ${name(domainFilter)}`
+              : domain
+                ? ` · ${name(domain)}`
                 : ""}
           </Label>
           {difficulty && (
@@ -863,13 +924,18 @@ function QuizRun() {
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={currentQuestionIndex === 0}
+                disabled={currentQuestionIndex === 0 || submitting}
                 onClick={handlePreviousQuestion}
               >
                 {t("Previous")}
               </Button>
               <div className="flex flex-wrap gap-2">
-                <Button variant="ghost" size="sm" onClick={handleQuit}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={submitting}
+                  onClick={handleQuit}
+                >
                   {t("Abort")}
                 </Button>
                 {!isLast && (
@@ -949,14 +1015,17 @@ function QuizRun() {
 
 function MissedNotice({
   text,
+  above,
   children,
 }: {
   text: string;
+  above?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { t } = useLocale();
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+      {above}
       <h1 className="m-0 mb-4 text-2xl font-medium tracking-tight text-bone-100">
         {t("Review your mistakes")}
       </h1>

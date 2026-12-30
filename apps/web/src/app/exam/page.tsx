@@ -46,6 +46,7 @@ import {
 import { GRADE_ANSWERS, SAVE_RUN } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useScreenTop } from "@/lib/use-screen-top";
 
 const PRACTICE_EXAM: TypedDocumentNode<{
@@ -90,7 +91,11 @@ export default function ExamPage() {
     if (foreign) clearExam();
   }, [foreign]);
 
-  useScreenTop(exam?.result ? "results" : exam ? null : "briefing");
+  // The stored exam cannot be read while the page hydrates.
+  const hydrated = useHydrated();
+  useScreenTop(
+    !hydrated ? undefined : exam?.result ? "results" : exam ? null : "briefing",
+  );
 
   if (!exam || foreign) return <Briefing />;
   if (exam.result) return <Results exam={exam as GradedExam} />;
