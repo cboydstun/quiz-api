@@ -15,6 +15,8 @@ declare global {
       idOrName: string,
       params?: Record<string, unknown>,
     ) => void;
+    /** Set by gtag.js once it has loaded. */
+    google_tag_manager?: unknown;
   }
 }
 
