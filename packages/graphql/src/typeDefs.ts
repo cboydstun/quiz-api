@@ -426,6 +426,11 @@ export const typeDefs = /* GraphQL */ `
     """
     publishedQuestions(domain: String!, limit: Int): [PublishedQuestion!]!
     """
+    The flash-card deck: every question, or every one in a domain. Public, since
+    it carries nothing publishedQuestions does not.
+    """
+    flashCards(domain: String): [PublishedQuestion!]!
+    """
     Every distinct domain present in the bank, sorted. Nulls omitted.
 
     Public: it is the index of the published study pages, and requiring a token

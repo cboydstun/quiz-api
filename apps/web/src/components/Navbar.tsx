@@ -32,9 +32,7 @@ import {
 // Operational vocabulary from the design system: a quiz is a run, the admin
 // area is Control, a user's page is their Record. The routes are unchanged.
 // Only routes a signed-out visitor can actually use. /quiz serves an
-// anonymous run and /leaderboard is public by design; /flash-cards still
-// requires a token, so advertising it to someone signed out only produces a
-// bounce to /login.
+// anonymous run and /leaderboard is public by design.
 interface PageLink {
   href: string;
   label: Message;
@@ -46,6 +44,7 @@ const PUBLIC_LINKS: PageLink[] = [
   { href: "/exam", label: "Exam" },
   { href: "/trail", label: "Trail" },
   { href: "/study-materials", label: "Study Materials" },
+  { href: "/flash-cards", label: "Flash Cards" },
   { href: "/leaderboard", label: "Standings" },
 ];
 
@@ -69,7 +68,6 @@ export default function Navbar() {
   const { locale, t, path } = useLocale();
   const links = useMemo<NavLinkSpec[]>(() => {
     const pages: PageLink[] = [...PUBLIC_LINKS];
-    if (isLoggedIn) pages.push({ href: "/flash-cards", label: "Flash Cards" });
     if (canAccessManagement)
       pages.push({ href: "/management", label: "Control" });
     if (isLoggedIn) pages.push({ href: "/profile", label: "Record" });

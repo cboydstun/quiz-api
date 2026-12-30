@@ -65,6 +65,33 @@ function latestResponses(db: Database, userId: string) {
     .as("latest");
 }
 
+/** Questions with their answers, in a stable order. Never the author. */
+async function published(
+  db: Database,
+  domain: string | null | undefined,
+  limit: number,
+) {
+  const rows = await db
+    .select({
+      id: questions.id,
+      questionText: questions.questionText,
+      answers: questions.answers,
+      correctAnswer: questions.correctAnswer,
+      explanation: questions.explanation,
+      hint: questions.hint,
+      domain: questions.domain,
+    })
+    .from(questions)
+    .where(domain ? eq(questions.domain, domain) : undefined)
+    .orderBy(asc(questions.createdAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    ...row,
+    answers: dealAnswers(row.answers, row.id),
+  }));
+}
+
 export const questionResolvers: Resolvers = {
   Query: {
     // Joined rather than resolved per row: `createdBy { id username }` on a
@@ -230,26 +257,16 @@ export const questionResolvers: Resolvers = {
      */
     publishedQuestions: async (_parent, { domain, limit }, context) => {
       await requireWithinRateLimit(context, "published", PUBLIC_RULE);
+      return published(
+        context.db,
+        domain,
+        clamp(limit ?? DEFAULT_PUBLISHED_SIZE, 1, MAX_PUBLISHED_SIZE),
+      );
+    },
 
-      const rows = await context.db
-        .select({
-          id: questions.id,
-          questionText: questions.questionText,
-          answers: questions.answers,
-          correctAnswer: questions.correctAnswer,
-          explanation: questions.explanation,
-          hint: questions.hint,
-          domain: questions.domain,
-        })
-        .from(questions)
-        .where(eq(questions.domain, domain))
-        .orderBy(asc(questions.createdAt))
-        .limit(clamp(limit ?? DEFAULT_PUBLISHED_SIZE, 1, MAX_PUBLISHED_SIZE));
-
-      return rows.map((row) => ({
-        ...row,
-        answers: dealAnswers(row.answers, row.id),
-      }));
+    flashCards: async (_parent, { domain }, context) => {
+      await requireWithinRateLimit(context, "flash-cards", PUBLIC_RULE);
+      return published(context.db, domain, MAX_QUESTION_PAGE);
     },
 
     // Drives the flash-card domain filter and the study-page index. Public:

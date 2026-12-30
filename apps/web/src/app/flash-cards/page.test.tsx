@@ -7,18 +7,19 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { GraphQLError } from "graphql";
 import { createRecordingClient } from "@/test-utils/apollo";
-import { setPathname } from "../../../vitest.setup";
+import { routerMock, setPathname } from "../../../vitest.setup";
 import FlashCardsPage from "./page";
 
+const OPERATOR = { id: "u1", username: "operator", role: "USER" };
+const auth = vi.hoisted(() => ({
+  user: null as object | null,
+  loading: false,
+  error: null as Error | null,
+}));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({
-    user: { id: "u1", username: "operator", email: "o@e.com", role: "USER" },
-    loading: false,
-    error: null,
-    login: vi.fn(),
-    logout: vi.fn(),
-  }),
+  useAuth: () => ({ ...auth, retry: vi.fn() }),
 }));
 
 interface Card {
@@ -50,33 +51,26 @@ const CARDS: Card[] = [
 ];
 
 const toQuestion = (card: Card) => ({
-  __typename: "Question",
+  __typename: "PublishedQuestion",
   id: card.id,
-  prompt: "p",
   questionText: card.questionText,
   answers: [card.correctAnswer, "something else"],
   correctAnswer: card.correctAnswer,
+  explanation: null,
   domain: card.domain,
-  createdBy: { __typename: "User", id: "e1", username: "editor" },
 });
 
-const renderPage = (cards: Card[] = CARDS, missing?: string) => {
+const renderPage = (cards: Card[] = CARDS, failures = 0) => {
   const client = createRecordingClient(({ operationName, variables }) => {
-    if (operationName === "GetQuestionIds") {
+    if (operationName === "GetFlashCards") {
+      if (failures-- > 0)
+        return { data: null, errors: [new GraphQLError("no")] };
       const domain = variables.domain as string | null;
       const visible = domain ? cards.filter((c) => c.domain === domain) : cards;
-      return {
-        data: {
-          questions: visible.map((c) => ({ __typename: "Question", id: c.id })),
-        },
-      };
+      return { data: { flashCards: visible.map(toQuestion) } };
     }
     if (operationName === "GetQuestionDomains") {
       return { data: { questionDomains: ["Regulations", "Weather"] } };
-    }
-    if (operationName === "GetQuestion") {
-      const card = cards.find((c) => c.id === variables.id && c.id !== missing);
-      return { data: { question: card ? toQuestion(card) : null } };
     }
     if (operationName === "RecordReview") {
       return {
@@ -106,6 +100,7 @@ const readout = (label: string) =>
 
 // Leaves a shuffle in the order it was given.
 beforeEach(() => {
+  Object.assign(auth, { user: OPERATOR, loading: false, error: null });
   vi.spyOn(Math, "random").mockReturnValue(0.999);
 });
 afterEach(() => {
@@ -254,7 +249,7 @@ describe("FlashCardsPage — domain filter", () => {
 
     await waitFor(() => {
       const domains = operations
-        .filter((op) => op.operationName === "GetQuestionIds")
+        .filter((op) => op.operationName === "GetFlashCards")
         .map((op) => op.variables.domain);
       expect(domains).toContain("Weather");
     });
@@ -390,12 +385,12 @@ describe("FlashCardsPage — the deck", () => {
     expect(card).toHaveAccessibleName(/400 feet AGL/);
   });
 
-  it("offers another try, or the next card, when one fails", async () => {
+  it("offers another try when it fails", async () => {
     const user = userEvent.setup();
-    renderPage([{ ...CARDS[0]!, id: "gone" }, CARDS[1]!], "gone");
-    await user.click(await screen.findByRole("button", { name: "Skip" }));
+    renderPage(CARDS, 1);
+    await user.click(await screen.findByRole("button", { name: "Try Again" }));
     expect(
-      await screen.findByText("Minimum flight visibility?"),
+      await screen.findByText("Maximum altitude for a small UA?"),
     ).toBeInTheDocument();
   });
 
@@ -406,5 +401,42 @@ describe("FlashCardsPage — the deck", () => {
     expect(screen.getByRole("option", { name: "Reglamento" })).toHaveValue(
       "Regulations",
     );
+  });
+});
+
+describe("FlashCardsPage — signed out", () => {
+  it("deals the deck, and says that nothing is saved", async () => {
+    auth.user = null;
+    const user = userEvent.setup();
+    const client = renderPage([CARDS[0]!]);
+    await screen.findByText("Maximum altitude for a small UA?");
+    expect(screen.getByText(/these reviews are not saved/i)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /got it/i }));
+    await screen.findByText("Deck cleared: 1 of 1");
+    expect(screen.queryByText(/recorded in your accuracy/i)).toBeNull();
+    expect(client.countOf("RecordReview")).toBe(0);
+    expect(routerMock.push).not.toHaveBeenCalled();
+  });
+
+  it("keeps the place for the next refresh, but not for an account", async () => {
+    auth.user = null;
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+    await userEvent.click(screen.getByRole("button", { name: /got it/i }));
+    await screen.findByText("Minimum flight visibility?");
+    cleanup();
+    renderPage();
+    await screen.findByText("Minimum flight visibility?");
+    cleanup();
+    auth.user = OPERATOR;
+    renderPage();
+    await screen.findByText("Maximum altitude for a small UA?");
+  });
+
+  it("deals nothing until it knows who is asking", () => {
+    Object.assign(auth, { user: null, loading: true });
+    const client = renderPage();
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(client.countOf("GetFlashCards")).toBe(0);
   });
 });
