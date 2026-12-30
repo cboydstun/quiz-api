@@ -186,6 +186,15 @@ describe("questions", () => {
     expect(res.errors[0]?.message).toMatch(/must be one of the answers/i);
   });
 
+  it("rejects a question worth nothing", async () => {
+    const editor = await h.createUser({ role: "EDITOR" });
+    const res = await h.execute(CREATE, {
+      token: h.tokenFor(editor),
+      variables: { input: { ...VALID_INPUT, points: 0 } },
+    });
+    expect(res.errors[0]?.message).toBe("Points must be at least 1");
+  });
+
   it("updates and deletes a question", async () => {
     const editor = await h.createUser({ role: "EDITOR", username: "author4" });
     const seeded = await seedQuestion(h, editor.id);

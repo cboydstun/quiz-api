@@ -16,7 +16,9 @@ const noop = () => {};
 const renderTable = (viewer: User) => {
   const handleChangeUserRole = vi.fn<(userId: string, newRole: Role) => void>();
   const handleDeleteUser = vi.fn<(userId: string) => void>();
-  const handleRegisterUser = vi.fn<(newUser: NewUser) => void>();
+  const handleRegisterUser = vi
+    .fn<(newUser: NewUser) => Promise<string | null>>()
+    .mockResolvedValue(null);
 
   render(
     <UserManagement
@@ -58,7 +60,7 @@ describe("UserManagement visibility", () => {
         usersData={{ users }}
         handleChangeUserRole={noop}
         handleDeleteUser={noop}
-        handleRegisterUser={noop}
+        handleRegisterUser={async () => null}
       />,
     );
     expect(
@@ -79,7 +81,7 @@ describe("UserManagement visibility", () => {
         usersData={{ users: null }}
         handleChangeUserRole={noop}
         handleDeleteUser={noop}
-        handleRegisterUser={noop}
+        handleRegisterUser={async () => null}
       />,
     );
     // The design system renders an explicit empty-state row rather than an
@@ -127,5 +129,26 @@ describe("UserManagement actions", () => {
       password: "hunter2!!",
       role: "USER",
     });
+  });
+
+  it("keeps the dialog and what was typed when the account is refused", async () => {
+    const user = userEvent.setup();
+    const { handleRegisterUser } = renderTable(admin);
+    handleRegisterUser.mockResolvedValueOnce(
+      "Username or email already exists",
+    );
+
+    await user.click(screen.getByRole("button", { name: /create new user/i }));
+    await user.type(screen.getByLabelText("Username"), "zara");
+    await user.type(screen.getByLabelText("Email"), "new@example.com");
+    await user.type(screen.getByLabelText("Temporary Password"), "hunter2!!");
+    await user.click(screen.getByRole("button", { name: /create user/i }));
+
+    const dialog = within(screen.getByRole("dialog"));
+    expect(await dialog.findByText(/already exists/)).toBeVisible();
+    expect(dialog.getByLabelText("Username")).toHaveValue("zara");
+
+    await user.click(screen.getByRole("button", { name: /create user/i }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

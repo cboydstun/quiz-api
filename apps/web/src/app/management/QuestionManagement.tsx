@@ -52,9 +52,20 @@ const EDITABLE_FIELDS = [
   "domain",
 ] as const;
 
+/** What the table shows, and so what the search box looks through. */
+const SEARCHED = [...EDITABLE_FIELDS, "createdBy"] as const;
+
+function textOf(question: Question, field: SortField): string {
+  if (field === "answers") return question.answers.join(", ");
+  if (field === "createdBy") return question.createdBy?.username ?? "";
+  return String(question[field] ?? "");
+}
+
 interface QuestionManagementProps {
   user: User;
   questionsData?: { questions: Question[] | null };
+  /** Shown in the table while there are no questions to show. */
+  unavailable?: string;
   handleCreateQuestion: (event: React.FormEvent<HTMLFormElement>) => void;
   handleUpdateQuestion: (id: string, updatedQuestion: Question) => void;
   handleDeleteQuestion: (id: string) => void;
@@ -64,6 +75,7 @@ interface QuestionManagementProps {
 
 const QuestionManagement: React.FC<QuestionManagementProps> = ({
   questionsData,
+  unavailable,
   handleCreateQuestion,
   handleUpdateQuestion,
   handleDeleteQuestion,
@@ -85,47 +97,20 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
 
   const filteredAndSortedQuestions = useMemo(() => {
     const filtered = (questionsData?.questions ?? []).filter((question) => {
-      const searchLower = searchQuery.toLowerCase();
-      return Object.entries(question).some(([key, value]) => {
-        if (key === "createdBy") {
-          return question.createdBy?.username
-            ?.toLowerCase()
-            .includes(searchLower);
-        }
-        if (key === "answers") {
-          return question.answers.some((answer) =>
-            answer.toLowerCase().includes(searchLower),
-          );
-        }
-        return String(value).toLowerCase().includes(searchLower);
-      });
+      const wanted = searchQuery.toLowerCase();
+      return SEARCHED.some((field) =>
+        textOf(question, field).toLowerCase().includes(wanted),
+      );
     });
 
+    const way = sortDirection === "asc" ? 1 : -1;
     return filtered.sort((a, b) => {
-      let aValue: string | number = a[sortField] as string | number;
-      let bValue: string | number = b[sortField] as string | number;
-
-      if (sortField === "answers") {
-        aValue = a.answers.join(", ");
-        bValue = b.answers.join(", ");
-      } else if (sortField === "createdBy") {
-        aValue = a.createdBy?.username ?? "";
-        bValue = b.createdBy?.username ?? "";
-      } else if (sortField === "domain") {
-        // Unclassified questions sort last rather than jumbling with "".
-        aValue = a.domain ?? "￿";
-        bValue = b.domain ?? "￿";
-      }
-
-      if (typeof aValue === "string" && typeof bValue === "string") {
-        return sortDirection === "asc"
-          ? aValue.localeCompare(bValue)
-          : bValue.localeCompare(aValue);
-      }
-
-      if (aValue < bValue) return sortDirection === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortDirection === "asc" ? 1 : -1;
-      return 0;
+      if (sortField === "points") return way * (a.points - b.points);
+      const left = textOf(a, sortField);
+      const right = textOf(b, sortField);
+      // Empty ones last, whichever way the column is sorted.
+      if (!left || !right) return Number(!left) - Number(!right);
+      return way * left.localeCompare(right);
     });
   }, [questionsData, searchQuery, sortField, sortDirection]);
 
@@ -341,7 +326,7 @@ const QuestionManagement: React.FC<QuestionManagementProps> = ({
           sortKey={sortField}
           sortDir={sortDirection}
           onSort={handleSort}
-          empty="No questions match."
+          empty={unavailable ?? "No questions match."}
         />
       </Panel>
     </div>

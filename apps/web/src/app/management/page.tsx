@@ -225,6 +225,8 @@ interface MainContentProps {
   usersLoading: boolean;
   usersError?: ErrorLike;
   questionsData?: AllQuestionsResult;
+  questionsLoading: boolean;
+  questionsError?: ErrorLike;
   handleChangeUserRole: (userId: string, newRole: Role) => void;
   handleDeleteUser: (userId: string) => void;
   handleCreateQuestion: (event: React.FormEvent<HTMLFormElement>) => void;
@@ -232,7 +234,7 @@ interface MainContentProps {
   handleDeleteQuestion: (id: string) => void;
   editingQuestion: Question | null;
   setEditingQuestion: (question: Question | null) => void;
-  handleRegisterUser: (newUser: NewUser) => void;
+  handleRegisterUser: (newUser: NewUser) => Promise<string | null>;
 }
 
 // Main content area
@@ -242,11 +244,15 @@ const MainContent: React.FC<MainContentProps> = ({
   usersData,
   usersLoading,
   usersError,
+  questionsData,
+  questionsLoading,
+  questionsError,
   ...props
 }) => {
   switch (activeTab) {
     case "users":
-      if (usersLoading)
+      // Not while refreshing: that would close whatever is open in the table.
+      if (usersLoading && !usersData)
         return <Spinner within="panel" label="Loading operators" />;
       if (usersError)
         return (
@@ -259,7 +265,30 @@ const MainContent: React.FC<MainContentProps> = ({
         );
       return <UserManagement user={user} usersData={usersData} {...props} />;
     case "questions":
-      return <QuestionManagement user={user} {...props} />;
+      return (
+        <>
+          {questionsError && (
+            <Alert tone="abort" className="mb-6">
+              {messageFrom(
+                questionsError,
+                "Questions could not be loaded. Try again shortly.",
+              )}
+            </Alert>
+          )}
+          <QuestionManagement
+            user={user}
+            questionsData={questionsData}
+            unavailable={
+              questionsData?.questions
+                ? undefined
+                : questionsLoading
+                  ? "Loading questions."
+                  : questionsError && "Questions could not be loaded."
+            }
+            {...props}
+          />
+        </>
+      );
     default:
       return (
         <Alert tone="info" kicker="NOTICE">
@@ -299,12 +328,12 @@ const ManagementPage: React.FC = () => {
     fetchPolicy: "network-only",
   });
 
-  const { data: questionsData, refetch: refetchQuestions } = useQuery(
-    GET_ALL_QUESTIONS,
-    {
-      fetchPolicy: "network-only",
-    },
-  );
+  const {
+    data: questionsData,
+    loading: questionsLoading,
+    error: questionsError,
+    refetch: refetchQuestions,
+  } = useQuery(GET_ALL_QUESTIONS, { fetchPolicy: "network-only" });
 
   const [createQuestion] = useMutation(CREATE_QUESTION);
   const [updateQuestion] = useMutation(UPDATE_QUESTION);
@@ -413,7 +442,10 @@ const ManagementPage: React.FC = () => {
     });
   };
 
-  const handleRegisterUser = async (newUser: NewUser) => {
+  /** Resolves to why it was refused, for the dialog to show, or to null. */
+  const handleRegisterUser = async (
+    newUser: NewUser,
+  ): Promise<string | null> => {
     try {
       const { data, error } = await registerUser({
         variables: {
@@ -428,12 +460,12 @@ const ManagementPage: React.FC = () => {
       if (data?.register?.user) {
         notify("success", "User registered successfully");
         refetchUsers();
-      } else {
-        notify("error", messageFrom(error, "Failed to register user"));
+        return null;
       }
+      return messageFrom(error, "Failed to register user");
     } catch (err) {
       console.error("Error registering user:", err);
-      notify("error", "Failed to register user");
+      return "Failed to register user";
     }
   };
 
@@ -520,6 +552,8 @@ const ManagementPage: React.FC = () => {
             usersLoading={usersLoading}
             usersError={usersError}
             questionsData={questionsData}
+            questionsLoading={questionsLoading}
+            questionsError={questionsError}
             handleChangeUserRole={handleChangeUserRole}
             handleDeleteUser={handleDeleteUser}
             handleCreateQuestion={handleCreateQuestion}
