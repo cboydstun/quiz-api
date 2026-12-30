@@ -110,6 +110,10 @@ export async function PracticeDomainView({
     `/quiz?domain=${encodeURIComponent(domain)}`,
     locale,
   );
+  const cardsHref = localePath(
+    `/flash-cards?domain=${encodeURIComponent(domain)}`,
+    locale,
+  );
 
   /**
    * Structured data. A page of questions and answers is exactly what the
@@ -175,6 +179,12 @@ export async function PracticeDomainView({
           })}
         >
           {t("Take a timed run on {domain}", { domain: name })}
+        </Link>
+        <Link
+          href={cardsHref}
+          className={buttonClass({ variant: "outline", size: "md" })}
+        >
+          {t("Flash Cards")}
         </Link>
         <Link
           href={localePath("/practice", locale)}
