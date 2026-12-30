@@ -39,7 +39,9 @@ it("asks before losing a run", async () => {
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("link", { name: "Español" }));
-  await userEvent.click(screen.getByRole("button", { name: "Change Language" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Change Language" }),
+  );
   expect(routerMock.push).toHaveBeenCalledOnce();
 });
 
