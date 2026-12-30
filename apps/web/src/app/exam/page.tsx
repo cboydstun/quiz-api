@@ -197,6 +197,11 @@ function Briefing() {
             "The clock does not stop. If you refresh this page, the exam is still here. If you close the tab, it is gone.",
           )}
         </li>
+        <li>
+          {t(
+            "If you are signed in, questions you have not seen come first, so a second exam is mostly new.",
+          )}
+        </li>
       </ul>
 
       <Button variant="signal" size="lg" disabled={loading} onClick={start}>

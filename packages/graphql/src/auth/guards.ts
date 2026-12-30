@@ -14,6 +14,8 @@ import type { TokenPayload } from "./jwt";
 export const USER_ADMIN_ROLES: Role[] = ["ADMIN", "SUPER_ADMIN"];
 export const QUESTION_EDITOR_ROLES: Role[] = ["EDITOR", "ADMIN", "SUPER_ADMIN"];
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 const accounts = new WeakMap<GraphQLContext, Promise<UserRow>>();
 
 async function loadAccount(
@@ -54,6 +56,17 @@ export async function requireAuth(context: GraphQLContext): Promise<UserRow> {
     accounts.set(context, account);
   }
   return account;
+}
+
+/**
+ * Who the token says is calling, without looking. A revoked token still has a
+ * name on it, so this may only tune what everybody can have anyway, such as
+ * the order of a public draw. It must never decide access or reach a write.
+ */
+export function claimedUserId(context: GraphQLContext): string | null {
+  const id = context.viewer?._id;
+  // Anything else would fail the whole query when compared with a uuid column.
+  return id && UUID.test(id) ? id : null;
 }
 
 export async function requireRole(
