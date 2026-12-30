@@ -107,6 +107,25 @@ describe("ProfilePage — accuracy by domain", () => {
   });
 });
 
+describe("ProfilePage — mistakes", () => {
+  it("links to a run of what was last answered wrong", async () => {
+    withProfile([], { MissedCount: { data: { missedCount: 3 } } });
+    expect(
+      await screen.findByRole("link", { name: "Review 3 Mistakes" }),
+    ).toHaveAttribute("href", "/quiz?set=missed");
+  });
+
+  it.each([
+    ["there are none", { data: { missedCount: 0 } }],
+    ["the count fails", { data: null, errors: [new GraphQLError("no")] }],
+  ])("shows no link when %s, and keeps the record", async (_when, reply) => {
+    withProfile([], { MissedCount: reply });
+    await screen.findByText("Accuracy by Domain");
+    expect(screen.queryByRole("link", { name: /Mistake/ })).toBeNull();
+    expect(routerMock.push).not.toHaveBeenCalled();
+  });
+});
+
 describe("ProfilePage — access", () => {
   /**
    * The page used to render the backend's "Authorization header must be

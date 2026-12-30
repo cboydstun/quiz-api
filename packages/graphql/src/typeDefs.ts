@@ -400,6 +400,13 @@ export const typeDefs = /* GraphQL */ `
     """
     sampleQuestions(limit: Int, domain: String): [RunQuestion!]!
     """
+    Questions the viewer got wrong the last time they answered them, in random
+    order. Getting one right takes it off the list. limit is clamped to 1-200.
+    """
+    missedQuestions(limit: Int): [RunQuestion!]!
+    "How many missedQuestions there are in all."
+    missedCount: Int!
+    """
     A full-length exam in the FAA's published mix, without the answer key.
     Public, like sampleQuestions. Grade it with gradeAnswers.
     """

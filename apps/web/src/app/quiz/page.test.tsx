@@ -6,6 +6,11 @@ import { createRecordingClient } from "@/test-utils/apollo";
 import { readPendingRuns } from "@/lib/pending-run";
 import QuizPage from "./page";
 
+const nav = vi.hoisted(() => ({ search: "" }));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+
 vi.mock("@/lib/offers", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/offers")>();
   const { TEST_OFFERS } = await import("@/test-utils/offers");
@@ -372,9 +377,9 @@ describe("QuizPage", () => {
     await user.click(screen.getByRole("button", { name: "Submit Run" }));
 
     const post = await screen.findByRole("link", { name: "Post to X" });
-    expect(
-      new URL(post.getAttribute("href")!).searchParams.get("url"),
-    ).toMatch(/\/share\/quiz-1-2-easy$/);
+    expect(new URL(post.getAttribute("href")!).searchParams.get("url")).toMatch(
+      /\/share\/quiz-1-2-easy$/,
+    );
 
     await user.click(screen.getByRole("button", { name: /retry 1 missed/i }));
     await user.click(await screen.findByLabelText("Fog"));
@@ -482,5 +487,63 @@ describe("QuizPage", () => {
 
     await screen.findByText("2 / 2");
     expect(screen.getByRole("link", { name: /drone co/i })).toBeVisible();
+  });
+});
+
+describe("reviewing past mistakes", () => {
+  afterEach(() => {
+    nav.search = "";
+  });
+
+  const renderMissed = (missed: typeof questions, signedIn = true) => {
+    nav.search = "set=missed";
+    const recorder = createRecordingClient((op) => {
+      if (op.operationName === "GetCurrentUser")
+        return { data: { me: signedIn ? me : null } };
+      if (op.operationName === "MissedQuestions")
+        return { data: { missedQuestions: missed } };
+      if (op.operationName === "SubmitAnswer")
+        return gradeStrictly(op.variables) as never;
+      return { data: null };
+    });
+    render(
+      <recorder.Provider>
+        <QuizPage />
+      </recorder.Provider>,
+    );
+    return recorder;
+  };
+
+  it("runs the missed questions, recorded like any run", async () => {
+    const user = userEvent.setup();
+    const { countOf } = renderMissed([questions[0]!]);
+    await screen.findByText("Review your mistakes");
+    await user.click(screen.getByRole("button", { name: "EASY" }));
+    await user.click(await screen.findByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+
+    await screen.findByText("1 / 1");
+    expect(countOf("SubmitAnswer")).toBe(1);
+    expect(countOf("SampleQuestions")).toBe(0);
+    // Questions seen before are not a score to show around.
+    expect(
+      screen.queryByRole("button", { name: "Copy Link" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says when there is nothing left to review", async () => {
+    renderMissed([]);
+    expect(await screen.findByText(/Nothing to review/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Start a Run" })).toHaveAttribute(
+      "href",
+      "/quiz",
+    );
+  });
+
+  it("asks a signed-out visitor to sign in, and requests nothing", async () => {
+    const { countOf } = renderMissed([], false);
+    expect(await screen.findByText(/Sign in to review/)).toBeVisible();
+    expect(countOf("MissedQuestions")).toBe(0);
+    expect(countOf("SampleQuestions")).toBe(0);
   });
 });
