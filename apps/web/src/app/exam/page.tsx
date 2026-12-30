@@ -28,6 +28,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
 import {
+  answersToGrade,
   clearExam,
   EXAM_MIX,
   examAnswers,
@@ -38,10 +39,11 @@ import {
   scoreByArea,
   secondsLeft,
   subscribeExam,
+  tokenUserId,
   type ExamQuestion,
   type ExamSession,
 } from "@/lib/exam-session";
-import { GRADE_ANSWERS, SAVE_RUN, type GradedEntry } from "@/lib/grading";
+import { GRADE_ANSWERS, SAVE_RUN } from "@/lib/grading";
 import { storePendingRun } from "@/lib/pending-run";
 
 const PRACTICE_EXAM: TypedDocumentNode<{
@@ -70,25 +72,25 @@ const PRACTICE_EXAM: TypedDocumentNode<{
 
 const AREA_ORDER = EXAM_MIX.map((row) => row.area);
 const LAST_MINUTES = 10 * 60;
+/** Not `disabled`, which would drop keyboard focus on reaching either end. */
+const END_OF_LIST = "aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
 
-interface Finished {
-  exam: ExamSession;
-  breakdown: GradedEntry[];
-  timedOut: boolean;
-}
-
-type SaveState = "saving" | "saved" | "failed" | null;
+type GradedExam = ExamSession & Required<Pick<ExamSession, "result">>;
 
 export default function ExamPage() {
   const stored = useSyncExternalStore(subscribeExam, examSnapshot, () => null);
   const exam = useMemo(() => parseExam(stored), [stored]);
-  const [finished, setFinished] = useState<Finished | null>(null);
+  const { user } = useAuth();
 
-  if (finished) {
-    return <Results finished={finished} onAgain={() => setFinished(null)} />;
-  }
-  if (exam) return <Sitting exam={exam} onFinished={setFinished} />;
-  return <Briefing />;
+  // Left in this tab by somebody else.
+  const foreign = Boolean(user && exam?.userId && exam.userId !== user.id);
+  useEffect(() => {
+    if (foreign) clearExam();
+  }, [foreign]);
+
+  if (!exam || foreign) return <Briefing />;
+  if (exam.result) return <Results exam={exam as GradedExam} />;
+  return <Sitting exam={exam} />;
 }
 
 function Briefing() {
@@ -118,6 +120,7 @@ function Briefing() {
         answers: {},
         flagged: [],
         index: 0,
+        userId: user?.id ?? null,
       });
       window.scrollTo(0, 0);
       trackEvent("exam_start", { signed_in: Boolean(user) });
@@ -137,7 +140,7 @@ function Briefing() {
       </h1>
       <p className="m-0 mb-10 max-w-[62ch] text-sm leading-normal text-mute-400">
         The same length, clock, pass mark and topic mix as the FAA knowledge
-        test. No hints. Every answer is explained at the end.
+        test. No hints. Every miss is explained at the end.
       </p>
 
       {error && (
@@ -196,13 +199,7 @@ function Briefing() {
   );
 }
 
-function Sitting({
-  exam,
-  onFinished,
-}: {
-  exam: ExamSession;
-  onFinished: (finished: Finished) => void;
-}) {
+function Sitting({ exam }: { exam: ExamSession }) {
   const [now, setNow] = useState(() => Date.now());
   const [confirming, setConfirming] = useState<"submit" | "abandon" | null>(
     null,
@@ -210,7 +207,7 @@ function Sitting({
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [gradeAnswers] = useMutation(GRADE_ANSWERS);
-  const { user } = useAuth();
+  const { user, loading: userLoading } = useAuth();
 
   const { questions, answers, flagged, index } = exam;
   const question = questions[index]!;
@@ -223,28 +220,37 @@ function Sitting({
     return () => clearInterval(timer);
   }, []);
 
+  // The clock can run out while a submission is already on its way.
+  const inFlight = useRef(false);
   const submit = useCallback(
     async (timedOut: boolean) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
       setConfirming(null);
       setError(null);
       setSubmitting(true);
       try {
-        const given = examAnswers(exam);
-        const result = given.length
-          ? await gradeAnswers({ variables: { answers: given } })
-          : { data: { gradeAnswers: [] }, error: undefined };
-        const breakdown = result.data?.gradeAnswers;
-        if (!breakdown) throw result.error;
+        const reply = await gradeAnswers({
+          variables: { answers: answersToGrade(exam) },
+        });
+        const breakdown = reply.data?.gradeAnswers;
+        if (!breakdown) throw reply.error;
 
-        const score = breakdown.filter((entry) => entry.isCorrect).length;
+        // Signed out in the meantime, which threw the exam away. Putting it
+        // back would show it to whoever comes next.
+        if (parseExam(examSnapshot())?.runId !== exam.runId) return;
+
         trackEvent("exam_complete", {
           signed_in: Boolean(user),
-          score,
+          score: breakdown.filter((entry) => entry.isCorrect).length,
           items: exam.questions.length,
           timed_out: timedOut,
         });
-        onFinished({ exam, breakdown, timedOut });
-        clearExam();
+        saveExam({
+          ...exam,
+          userId: exam.userId ?? user?.id ?? null,
+          result: { breakdown, timedOut, recorded: null },
+        });
         window.scrollTo(0, 0);
       } catch (err) {
         console.error("Error submitting the exam:", err);
@@ -255,32 +261,41 @@ function Sitting({
           ),
         );
         setSubmitting(false);
+      } finally {
+        inFlight.current = false;
       }
     },
-    [exam, gradeAnswers, onFinished, user],
+    [exam, gradeAnswers, user],
   );
 
-  // Once. A failure leaves the exam on screen with a button to try again.
+  // Once. A failure leaves the exam on screen with a button to try again. Not
+  // before it is known who is signed in, or it would be held as nobody's.
   const timeUp = useRef(false);
   useEffect(() => {
-    if (!expired || timeUp.current) return;
+    if (!expired || userLoading || timeUp.current) return;
     timeUp.current = true;
     void submit(true);
-  }, [expired, submit]);
+  }, [expired, submit, userLoading]);
 
-  const goTo = (next: number) => saveExam({ ...exam, index: next });
+  const last = questions.length - 1;
+  const goTo = (next: number) => {
+    if (submitting || next < 0 || next > last) return;
+    saveExam({ ...exam, index: next });
+  };
   const choose = (answer: string) => {
     if (expired || submitting) return;
     saveExam({ ...exam, answers: { ...answers, [question.id]: answer } });
   };
   const isFlagged = flagged.includes(question.id);
-  const toggleFlag = () =>
+  const toggleFlag = () => {
+    if (submitting) return;
     saveExam({
       ...exam,
       flagged: isFlagged
         ? flagged.filter((id) => id !== question.id)
         : [...flagged, question.id],
     });
+  };
 
   return (
     <div className="mx-auto max-w-wide px-4 py-10 sm:px-8">
@@ -332,24 +347,21 @@ function Sitting({
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={index === 0}
+                aria-disabled={index === 0}
+                className={END_OF_LIST}
                 onClick={() => goTo(index - 1)}
               >
                 Previous
               </Button>
               <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="caution"
-                  size="sm"
-                  aria-pressed={isFlagged}
-                  onClick={toggleFlag}
-                >
+                <Button variant="caution" size="sm" onClick={toggleFlag}>
                   {isFlagged ? "Remove Flag" : "Flag"}
                 </Button>
                 <Button
                   variant="signal"
                   size="sm"
-                  disabled={index === questions.length - 1}
+                  aria-disabled={index === last}
+                  className={END_OF_LIST}
                   onClick={() => goTo(index + 1)}
                 >
                   Next
@@ -395,7 +407,7 @@ function Sitting({
               variant="signal"
               size="md"
               fullWidth
-              disabled={submitting}
+              disabled={submitting || userLoading}
               onClick={() =>
                 expired ? void submit(true) : setConfirming("submit")
               }
@@ -470,47 +482,53 @@ function Sitting({
   );
 }
 
-function Results({
-  finished: { exam, breakdown, timedOut },
-  onAgain,
-}: {
-  finished: Finished;
-  onAgain: () => void;
-}) {
-  const { user } = useAuth();
+function Results({ exam }: { exam: GradedExam }) {
+  const { user, loading: userLoading } = useAuth();
   const [saveRun] = useMutation(SAVE_RUN);
-  // Whoever was signed in when it was graded.
-  const [owner] = useState(() => user?.id ?? null);
-  const [saveState, setSaveState] = useState<SaveState>(
-    owner && breakdown.length > 0 ? "saving" : null,
-  );
+  const [failed, setFailed] = useState<"error" | "account" | null>(null);
+  const { breakdown, timedOut, recorded } = exam.result;
+  const given = useMemo(() => examAnswers(exam), [exam]);
 
   const save = useCallback(async () => {
+    setFailed(null);
+    const record = (how: "saved" | "held") =>
+      saveExam({ ...exam, result: { ...exam.result, recorded: how } });
+    if (!exam.userId) {
+      // Held in this tab in case they sign up, as a run on /quiz is.
+      record("held");
+      storePendingRun({ kind: "quiz", answers: given });
+      return;
+    }
+    if (tokenUserId() !== exam.userId) {
+      setFailed("account");
+      return;
+    }
     try {
-      const result = await saveRun({
+      const reply = await saveRun({
         variables: {
-          input: { runId: exam.runId, answers: examAnswers(exam), trail: null },
+          input: { runId: exam.runId, answers: given, trail: null },
         },
       });
-      if (!result.data?.saveRun) throw result.error;
-      setSaveState("saved");
+      if (!reply.data?.saveRun) throw reply.error;
+      if (parseExam(examSnapshot())?.runId === exam.runId) record("saved");
     } catch (err) {
       console.error("Error saving the exam:", err);
-      setSaveState("failed");
+      setFailed("error");
     }
-  }, [exam, saveRun]);
+  }, [exam, given, saveRun]);
 
+  const signedOutOwner = Boolean(exam.userId && !user && !userLoading);
+  const ready =
+    !recorded &&
+    !userLoading &&
+    given.length > 0 &&
+    (exam.userId ?? null) === (user?.id ?? null);
   const handled = useRef(false);
   useEffect(() => {
-    if (handled.current) return;
+    if (!ready || handled.current) return;
     handled.current = true;
-    if (owner) {
-      if (breakdown.length > 0) void save();
-    } else {
-      // Held in this tab in case they sign up, as a run on /quiz is.
-      storePendingRun({ kind: "quiz", answers: examAnswers(exam) });
-    }
-  }, [breakdown.length, exam, owner, save]);
+    void save();
+  }, [ready, save]);
 
   const total = exam.questions.length;
   const correctIds = new Set(
@@ -535,18 +553,25 @@ function Results({
           </Alert>
         </div>
       )}
-      {saveState === "failed" && (
+      {signedOutOwner && !recorded && given.length > 0 && (
+        <div className="mb-6">
+          <Alert tone="caution">
+            This exam is not on your record yet.{" "}
+            <Link href="/login" className="underline underline-offset-4">
+              Sign in again
+            </Link>
+            , then open this page in the same tab.
+          </Alert>
+        </div>
+      )}
+      {failed && !signedOutOwner && (
         <div className="mb-6">
           <Alert tone="caution">
             <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              This exam is not on your record yet.
-              <Button
-                size="sm"
-                onClick={() => {
-                  setSaveState("saving");
-                  void save();
-                }}
-              >
+              {failed === "account"
+                ? "This exam is not on your record: a different account is signed in on this browser now."
+                : "This exam is not on your record yet."}
+              <Button size="sm" onClick={() => void save()}>
                 Try Again
               </Button>
             </span>
@@ -557,7 +582,7 @@ function Results({
       <Panel
         label="Exam Complete"
         tag="///"
-        meta={saveState === "saved" ? "ON RECORD" : undefined}
+        meta={recorded === "saved" ? "ON RECORD" : undefined}
         padding="none"
       >
         <div className="grid grid-cols-1 gap-px border-b border-line-hairline bg-line-hairline sm:grid-cols-3">
@@ -612,7 +637,7 @@ function Results({
           chosen={exam.answers}
         />
 
-        {!user && breakdown.length > 0 && (
+        {!user && !exam.userId && given.length > 0 && (
           <div className="border-t border-line-hairline bg-ink-700 px-5 py-6">
             <Label tag="///" className="mb-3">
               Not Recorded
@@ -639,7 +664,7 @@ function Results({
         )}
 
         <div className="flex flex-wrap gap-2 border-t border-line-hairline px-5 py-4">
-          <Button variant="outline" size="md" onClick={onAgain}>
+          <Button variant="outline" size="md" onClick={clearExam}>
             New Exam
           </Button>
           <Link

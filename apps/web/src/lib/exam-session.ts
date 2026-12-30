@@ -1,3 +1,4 @@
+import type { GradedEntry } from "./grading";
 import type { RunAnswer } from "./pending-run";
 
 /**
@@ -27,6 +28,18 @@ export interface ExamSession {
   answers: Record<string, string>;
   flagged: string[];
   index: number;
+  /** Whose it is, once known. Nobody else may see it or have it saved. */
+  userId: string | null;
+  /**
+   * Set once graded. The exam stays stored until the next one starts, so
+   * neither a refresh nor a failed save can lose a result.
+   */
+  result?: {
+    breakdown: GradedEntry[];
+    timedOut: boolean;
+    /** On somebody's record, or handed to `pending-run.ts` to get there. */
+    recorded: "saved" | "held" | null;
+  };
 }
 
 /**
@@ -77,7 +90,8 @@ export function parseExam(stored: string | null): ExamSession | null {
       Array.isArray(exam.flagged) &&
       Array.isArray(exam.questions) &&
       exam.questions.length > 0 &&
-      exam.index < exam.questions.length;
+      exam.index < exam.questions.length &&
+      (exam.result === undefined || Array.isArray(exam.result?.breakdown));
     return whole ? (exam as ExamSession) : null;
   } catch {
     return null;
@@ -122,6 +136,31 @@ export function examAnswers(exam: ExamSession): RunAnswer[] {
     questionId,
     selectedAnswer,
   }));
+}
+
+/** Every question, blanks included, so that the review can explain those too. */
+export function answersToGrade(exam: ExamSession): RunAnswer[] {
+  return exam.questions.map(({ id }) => ({
+    questionId: id,
+    selectedAnswer: exam.answers[id] ?? "",
+  }));
+}
+
+/**
+ * The account requests are being sent as right now. Another tab can sign
+ * somebody else in without this one hearing of it. Read, not verified: it only
+ * decides whether to send.
+ */
+export function tokenUserId(): string | null {
+  try {
+    const claims = localStorage.getItem("token")!.split(".")[1]!;
+    const { _id } = JSON.parse(
+      atob(claims.replace(/-/g, "+").replace(/_/g, "/")),
+    ) as { _id?: unknown };
+    return typeof _id === "string" ? _id : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Right and total for each area, in the order the FAA lists them. */

@@ -11,6 +11,7 @@ import {
 
 const exam: ExamSession = {
   runId: "r",
+  userId: null,
   startedAt: 1_000_000,
   minutes: 120,
   passPercent: 70,
