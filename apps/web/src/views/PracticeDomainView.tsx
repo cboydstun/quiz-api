@@ -10,13 +10,18 @@ import { translateName, translator } from "@/lib/i18n/translate";
 import { publisher, serializeJsonLd } from "@/lib/json-ld";
 import { listDomains, listPublishedQuestions } from "@/lib/server/bank";
 import { bankTranslator } from "@/lib/server/bank-text";
-import { domainSlug, siteOrigin } from "@/lib/site";
+import {
+  domainSlug,
+  practicePages,
+  practicePath,
+  QUESTIONS_PER_PAGE,
+  siteOrigin,
+} from "@/lib/site";
 
 /**
  * How many questions a page holds. The rest of the topic goes on `/2`, `/3` and
  * so on: a plain limit once hid twenty questions that no page anywhere showed.
  */
-const PAGE_SIZE = 100;
 
 async function resolveDomain(slug: string): Promise<string | null> {
   const match = (domains: string[]) =>
@@ -43,10 +48,6 @@ function describe(domain: string, locale: Locale) {
       };
 }
 
-/** `/practice/regulations`, then `/practice/regulations/2`. */
-const pagePath = (slug: string, page: number) =>
-  `/practice/${slug}${page > 1 ? `/${page}` : ""}`;
-
 /** Page 1 has the plain address, and only that one. Null is no page at all. */
 export function pageNumber(segment: string): number | null {
   return /^([2-9]|[1-9]\d{1,2})$/.test(segment) ? Number(segment) : null;
@@ -64,7 +65,7 @@ export async function practiceDomainMetadata(
     page > 1 ? ` (${translator(locale)("Page {n}", { n: page })})` : "";
   const title = about.title + suffix;
   const description = about.description + suffix;
-  const path = pagePath(slug, page);
+  const path = practicePath(slug, page);
   if (locale === "es") return spanishMetadata(path, title, description);
   return {
     title,
@@ -96,16 +97,18 @@ export async function PracticeDomainView({
   const name = translateName(domain, locale);
   const tr = bankTranslator(locale);
   const all = await listPublishedQuestions(domain);
-  const pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  const pages = practicePages(all.length);
   if (page > pages) notFound();
-  const first = (page - 1) * PAGE_SIZE;
-  const questions = all.slice(first, first + PAGE_SIZE).map((question) => ({
-    ...question,
-    questionText: tr(question.questionText),
-    answers: question.answers.map(tr),
-    correctAnswer: tr(question.correctAnswer),
-    explanation: question.explanation && tr(question.explanation),
-  }));
+  const first = (page - 1) * QUESTIONS_PER_PAGE;
+  const questions = all
+    .slice(first, first + QUESTIONS_PER_PAGE)
+    .map((question) => ({
+      ...question,
+      questionText: tr(question.questionText),
+      answers: question.answers.map(tr),
+      correctAnswer: tr(question.correctAnswer),
+      explanation: question.explanation && tr(question.explanation),
+    }));
   const runHref = localePath(
     `/quiz?domain=${encodeURIComponent(domain)}`,
     locale,
@@ -131,7 +134,7 @@ export async function PracticeDomainView({
       name: `FAA Part 107 ${name}`,
     },
     publisher: publisher(),
-    url: `${siteOrigin()}${localePath(pagePath(slug, page), locale)}`,
+    url: `${siteOrigin()}${localePath(practicePath(slug, page), locale)}`,
     hasPart: questions.map((question) => ({
       "@type": "Question",
       eduQuestionType: "Multiple choice",
@@ -252,7 +255,7 @@ export async function PracticeDomainView({
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
                 <Link
                   key={n}
-                  href={localePath(pagePath(slug, n), locale)}
+                  href={localePath(practicePath(slug, n), locale)}
                   aria-current={n === page ? "page" : undefined}
                   className={buttonClass({ size: "sm", selected: n === page })}
                 >

@@ -1,8 +1,13 @@
 import type { MetadataRoute } from "next";
-import { listDomains } from "@/lib/server/bank";
+import { countByDomain } from "@/lib/server/bank";
 import { localePath } from "@/lib/i18n/locale";
 import { hasLiveOffers } from "@/lib/offers";
-import { domainSlug, siteOrigin } from "@/lib/site";
+import {
+  domainSlug,
+  practicePages,
+  practicePath,
+  siteOrigin,
+} from "@/lib/site";
 
 /**
  * There was no sitemap, so the only two indexable routes had to be discovered
@@ -20,7 +25,13 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = siteOrigin();
-  const domains = await listDomains();
+  const practice = Object.entries(await countByDomain())
+    .sort()
+    .flatMap(([domain, total]) =>
+      Array.from({ length: practicePages(total) }, (_, i) =>
+        practicePath(domainSlug(domain), i + 1),
+      ),
+    );
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${origin}/`, changeFrequency: "weekly", priority: 1 },
@@ -69,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/leaderboard",
     "/study-materials",
     "/register",
-    ...domains.map((domain) => `/practice/${domainSlug(domain)}`),
+    ...practice,
   ];
 
   return [
@@ -85,8 +96,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       },
     })),
-    ...domains.map((domain) => ({
-      url: `${origin}/practice/${domainSlug(domain)}`,
+    ...practice.map((path) => ({
+      url: `${origin}${path}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),

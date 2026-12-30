@@ -1,7 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-const listDomains = vi.fn();
-vi.mock("@/lib/server/bank", () => ({ listDomains: () => listDomains() }));
+const countByDomain = vi.fn();
+vi.mock("@/lib/server/bank", () => ({
+  countByDomain: () => countByDomain(),
+}));
 
 vi.mock("@/lib/site", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/site")>();
@@ -47,7 +49,10 @@ describe("robots.txt", () => {
 describe("sitemap.xml", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    listDomains.mockResolvedValue(["Regulations", "Airspace classification"]);
+    countByDomain.mockResolvedValue({
+      Regulations: 101,
+      "Airspace classification": 100,
+    });
   });
 
   it("lists a page per knowledge area, slugged", async () => {
@@ -57,6 +62,21 @@ describe("sitemap.xml", () => {
     expect(urls).toContain(
       "https://example.test/practice/airspace-classification",
     );
+  });
+
+  it("lists every page of a topic, in both languages", async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
+    const pagesOf = (slug: string) =>
+      urls.filter((url) => url.includes(`/practice/${slug}`)).sort();
+
+    expect(pagesOf("regulations")).toEqual([
+      "https://example.test/es/practice/regulations",
+      "https://example.test/es/practice/regulations/2",
+      "https://example.test/practice/regulations",
+      "https://example.test/practice/regulations/2",
+    ]);
+    // Exactly a hundred fills one page: a second would be a 404.
+    expect(pagesOf("airspace-classification")).toHaveLength(2);
   });
 
   it("includes the routes an anonymous visitor can actually use", async () => {
@@ -82,7 +102,7 @@ describe("sitemap.xml", () => {
   });
 
   it("fails rather than publish a sitemap missing the study pages", async () => {
-    listDomains.mockRejectedValue(new Error("unavailable"));
+    countByDomain.mockRejectedValue(new Error("unavailable"));
 
     await expect(sitemap()).rejects.toThrow("unavailable");
   });
