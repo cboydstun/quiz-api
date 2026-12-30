@@ -11,19 +11,11 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user, loading: false }),
 }));
 
-it("tells the admin why the server refused", async () => {
-  const link = new ApolloLink(({ operationName }) =>
-    of(
-      /create/i.test(operationName ?? "")
-        ? {
-            data: null,
-            errors: [{ message: "Correct answer must be one of the answers." }],
-          }
-        : { data: { questions: [], users: [] } },
-    ),
-  );
+const renderPage = (respond: (operation: string) => ApolloLink.Result) => {
   const client = new ApolloClient({
-    link,
+    link: new ApolloLink(({ operationName }) =>
+      of(respond(operationName ?? "")),
+    ),
     cache: new InMemoryCache(),
     defaultOptions: {
       watchQuery: { fetchPolicy: "network-only", errorPolicy: "all" },
@@ -35,6 +27,27 @@ it("tells the admin why the server refused", async () => {
     <ApolloProvider client={client}>
       <ManagementPage />
     </ApolloProvider>,
+  );
+};
+
+it("does not show a bank that failed to load as an empty one", async () => {
+  renderPage((operation) =>
+    /question/i.test(operation)
+      ? { data: null, errors: [{ message: "The bank is out of reach" }] }
+      : { data: { users: [] } },
+  );
+  expect(await screen.findByText("The bank is out of reach")).toBeVisible();
+  expect(screen.queryByText("No questions match.")).not.toBeInTheDocument();
+});
+
+it("tells the admin why the server refused", async () => {
+  renderPage((operation) =>
+    /create/i.test(operation)
+      ? {
+          data: null,
+          errors: [{ message: "Correct answer must be one of the answers." }],
+        }
+      : { data: { questions: [], users: [] } },
   );
   const type = userEvent.setup();
   await type.type(await screen.findByLabelText("Prompt"), "AC 107-2A");

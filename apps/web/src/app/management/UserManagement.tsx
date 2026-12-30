@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { isRole, type NewUser, type Role, type User } from "@/types";
 import {
+  Alert,
   Button,
   DataTable,
   Modal,
@@ -20,7 +21,8 @@ interface UserManagementProps {
   usersData?: { users: User[] | null };
   handleChangeUserRole: (userId: string, newRole: Role) => void;
   handleDeleteUser: (userId: string) => void;
-  handleRegisterUser: (newUser: NewUser) => void;
+  /** Resolves to why it was refused, or to null once the account exists. */
+  handleRegisterUser: (newUser: NewUser) => Promise<string | null>;
   user: User;
 }
 
@@ -38,12 +40,17 @@ const UserManagement: React.FC<UserManagementProps> = ({
     role: "USER",
     password: "",
   });
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
   const [sortField, setSortField] = useState<SortField>("username");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
 
   const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setRefusal(null);
+  };
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -52,9 +59,17 @@ const UserManagement: React.FC<UserManagementProps> = ({
     setNewUser((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    handleRegisterUser(newUser);
+    if (creating) return;
+    setCreating(true);
+    const refused = await handleRegisterUser(newUser);
+    setCreating(false);
+    if (refused) {
+      // Left open and filled in, to be corrected rather than typed again.
+      setRefusal(refused);
+      return;
+    }
     closeModal();
     setNewUser({ username: "", email: "", role: "USER", password: "" });
   };
@@ -170,13 +185,24 @@ const UserManagement: React.FC<UserManagementProps> = ({
             <Button variant="ghost" size="sm" onClick={closeModal}>
               Cancel
             </Button>
-            <Button type="submit" form="create-user" variant="signal" size="sm">
+            <Button
+              type="submit"
+              form="create-user"
+              variant="signal"
+              size="sm"
+              disabled={creating}
+            >
               Create User
             </Button>
           </>
         }
       >
         <form id="create-user" onSubmit={handleSubmit}>
+          {refusal && (
+            <Alert tone="abort" className="mb-4">
+              {refusal}
+            </Alert>
+          )}
           <TextField
             id="new-username"
             name="username"
