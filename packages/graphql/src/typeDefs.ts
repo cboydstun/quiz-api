@@ -105,6 +105,27 @@ export const typeDefs = /* GraphQL */ `
     accuracy: Float!
   }
 
+  type BlogPost {
+    id: ID!
+    slug: String!
+    title: String!
+    description: String!
+    "Markdown."
+    body: String!
+    "ISO 8601. Null is a draft; in the future it is queued; otherwise live."
+    publishAt: String
+    updatedAt: String!
+  }
+
+  input BlogPostInput {
+    id: ID
+    "Made from the title when left out."
+    slug: String
+    title: String!
+    description: String!
+    body: String!
+  }
+
   type AuthPayload {
     token: String!
     user: User!
@@ -399,6 +420,8 @@ export const typeDefs = /* GraphQL */ `
     sees the same items. limit is clamped to 1-200.
     """
     sampleQuestions(limit: Int, domain: String): [RunQuestion!]!
+    "Every post, drafts included, newest first. SUPER_ADMIN only."
+    blogPosts: [BlogPost!]!
     """
     Questions the viewer got wrong the last time they answered them, in random
     order. Getting one right takes it off the list. limit is clamped to 1-200.
@@ -507,6 +530,13 @@ export const typeDefs = /* GraphQL */ `
       currentPassword: String!
       newPassword: String!
     ): UpdatePasswordResponse!
+    "Creates a post as a draft, or edits one when input.id is given."
+    saveBlogPost(input: BlogPostInput!): BlogPost!
+    "Gives a post the next free weekly slot after everything already queued."
+    queueBlogPost(id: ID!): BlogPost!
+    "Sets when a post comes out. Null takes it back to a draft."
+    scheduleBlogPost(id: ID!, publishAt: String): BlogPost!
+    deleteBlogPost(id: ID!): Boolean!
     """
     Emails a reset link. The reply is the same whether or not the address has
     an account.

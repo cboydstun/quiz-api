@@ -19,6 +19,7 @@ const COLUMNS: FooterColumn[] = [
     links: [
       { href: "/practice", label: "Practice Questions" },
       { href: "/study-materials", label: "FAA Part 107" },
+      { href: "/blog", label: "Blog" },
       { href: "/leaderboard", label: "Standings" },
       ...(hasLiveOffers() ? [{ href: "/gear", label: "Gear" }] : []),
     ],

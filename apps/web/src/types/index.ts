@@ -14,6 +14,9 @@ export const MANAGEMENT_ROLES: Role[] = ["EDITOR", "ADMIN", "SUPER_ADMIN"];
 /** Roles allowed to manage other users. */
 export const USER_ADMIN_ROLES: Role[] = ["ADMIN", "SUPER_ADMIN"];
 
+/** Roles allowed to write and publish blog posts. */
+export const BLOG_ROLES: Role[] = ["SUPER_ADMIN"];
+
 export const isRole = (value: string): value is Role =>
   (ROLES as string[]).includes(value);
 

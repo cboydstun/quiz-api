@@ -36,6 +36,13 @@
       "when": 1798599258552,
       "tag": "0004_same_moondragon",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798652622964,
+      "tag": "0005_lively_oracle",
+      "breakpoints": true
     }
   ]
 }

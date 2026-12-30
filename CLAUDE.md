@@ -203,7 +203,7 @@ also rejects graphql 17, which is now npm `latest`).
 
 Pages and components that use Apollo hooks or `AuthContext` are `"use client"`.
 The exceptions are what a crawler has to be able to read: the landing page,
-`/practice`, `/practice/[domain]`, study materials, the legal pages, the layouts that carry
+`/blog`, `/practice`, `/practice/[domain]`, study materials, the legal pages, the layouts that carry
 metadata, and `sitemap.ts` / `robots.ts`. Those that need the database read it
 directly through `src/lib/server/`, not through `/v1/graphql`.
 
@@ -240,6 +240,12 @@ because most prompts recite the rule being asked about.
 Never serve `questions.answers` in stored order to someone answering: half the
 bank is stored with the right answer first. `dealAnswers`
 (`packages/graphql/src/answer-order.ts`) shuffles them.
+
+`/blog` posts live in `blog_posts`, and only a SUPER_ADMIN can write them
+(/management, Blog tab). `publish_at` is the whole workflow: null is a draft, the
+future is queued, the past is live. The weekly drip is only a date: queueing gives
+a post the next free Tuesday, and no job has to run. Bodies are Markdown, rendered
+by `src/components/Markdown.tsx`, which must never allow raw HTML.
 
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule.

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listDomains } from "@/lib/server/bank";
+import { listPosts } from "@/lib/server/blog";
 import { hasLiveOffers } from "@/lib/offers";
 import { domainSlug, siteOrigin } from "@/lib/site";
 
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = siteOrigin();
-  const domains = await listDomains();
+  const [domains, posts] = await Promise.all([listDomains(), listPosts()]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${origin}/`, changeFrequency: "weekly", priority: 1 },
@@ -58,6 +59,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...(posts[0]
+      ? [
+          {
+            url: `${origin}/blog`,
+            lastModified: posts[0].publishAt,
+            changeFrequency: "weekly" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
+    ...posts.map((post) => ({
+      url: `${origin}/blog/${post.slug}`,
+      lastModified:
+        post.updatedAt > post.publishAt ? post.updatedAt : post.publishAt,
+      priority: 0.7,
+    })),
     ...domains.map((domain) => ({
       url: `${origin}/practice/${domainSlug(domain)}`,
       changeFrequency: "monthly" as const,

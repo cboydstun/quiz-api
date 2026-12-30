@@ -22,6 +22,7 @@ import {
   type User,
 } from "@/types";
 
+import BlogManagement from "./BlogManagement";
 import Sidebar from "./Sidebar";
 import QuestionManagement from "./QuestionManagement";
 import UserManagement from "./UserManagement";
@@ -249,6 +250,8 @@ const MainContent: React.FC<MainContentProps> = ({
       return <UserManagement user={user} usersData={usersData} {...props} />;
     case "questions":
       return <QuestionManagement user={user} {...props} />;
+    case "posts":
+      return <BlogManagement />;
     default:
       return (
         <Alert tone="info" kicker="NOTICE">

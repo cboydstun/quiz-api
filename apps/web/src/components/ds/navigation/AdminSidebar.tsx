@@ -1,10 +1,14 @@
 "use client";
 
-import { QuestionMarkCircleIcon, UsersIcon } from "@heroicons/react/24/outline";
+import {
+  NewspaperIcon,
+  QuestionMarkCircleIcon,
+  UsersIcon,
+} from "@heroicons/react/24/outline";
 import { Status } from "../core/Status";
 import { cn } from "../cn";
 
-export type AdminTab = "users" | "questions";
+export type AdminTab = "users" | "questions" | "posts";
 
 export interface AdminSidebarProps {
   activeTab?: AdminTab;
@@ -16,6 +20,8 @@ export interface AdminSidebarProps {
    * `role` so the app keeps one source of truth for that rule.
    */
   canManageUsers?: boolean;
+  /** Whether the blog tab is offered. */
+  canManagePosts?: boolean;
 }
 
 function Item({
@@ -58,6 +64,7 @@ export function AdminSidebar({
   username,
   role,
   canManageUsers = false,
+  canManagePosts = false,
 }: AdminSidebarProps) {
   return (
     <div className="min-h-full w-[264px] shrink-0 border-r border-line-hairline bg-ink-800 font-display">
@@ -88,6 +95,15 @@ export function AdminSidebar({
             active={activeTab === "questions"}
             onClick={() => onTabChange?.("questions")}
           />
+          {canManagePosts && (
+            <Item
+              icon={NewspaperIcon}
+              label="Blog"
+              code="03"
+              active={activeTab === "posts"}
+              onClick={() => onTabChange?.("posts")}
+            />
+          )}
         </ul>
       </nav>
     </div>

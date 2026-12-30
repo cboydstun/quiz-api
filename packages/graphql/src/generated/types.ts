@@ -1,5 +1,5 @@
 import { GraphQLResolveInfo } from 'graphql';
-import { UserModel, QuestionModel } from '../models';
+import { UserModel, QuestionModel, BlogPostModel } from '../models';
 import { GraphQLContext } from '../context';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -28,6 +28,28 @@ export type AuthPayload = {
   __typename?: 'AuthPayload';
   token: Scalars['String']['output'];
   user: User;
+};
+
+export type BlogPost = {
+  __typename?: 'BlogPost';
+  /** Markdown. */
+  body: Scalars['String']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  /** ISO 8601. Null is a draft; in the future it is queued; otherwise live. */
+  publishAt?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['String']['output'];
+};
+
+export type BlogPostInput = {
+  body: Scalars['String']['input'];
+  description: Scalars['String']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  /** Made from the title when left out. */
+  slug?: InputMaybe<Scalars['String']['input']>;
+  title: Scalars['String']['input'];
 };
 
 export type CreateQuestionInput = {
@@ -162,6 +184,7 @@ export type Mutation = {
   authenticateWithGoogle: AuthPayload;
   changeUserRole: User;
   createQuestion: Question;
+  deleteBlogPost: Scalars['Boolean']['output'];
   deleteQuestion: Scalars['Boolean']['output'];
   deleteUser: Scalars['Boolean']['output'];
   /**
@@ -172,6 +195,8 @@ export type Mutation = {
    */
   gradeAnswers: Array<GradedAnswer>;
   login: AuthPayload;
+  /** Gives a post the next free weekly slot after everything already queued. */
+  queueBlogPost: BlogPost;
   /**
    * Records a flash-card verdict.
    *
@@ -202,11 +227,15 @@ export type Mutation = {
   requestPasswordReset: UpdatePasswordResponse;
   /** Sets a new password from an emailed link, and ends every other session. */
   resetPassword: UpdatePasswordResponse;
+  /** Creates a post as a draft, or edits one when input.id is given. */
+  saveBlogPost: BlogPost;
   /**
    * Saves a run finished while signed out to the caller's account, all of it or
    * none of it. It counts as if each answer had gone through submitAnswer.
    */
   saveRun: SaveRunResult;
+  /** Sets when a post comes out. Null takes it back to a draft. */
+  scheduleBlogPost: BlogPost;
   submitAnswer: SubmitAnswerResponse;
   updateLoginStreak: User;
   updatePassword: UpdatePasswordResponse;
@@ -231,6 +260,11 @@ export type MutationCreateQuestionArgs = {
 };
 
 
+export type MutationDeleteBlogPostArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationDeleteQuestionArgs = {
   id: Scalars['ID']['input'];
 };
@@ -249,6 +283,11 @@ export type MutationGradeAnswersArgs = {
 export type MutationLoginArgs = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
+};
+
+
+export type MutationQueueBlogPostArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -279,8 +318,19 @@ export type MutationResetPasswordArgs = {
 };
 
 
+export type MutationSaveBlogPostArgs = {
+  input: BlogPostInput;
+};
+
+
 export type MutationSaveRunArgs = {
   input: SaveRunInput;
+};
+
+
+export type MutationScheduleBlogPostArgs = {
+  id: Scalars['ID']['input'];
+  publishAt?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -342,6 +392,8 @@ export type PublishedQuestion = {
 
 export type Query = {
   __typename?: 'Query';
+  /** Every post, drafts included, newest first. SUPER_ADMIN only. */
+  blogPosts: Array<BlogPost>;
   /**
    * Today's trail route, with the questions for every leg.
    *
@@ -751,6 +803,8 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 export type ResolversTypes = ResolversObject<{
   AnswerInput: AnswerInput;
   AuthPayload: ResolverTypeWrapper<Omit<AuthPayload, 'user'> & { user: ResolversTypes['User'] }>;
+  BlogPost: ResolverTypeWrapper<BlogPostModel>;
+  BlogPostInput: BlogPostInput;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   CreateQuestionInput: CreateQuestionInput;
   CreateUserInput: CreateUserInput;
@@ -790,6 +844,8 @@ export type ResolversTypes = ResolversObject<{
 export type ResolversParentTypes = ResolversObject<{
   AnswerInput: AnswerInput;
   AuthPayload: Omit<AuthPayload, 'user'> & { user: ResolversParentTypes['User'] };
+  BlogPost: BlogPostModel;
+  BlogPostInput: BlogPostInput;
   Boolean: Scalars['Boolean']['output'];
   CreateQuestionInput: CreateQuestionInput;
   CreateUserInput: CreateUserInput;
@@ -826,6 +882,16 @@ export type ResolversParentTypes = ResolversObject<{
 export type AuthPayloadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AuthPayload'] = ResolversParentTypes['AuthPayload']> = ResolversObject<{
   token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
+}>;
+
+export type BlogPostResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogPost'] = ResolversParentTypes['BlogPost']> = ResolversObject<{
+  body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  publishAt?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  updatedAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type DailyTrailResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DailyTrail'] = ResolversParentTypes['DailyTrail']> = ResolversObject<{
@@ -881,16 +947,20 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   authenticateWithGoogle?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationAuthenticateWithGoogleArgs, 'code'>>;
   changeUserRole?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationChangeUserRoleArgs, 'newRole' | 'userId'>>;
   createQuestion?: Resolver<ResolversTypes['Question'], ParentType, ContextType, RequireFields<MutationCreateQuestionArgs, 'input'>>;
+  deleteBlogPost?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteBlogPostArgs, 'id'>>;
   deleteQuestion?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteQuestionArgs, 'id'>>;
   deleteUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteUserArgs, 'userId'>>;
   gradeAnswers?: Resolver<Array<ResolversTypes['GradedAnswer']>, ParentType, ContextType, RequireFields<MutationGradeAnswersArgs, 'answers'>>;
   login?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'email' | 'password'>>;
+  queueBlogPost?: Resolver<ResolversTypes['BlogPost'], ParentType, ContextType, RequireFields<MutationQueueBlogPostArgs, 'id'>>;
   recordReview?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationRecordReviewArgs, 'known' | 'questionId'>>;
   recordTrailRun?: Resolver<ResolversTypes['TrailRun'], ParentType, ContextType, RequireFields<MutationRecordTrailRunArgs, 'input'>>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
   requestPasswordReset?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationRequestPasswordResetArgs, 'email'>>;
   resetPassword?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationResetPasswordArgs, 'newPassword' | 'token'>>;
+  saveBlogPost?: Resolver<ResolversTypes['BlogPost'], ParentType, ContextType, RequireFields<MutationSaveBlogPostArgs, 'input'>>;
   saveRun?: Resolver<ResolversTypes['SaveRunResult'], ParentType, ContextType, RequireFields<MutationSaveRunArgs, 'input'>>;
+  scheduleBlogPost?: Resolver<ResolversTypes['BlogPost'], ParentType, ContextType, RequireFields<MutationScheduleBlogPostArgs, 'id'>>;
   submitAnswer?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationSubmitAnswerArgs, 'questionId' | 'selectedAnswer'>>;
   updateLoginStreak?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateLoginStreakArgs, 'userId'>>;
   updatePassword?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationUpdatePasswordArgs, 'currentPassword' | 'newPassword'>>;
@@ -916,6 +986,7 @@ export type PublishedQuestionResolvers<ContextType = GraphQLContext, ParentType 
 }>;
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
+  blogPosts?: Resolver<Array<ResolversTypes['BlogPost']>, ParentType, ContextType>;
   dailyTrail?: Resolver<ResolversTypes['DailyTrail'], ParentType, ContextType>;
   getGoogleAuthUrl?: Resolver<ResolversTypes['GoogleAuthUrl'], ParentType, ContextType>;
   getLeaderboard?: Resolver<ResolversTypes['LeaderboardResponse'], ParentType, ContextType, Partial<QueryGetLeaderboardArgs>>;
@@ -1026,6 +1097,7 @@ export type UserResolvers<ContextType = GraphQLContext, ParentType extends Resol
 
 export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   AuthPayload?: AuthPayloadResolvers<ContextType>;
+  BlogPost?: BlogPostResolvers<ContextType>;
   DailyTrail?: DailyTrailResolvers<ContextType>;
   DomainAccuracy?: DomainAccuracyResolvers<ContextType>;
   ExamQuestion?: ExamQuestionResolvers<ContextType>;

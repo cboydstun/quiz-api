@@ -1,4 +1,4 @@
-import type { QuestionRow, UserRow } from "@quiz/db";
+import type { BlogPostRow, QuestionRow, UserRow } from "@quiz/db";
 
 /**
  * What resolvers actually pass around. `creator` is populated by the list and
@@ -17,3 +17,4 @@ export type QuestionModel = QuestionRow & {
   fromBulkList?: boolean;
 };
 export type UserModel = UserRow;
+export type BlogPostModel = BlogPostRow;
