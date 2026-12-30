@@ -8,8 +8,7 @@ const countByDomain = vi.fn();
 
 vi.mock("@/lib/server/bank", () => ({
   listDomains: (options?: { fresh?: boolean }) => listDomains(options),
-  listPublishedQuestions: (domain: string, limit?: number) =>
-    listPublishedQuestions(domain, limit),
+  listPublishedQuestions: (domain: string) => listPublishedQuestions(domain),
   countByDomain: () => countByDomain(),
 }));
 
@@ -28,7 +27,11 @@ vi.mock("@/lib/offers", async (importOriginal) => {
   return { ...actual, offersFor };
 });
 
-import { PracticeDomainView } from "@/views/PracticeDomainView";
+import {
+  pageNumber,
+  practiceDomainMetadata,
+  PracticeDomainView,
+} from "@/views/PracticeDomainView";
 import { PracticeIndexView } from "@/views/PracticeIndexView";
 
 const PracticeIndexPage = () => PracticeIndexView({ locale: "en" });
@@ -239,6 +242,69 @@ describe("the published practice pages", () => {
     expect(
       screen.queryByRole("link", { name: /drone co/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("a topic with more than one page of questions", () => {
+  const MANY = Array.from({ length: 101 }, (_, i) => ({
+    ...QUESTION,
+    id: `q${i + 1}`,
+    questionText: `Question number ${i + 1}?`,
+  }));
+  beforeEach(() => {
+    vi.clearAllMocks();
+    listDomains.mockResolvedValue(["Regulations"]);
+    listPublishedQuestions.mockResolvedValue(MANY);
+  });
+
+  it("shows every question on one page or the other", async () => {
+    const slug = "regulations";
+    const { unmount } = render(
+      await PracticeDomainView({ slug, locale: "en" }),
+    );
+    expect(screen.getByText(/^101 practice questions/)).toBeInTheDocument();
+    expect(screen.getByText("Question number 100?")).toBeInTheDocument();
+    expect(screen.queryByText("Question number 101?")).toBeNull();
+    expect(screen.getByRole("link", { name: "Page 2" })).toHaveAttribute(
+      "href",
+      "/practice/regulations/2",
+    );
+    unmount();
+
+    render(await PracticeDomainView({ slug, locale: "es", page: 2 }));
+    expect(screen.getByText("Question number 101?")).toBeInTheDocument();
+    expect(screen.getByText("101")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Página 1" })).toHaveAttribute(
+      "href",
+      "/es/practice/regulations",
+    );
+    expect(screen.getByRole("link", { name: "Página 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("gives the second page an address and a title of its own", async () => {
+    const meta = await practiceDomainMetadata("regulations", "en", 2);
+    expect(meta.title).toBe(
+      "Regulations — Part 107 Practice Questions (Page 2)",
+    );
+    expect(meta.alternates?.canonical).toBe("/practice/regulations/2");
+  });
+
+  it("has no third page, and no second address for the first", async () => {
+    await expect(
+      PracticeDomainView({ slug: "regulations", locale: "en", page: 3 }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(["1", "0", "02", "x", "2.5", "10", "2"].map(pageNumber)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+      10,
+      2,
+    ]);
   });
 });
 
