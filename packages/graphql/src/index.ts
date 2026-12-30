@@ -20,3 +20,4 @@ export {
 export * from "./errors";
 export { signToken, verifyToken, type TokenPayload } from "./auth/jwt";
 export { hashPassword, verifyPassword } from "./auth/password";
+export { MAX_RUN_SIZE } from "./run-size";

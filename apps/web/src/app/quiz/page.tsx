@@ -20,6 +20,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { Offers } from "@/components/Offers";
 import { RunReview } from "@/components/RunReview";
 import { PageIntro } from "@/components/PageIntro";
+import { RUN_MAX } from "@/lib/share";
 import { QUIZ_INTRO } from "@/lib/quiz-intro";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
@@ -106,9 +107,6 @@ interface GetRunQuestionsVars {
 
 type Difficulty = "EASY" | "MEDIUM" | "HARD";
 type QuestionCount = 10 | 20 | 50 | 100 | 200 | "infinite";
-
-/** What "All" asks for. The server clamps to the same ceiling. */
-const RUN_MAX = 200;
 
 const SECONDS_PER_QUESTION: Record<Difficulty, number | null> = {
   EASY: null,

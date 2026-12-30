@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { questions, userResponses, users } from "@quiz/db";
+import { MAX_RUN_SIZE } from "../run-size";
 import { createHarness, type TestHarness } from "./harness";
 
 const SAMPLE = /* GraphQL */ `
@@ -132,7 +133,9 @@ describe("the anonymous run", () => {
         variables: { limit: 0 },
       });
 
-      expect(tooMany.data?.sampleQuestions.length).toBeLessThanOrEqual(200);
+      expect(tooMany.data?.sampleQuestions.length).toBeLessThanOrEqual(
+        MAX_RUN_SIZE,
+      );
       expect(tooFew.data?.sampleQuestions).toHaveLength(1);
     });
 

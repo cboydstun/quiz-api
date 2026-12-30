@@ -10,6 +10,7 @@ import {
   type UserRow,
 } from "@quiz/db";
 import { resetRateLimits, SAVE_RUN_RULE } from "../rate-limit";
+import { MAX_RUN_SIZE } from "../run-size";
 import { trailDateFor } from "../trail/route";
 import { createHarness, type TestHarness } from "./harness";
 
@@ -251,9 +252,50 @@ describe("saveRun", () => {
 
     const long = await save(user, {
       runId: randomUUID(),
-      answers: Array.from({ length: 201 }, () => mixed()[0]),
+      answers: Array.from({ length: MAX_RUN_SIZE + 1 }, () => mixed()[0]),
     });
-    expect(long.errors[0]?.message).toMatch(/cannot exceed 200/i);
+    expect(long.errors[0]?.message).toContain(`cannot exceed ${MAX_RUN_SIZE}`);
+  });
+
+  it("serves, saves and grades a run of the whole bank", async () => {
+    const user = await h.createUser();
+    const domain = "Whole bank";
+    await h.db.insert(questions).values(
+      Array.from({ length: MAX_RUN_SIZE }, (_, i) => ({
+        prompt: "p",
+        questionText: `Question ${i}`,
+        answers: ["a", "b"],
+        correctAnswer: "a",
+        points: 1,
+        domain,
+        createdBy: editor.id,
+      })),
+    );
+    const served = await h.execute<{ sampleQuestions: { id: string }[] }>(
+      `query ($limit: Int, $domain: String) {
+        sampleQuestions(limit: $limit, domain: $domain) { id }
+      }`,
+      { variables: { limit: MAX_RUN_SIZE, domain } },
+    );
+    const answers = served.data!.sampleQuestions.map(({ id }) => ({
+      questionId: id,
+      selectedAnswer: "a",
+    }));
+    expect(answers).toHaveLength(MAX_RUN_SIZE);
+
+    const res = await save(user, { runId: randomUUID(), answers });
+    expect(res.data?.saveRun).toEqual({
+      saved: true,
+      correct: MAX_RUN_SIZE,
+      points: MAX_RUN_SIZE,
+    });
+    const graded = await h.execute<{ gradeAnswers: unknown[] }>(
+      `mutation ($answers: [AnswerInput!]!) {
+        gradeAnswers(answers: $answers) { isCorrect }
+      }`,
+      { variables: { answers } },
+    );
+    expect(graded.data?.gradeAnswers).toHaveLength(MAX_RUN_SIZE);
   });
 
   it("limits how many runs an account can save in a minute", async () => {
