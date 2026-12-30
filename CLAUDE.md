@@ -262,6 +262,8 @@ retry never raises it.
 `sampleQuestions` and `practiceExam` deal somebody signed in the questions they have
 not seen first, then those seen longest ago (`dealOrder`). They stay public, so they
 use `claimedUserId`, which trusts the token unchecked: fine for an order, never for access.
+An exam question left blank is not recorded, so it still counts as not answered although its
+answer was shown.
 
 Never serve `questions.answers` in stored order to someone answering: half the
 bank is stored with the right answer first. `dealAnswers`

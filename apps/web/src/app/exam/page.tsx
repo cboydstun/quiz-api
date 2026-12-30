@@ -199,7 +199,7 @@ function Briefing() {
         </li>
         <li>
           {t(
-            "If you are signed in, questions you have not seen come first, so a second exam is mostly new.",
+            "If you are signed in, questions you have not answered come first.",
           )}
         </li>
       </ul>
