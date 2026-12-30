@@ -15,14 +15,15 @@ import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
  * was the most valuable long-tail content in the product and none of it was
  * readable without an account.
  *
- * Rendered on first request, then served from cache and refreshed hourly. The
+ * Rendered on first request, then cached for ten minutes at a time. The
  * build prerenders none of them, because a build has no guaranteed connection
  * to the database. A failed read throws rather than rendering: on a refresh
  * Next keeps serving the last good page, and with no page yet the visitor gets
  * a 500 a crawler will retry, not a 404 it will act on. The cost is that an
- * edit made in /management can take an hour to show here.
+ * edit made in /management shows here only after the ten minutes are up and
+ * one more visitor has been served the old page, which triggers the refresh.
  */
-export const revalidate = 3600;
+export const revalidate = 600;
 
 export function generateStaticParams(): { domain: string }[] {
   return [];
@@ -40,8 +41,14 @@ export function generateStaticParams(): { domain: string }[] {
 const PAGE_SIZE = 100;
 
 async function resolveDomain(slug: string): Promise<string | null> {
-  const domains = await listDomains();
-  return domains.find((domain) => domainSlug(domain) === slug) ?? null;
+  const match = (domains: string[]) =>
+    domains.find((domain) => domainSlug(domain) === slug) ?? null;
+
+  // A miss becomes a 404 that is cached like any other page, so it has to come
+  // from the database rather than from a list that may predate the domain.
+  return (
+    match(await listDomains()) ?? match(await listDomains({ fresh: true }))
+  );
 }
 
 export async function generateMetadata({

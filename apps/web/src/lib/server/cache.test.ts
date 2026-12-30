@@ -78,6 +78,44 @@ describe("cached", () => {
     expect(await cached("stale", 1_000, failing)).toBe("good");
   });
 
+  /**
+   * Without the pause, every request during a hang starts its own read and
+   * waits out the full deadline with a usable answer already in memory.
+   */
+  it("pauses before retrying once a refresh has failed", async () => {
+    const work = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce("good")
+      .mockRejectedValue(new Error("down"));
+    await cached("pause", 1_000, work);
+    vi.advanceTimersByTime(1_001);
+
+    await cached("pause", 1_000, work);
+    await cached("pause", 1_000, work);
+    expect(work).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(10_001);
+    await cached("pause", 1_000, work);
+    expect(work).toHaveBeenCalledTimes(3);
+  });
+
+  it("re-reads when asked for a fresh value, and stores it", async () => {
+    await cached("fresh", 60_000, async () => "old");
+    const work = async () => "new";
+
+    expect(await cached("fresh", 60_000, work, { fresh: true })).toBe("new");
+    expect(await cached("fresh", 60_000, async () => "unused")).toBe("new");
+  });
+
+  it("never answers a fresh read with an old value", async () => {
+    await cached("strict", 60_000, async () => "old");
+    const failing = () => Promise.reject(new Error("down"));
+
+    await expect(
+      cached("strict", 60_000, failing, { fresh: true }),
+    ).rejects.toThrow("down");
+  });
+
   it("shares one read between concurrent callers", async () => {
     const work = vi.fn(async () => "value");
     await Promise.all([
@@ -93,6 +131,19 @@ describe("orNull", () => {
     expect(
       await orNull(Promise.reject(new ReadUnavailableError("test"))),
     ).toBeNull();
+  });
+
+  it("stops waiting for a slow read, which still completes", async () => {
+    let finish!: (value: string) => void;
+    const read = new Promise<string>((resolve) => (finish = resolve));
+    const pending = orNull(read, 100);
+
+    await vi.advanceTimersByTimeAsync(101);
+    expect(await pending).toBeNull();
+
+    finish("late");
+    expect(await read).toBe("late");
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("does not hide any other error", async () => {

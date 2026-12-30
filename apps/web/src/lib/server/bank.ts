@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { getDb, questions } from "@quiz/db";
-import { cached, withTimeout } from "./cache";
+import { cached, withTimeout, type ReadOptions } from "./cache";
 
 /**
  * Server-side reads for the pages that have to be rendered as HTML rather than
@@ -27,19 +27,23 @@ export interface PublishedQuestion {
   hint: string | null;
 }
 
-export function listDomains(): Promise<string[]> {
-  return cached("domains", 60_000, () =>
-    withTimeout(async () => {
-      const rows = await getDb()
-        .selectDistinct({ domain: questions.domain })
-        .from(questions)
-        .where(isNotNull(questions.domain))
-        .orderBy(asc(questions.domain));
+export function listDomains(options?: ReadOptions): Promise<string[]> {
+  return cached(
+    "domains",
+    60_000,
+    () =>
+      withTimeout(async () => {
+        const rows = await getDb()
+          .selectDistinct({ domain: questions.domain })
+          .from(questions)
+          .where(isNotNull(questions.domain))
+          .orderBy(asc(questions.domain));
 
-      return rows
-        .map((row) => row.domain)
-        .filter((domain): domain is string => domain !== null);
-    }, "listDomains"),
+        return rows
+          .map((row) => row.domain)
+          .filter((domain): domain is string => domain !== null);
+      }, "listDomains"),
+    options,
   );
 }
 

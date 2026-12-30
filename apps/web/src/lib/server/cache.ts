@@ -21,6 +21,18 @@ import "server-only";
 /** Long enough for a suspended database to wake, well inside Next's budget. */
 const DEFAULT_TIMEOUT_MS = 8_000;
 const DEFAULT_TTL_MS = 60_000;
+/** After a failed refresh, how long the old value is served before retrying. */
+const RETRY_AFTER_MS = 10_000;
+/** How long a page waits for a figure it can render without. */
+const OPTIONAL_WAIT_MS = 2_500;
+
+export interface ReadOptions {
+  /**
+   * Go to the database, and fail rather than settle for an old value. For
+   * answers that get stored elsewhere, such as a 404 cached with its page.
+   */
+  fresh?: boolean;
+}
 
 export class ReadUnavailableError extends Error {
   constructor(label: string, options?: ErrorOptions) {
@@ -65,9 +77,10 @@ export async function cached<T>(
   key: string,
   ttlMs: number = DEFAULT_TTL_MS,
   work: () => Promise<T>,
+  { fresh = false }: ReadOptions = {},
 ): Promise<T> {
   const hit = entries.get(key);
-  if (hit && hit.expiresAt > Date.now()) return hit.value as T;
+  if (!fresh && hit && hit.expiresAt > Date.now()) return hit.value as T;
 
   let read = inFlight.get(key) as Promise<T> | undefined;
   if (!read) {
@@ -83,17 +96,35 @@ export async function cached<T>(
   try {
     return await read;
   } catch (error) {
-    if (hit) return hit.value as T;
-    throw error;
+    if (fresh || !hit) throw error;
+    // Otherwise every request during an outage waits out the full deadline.
+    hit.expiresAt = Date.now() + RETRY_AFTER_MS;
+    return hit.value as T;
   }
 }
 
-/** For callers that can render without the value. Null means "not known". */
-export async function orNull<T>(read: Promise<T>): Promise<T | null> {
+/**
+ * For callers that can render without the value. Null means "not known": the
+ * read failed, or is taking too long to hold the page for. A slow read is left
+ * running, so it still fills the cache for the next request.
+ */
+export async function orNull<T>(
+  read: Promise<T>,
+  waitMs = OPTIONAL_WAIT_MS,
+): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
   try {
-    return await read;
+    return await Promise.race([
+      read,
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), waitMs);
+      }),
+    ]);
   } catch (error) {
     if (error instanceof ReadUnavailableError) return null;
     throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
