@@ -13,7 +13,9 @@ export interface OperationRecord {
   variables: Record<string, unknown>;
 }
 
-type Responder = (record: OperationRecord) => FetchResult | Error | undefined;
+type Reply = FetchResult | Error | undefined;
+/** A promise is for a reply that has to arrive late, or never. */
+type Responder = (record: OperationRecord) => Reply | Promise<Reply>;
 
 /**
  * An Apollo client backed by a link that records every operation it sees.
@@ -32,16 +34,18 @@ export function createRecordingClient(respond: Responder) {
     operations.push(record);
 
     return new Observable<FetchResult>((observer) => {
-      const result = respond(record);
-      // Resolve on a microtask so callers see genuinely async behaviour.
-      queueMicrotask(() => {
+      const deliver = (result: Reply) => {
         if (result instanceof Error) {
           observer.error(result);
           return;
         }
         observer.next(result ?? { data: null });
         observer.complete();
-      });
+      };
+      const reply = respond(record);
+      // Resolve on a microtask so callers see genuinely async behaviour.
+      if (reply instanceof Promise) void reply.then(deliver);
+      else queueMicrotask(() => deliver(reply));
     });
   });
 
