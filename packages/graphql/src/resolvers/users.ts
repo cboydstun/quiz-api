@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { questions, users } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
 import {
@@ -164,7 +164,11 @@ export const userResolvers: Resolvers = {
       const user = await requireAuth(context);
       await requireWithinRateLimit(context, "password", AUTH_RULE);
 
-      if (!(await verifyPassword(currentPassword, user.password))) {
+      const currentHash = user.password;
+      if (
+        !currentHash ||
+        !(await verifyPassword(currentPassword, currentHash))
+      ) {
         // Not an auth-token problem — the session is fine, the input is wrong.
         // Phrased so it cannot trip the client's logout matcher.
         throw badInput("Current password is incorrect");
@@ -175,13 +179,17 @@ export const userResolvers: Resolvers = {
         );
       }
 
-      await context.db
+      // Only over the password that was checked: a reset that landed in the
+      // meantime must not be undone by somebody who knew the old one.
+      const [updated] = await context.db
         .update(users)
         .set({
           password: await hashPassword(newPassword),
           updatedAt: new Date(),
         })
-        .where(eq(users.id, user.id));
+        .where(and(eq(users.id, user.id), eq(users.password, currentHash)))
+        .returning({ id: users.id });
+      if (!updated) throw badInput("Current password is incorrect");
 
       return { success: true, message: "Password updated successfully" };
     },

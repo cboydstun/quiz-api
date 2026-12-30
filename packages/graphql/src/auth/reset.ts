@@ -35,9 +35,14 @@ export function signResetToken(user: UserRow): string {
 
 /** Whose link it claims to be. Unproven until `verifyResetToken` says so. */
 export function claimedUserId(token: string): string | null {
-  const claims = jwt.decode(token);
-  const id = typeof claims === "object" ? claims?.sub : undefined;
-  return id && UUID.test(id) ? id : null;
+  try {
+    const claims = jwt.decode(token);
+    const id = typeof claims === "object" ? claims?.sub : undefined;
+    return id && UUID.test(id) ? id : null;
+  } catch {
+    // decode() throws on a payload that is not JSON.
+    return null;
+  }
 }
 
 export function verifyResetToken(token: string, user: UserRow): boolean {

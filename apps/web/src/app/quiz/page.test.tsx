@@ -531,6 +531,34 @@ describe("reviewing past mistakes", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("starts over when the address changes to another set mid-run", async () => {
+    const user = userEvent.setup();
+    nav.search = "set=missed";
+    const { Provider } = createRecordingClient((op) => {
+      if (op.operationName === "GetCurrentUser") return { data: { me } };
+      return op.operationName === "MissedQuestions"
+        ? { data: { missedQuestions: questions } }
+        : { data: { sampleQuestions: questions } };
+    });
+    const page = (
+      <Provider>
+        <QuizPage />
+      </Provider>
+    );
+    const { rerender } = render(page);
+    await user.click(await screen.findByRole("button", { name: "EASY" }));
+    await user.click(await screen.findByLabelText("Class B"));
+
+    nav.search = "";
+    rerender(
+      <Provider>
+        <QuizPage />
+      </Provider>,
+    );
+    expect(await screen.findByText("Configure evaluation run")).toBeVisible();
+    expect(screen.queryByLabelText("Class B")).toBeNull();
+  });
+
   it("says when there is nothing left to review", async () => {
     renderMissed([]);
     expect(await screen.findByText(/Nothing to review/)).toBeVisible();

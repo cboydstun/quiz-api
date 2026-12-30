@@ -130,7 +130,16 @@ const SECONDS_PER_QUESTION: Record<Difficulty, number | null> = {
   HARD: 30,
 };
 
+/**
+ * Keyed on the address: `/quiz` and `/quiz?set=missed` are one page to Next,
+ * which keeps its state, so following a link from one to the other mid-run
+ * would leave the answers so far against a different set of questions.
+ */
 export default function QuizPage() {
+  return <QuizRun key={useSearchParams().toString()} />;
+}
+
+function QuizRun() {
   /**
    * ?domain=Weather sources narrows the run. This is what the profile's
    * accuracy bars and the flash-card deck link to: seeing that a domain is

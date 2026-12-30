@@ -21,6 +21,7 @@ import {
   ACCOUNT_RULE,
   AUTH_RULE,
   checkRateLimit,
+  RESET_ADDRESS_DAY_RULE,
   RESET_ADDRESS_RULE,
   RESET_CALLER_RULE,
 } from "../rate-limit";
@@ -162,6 +163,11 @@ export const authResolvers: Resolvers = {
       if (!user) throw invalid();
       if (!(await verifyPassword(password, user.password))) throw invalid();
 
+      // Checking takes long enough for a reset to land in the meantime. Its
+      // promise is that whoever knew the old password is out.
+      const now = await findUserById(context.db, user.id);
+      if (now?.password !== user.password) throw invalid();
+
       return { token: signToken(user), user };
     },
 
@@ -178,12 +184,13 @@ export const authResolvers: Resolvers = {
         },
       );
       const address = email.trim().toLowerCase();
-      const letters = await checkRateLimit(
-        "reset-address",
-        address,
-        RESET_ADDRESS_RULE,
-      );
-      if (!letters.allowed) throw tooManyRequests(letters.retryAfter);
+      for (const [scope, rule] of [
+        ["reset-address", RESET_ADDRESS_RULE],
+        ["reset-address-day", RESET_ADDRESS_DAY_RULE],
+      ] as const) {
+        const letters = await checkRateLimit(scope, address, rule);
+        if (!letters.allowed) throw tooManyRequests(letters.retryAfter);
+      }
 
       const [user] = await context.db
         .select()
@@ -192,12 +199,16 @@ export const authResolvers: Resolvers = {
         .limit(1);
 
       if (user) {
-        try {
-          await sendEmail({ to: user.email, ...resetEmail(user) });
-        } catch (error) {
-          // Not reported: only an address with an account can fail this way.
-          console.error("Could not send a password reset email:", error);
-        }
+        // After the reply, and without reporting a failure in it: both the wait
+        // and the failure would tell the caller that the account exists.
+        const letter = { to: user.email, ...resetEmail(user) };
+        context.defer(async () => {
+          try {
+            await sendEmail(letter);
+          } catch (error) {
+            console.error("Could not send a password reset email:", error);
+          }
+        });
       }
 
       return {
@@ -226,12 +237,13 @@ export const authResolvers: Resolvers = {
       if (!user?.password || !verifyResetToken(token, user)) throw refused();
 
       // Only while the old password still stands, so that two uses of one link
-      // at the same moment cannot both succeed. Whole seconds, as `iat` is.
+      // at the same moment cannot both succeed. Whole seconds, as `iat` is, and
+      // rounded up so that a token from earlier in this second dies too.
       const [updated] = await context.db
         .update(users)
         .set({
           password: await hashPassword(newPassword),
-          tokensValidFrom: new Date(Math.floor(Date.now() / 1000) * 1000),
+          tokensValidFrom: new Date(Math.ceil(Date.now() / 1000) * 1000),
           updatedAt: new Date(),
         })
         .where(and(eq(users.id, user.id), eq(users.password, user.password)))

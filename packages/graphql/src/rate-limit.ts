@@ -57,6 +57,11 @@ export const RESET_ADDRESS_RULE: RateLimitRule = {
   limit: 3,
   windowSeconds: 900,
 };
+/** So that nobody's inbox can be filled a few letters at a time all day. */
+export const RESET_ADDRESS_DAY_RULE: RateLimitRule = {
+  limit: 6,
+  windowSeconds: 86_400,
+};
 
 /**
  * Answer submission. A 200-item run fires 200 concurrent mutations by design,
