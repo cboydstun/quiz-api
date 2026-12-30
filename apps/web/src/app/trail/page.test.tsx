@@ -469,14 +469,38 @@ describe("TrailPage", () => {
 
   it("does not give one person's run to the next", async () => {
     const user = userEvent.setup();
+    renderTrail({ signedIn: true });
+    await launch(user);
+    await answer(user, "Fog");
+    cleanup();
+    renderTrail({ signedIn: false });
+    expect(
+      await screen.findByRole("button", { name: "Launch" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps every answer of a run they sign in halfway through", async () => {
+    const user = userEvent.setup();
     renderTrail({ signedIn: false });
     await launch(user);
     await answer(user, "Fog");
     cleanup();
-    renderTrail({ signedIn: true });
-    expect(
-      await screen.findByRole("button", { name: "Launch" }),
-    ).toBeInTheDocument();
+
+    const recorder = renderTrail({ signedIn: true });
+    await cross(user);
+    await answer(user, "Class B");
+    await waitFor(() =>
+      expect(readPendingRuns()).toMatchObject([
+        {
+          userId: me.id,
+          answers: [{ questionId: "q1" }, { questionId: "q2" }],
+          trail: { correct: 2, total: 2 },
+        },
+      ]),
+    );
+    // Sent together by SavePendingRun, so none of it is recorded twice.
+    expect(recorder.countOf("SubmitAnswer")).toBe(0);
+    expect(recorder.countOf("RecordTrailRun")).toBe(0);
   });
 
   it("records a signed-in run so the day is spent", async () => {

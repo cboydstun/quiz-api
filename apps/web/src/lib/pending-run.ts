@@ -21,6 +21,8 @@ export type PendingRun = FinishedRun & {
   /** Lets the server recognise the same run sent twice. */
   runId: string;
   finishedAt: number;
+  /** Whose it is, once known. Null until somebody signs in. */
+  userId: string | null;
 };
 
 const KINDS = ["quiz", "trail"] as const;
@@ -29,7 +31,10 @@ const keyFor = (kind: FinishedRun["kind"]) => `pending-run:${kind}`;
 export const PENDING_RUN_EVENT = "pending-run";
 const KEEP_MS = 24 * 60 * 60 * 1000;
 
-export function storePendingRun(run: FinishedRun): void {
+export function storePendingRun(
+  run: FinishedRun,
+  userId: string | null = null,
+): void {
   // A trail with no answers still spends the day. A quiz with none is nothing.
   if (run.kind === "quiz" && run.answers.length === 0) return;
   try {
@@ -37,6 +42,7 @@ export function storePendingRun(run: FinishedRun): void {
       ...run,
       runId: crypto.randomUUID(),
       finishedAt: Date.now(),
+      userId,
     };
     sessionStorage.setItem(keyFor(run.kind), JSON.stringify(pending));
     window.dispatchEvent(new Event(PENDING_RUN_EVENT));
@@ -76,6 +82,26 @@ export function readPendingRuns(): PendingRun[] {
     } catch {
       return [];
     }
+  });
+}
+
+/**
+ * The runs to save for this person, now marked as theirs: one that fails to
+ * save must not go to whoever signs in next. Somebody else's are dropped.
+ */
+export function claimPendingRuns(userId: string): PendingRun[] {
+  return readPendingRuns().flatMap((run) => {
+    if (run.userId && run.userId !== userId) {
+      clearPendingRun(run.runId);
+      return [];
+    }
+    const claimed = { ...run, userId };
+    try {
+      sessionStorage.setItem(keyFor(run.kind), JSON.stringify(claimed));
+    } catch {
+      // It was readable, so it can still be sent.
+    }
+    return [claimed];
   });
 }
 

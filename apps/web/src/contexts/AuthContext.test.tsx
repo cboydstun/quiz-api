@@ -144,21 +144,83 @@ describe("AuthProvider", () => {
     });
   };
 
-  it.each([tokenFor("2"), null])(
-    "starts over when another tab changes who is signed in (%s)",
-    async (next) => {
-      localStorage.setItem("token", tokenFor("1"));
-      storePendingRun({
-        kind: "quiz",
-        answers: [{ questionId: "q1", selectedAnswer: "Fog" }],
-      });
-      renderWithAuth([meMock]);
-      await screen.findByText("amelia");
-      fromAnotherTab(next);
-      expect(reloadPage).toHaveBeenCalledOnce();
-      expect(readPendingRuns()).toEqual([]);
-    },
-  );
+  const unfinished = () =>
+    storePendingRun({
+      kind: "quiz",
+      answers: [{ questionId: "q1", selectedAnswer: "Fog" }],
+    });
+  const signOutElsewhere = (userId: string) =>
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "signed-out", newValue: userId }),
+      );
+    });
+
+  it("starts over when another tab signs somebody else in", async () => {
+    localStorage.setItem("token", tokenFor("1"));
+    unfinished();
+    renderWithAuth([meMock]);
+    await screen.findByText("amelia");
+    fromAnotherTab(tokenFor("2"));
+    expect(reloadPage).toHaveBeenCalledOnce();
+    expect(readPendingRuns()).toEqual([]);
+  });
+
+  it("starts over when they sign out in another tab", async () => {
+    localStorage.setItem("token", tokenFor("1"));
+    unfinished();
+    renderWithAuth([meMock]);
+    await screen.findByText("amelia");
+    signOutElsewhere("2");
+    expect(reloadPage).not.toHaveBeenCalled();
+    signOutElsewhere("1");
+    expect(reloadPage).toHaveBeenCalledOnce();
+    expect(readPendingRuns()).toEqual([]);
+  });
+
+  it("is not signed out of a session of its own by another tab", async () => {
+    sessionStorage.setItem("token", tokenFor("1"));
+    renderWithAuth([meMock]);
+    await screen.findByText("amelia");
+    signOutElsewhere("1");
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it("keeps their work when the session runs out in another tab", async () => {
+    localStorage.setItem("token", tokenFor("1"));
+    unfinished();
+    renderWithAuth([meMock]);
+    await screen.findByText("amelia");
+    fromAnotherTab(null);
+    await screen.findByText("anonymous");
+    expect(reloadPage).not.toHaveBeenCalled();
+    expect(readPendingRuns()).toHaveLength(1);
+
+    // It is still theirs: somebody else signing in does not get it.
+    fromAnotherTab(tokenFor("2"));
+    expect(reloadPage).toHaveBeenCalledOnce();
+    expect(readPendingRuns()).toEqual([]);
+  });
+
+  it("takes up a sign-in from another tab without a reload", async () => {
+    unfinished();
+    renderWithAuth([meMock]);
+    fromAnotherTab(tokenFor("1"));
+    await screen.findByText("amelia");
+    expect(reloadPage).not.toHaveBeenCalled();
+    expect(readPendingRuns()).toHaveLength(1);
+  });
+
+  it("tells other tabs about a sign-out, and leaves no trace of it", async () => {
+    localStorage.setItem("token", tokenFor("1"));
+    renderWithAuth([meMock]);
+    await screen.findByText("amelia");
+    const set = vi.spyOn(Storage.prototype, "setItem");
+    await userEvent.click(screen.getByRole("button", { name: /log out/i }));
+    expect(set).toHaveBeenCalledWith("signed-out", "1");
+    expect(localStorage).toHaveLength(0);
+    set.mockRestore();
+  });
 
   it("carries on when it is the same person signing in again", async () => {
     localStorage.setItem("token", tokenFor("1"));

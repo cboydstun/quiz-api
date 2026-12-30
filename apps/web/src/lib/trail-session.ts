@@ -11,7 +11,7 @@ import type { RunAnswer } from "./pending-run";
  */
 export interface TrailSession {
   date: string;
-  /** Null for a signed-out visitor. Nobody else is given the run. */
+  /** Null for a signed-out visitor, until somebody signs in in this tab. */
   userId: string | null;
   run: TrailState;
   debrief: DebriefEntry[];
@@ -38,7 +38,7 @@ export function readTrailSession(
     ) as Partial<TrailSession> | null;
     const whole =
       kept?.date === date &&
-      kept.userId === userId &&
+      (kept.userId === null || kept.userId === userId) &&
       typeof kept.run?.legIndex === "number" &&
       typeof kept.run.questionIndex === "number" &&
       Array.isArray(kept.debrief) &&

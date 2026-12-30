@@ -5,17 +5,17 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useRef,
   useState,
   useEffect,
   ReactNode,
 } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useApolloClient, useQuery } from "@apollo/client/react";
-import { clearExam } from "@/lib/exam-session";
-import { clearTrailSession } from "@/lib/trail-session";
-import { clearAllPendingRuns } from "@/lib/pending-run";
+import { forgetRuns } from "@/lib/forget-runs";
 import { reloadPage } from "@/lib/reload";
 import {
+  announceSignOut,
   clearToken,
   readToken,
   storeToken,
@@ -23,13 +23,6 @@ import {
   userIdOf,
 } from "@/lib/token";
 import type { User } from "@/types";
-
-/** A run that failed to save belongs to whoever is leaving. */
-function forgetRuns() {
-  clearAllPendingRuns();
-  clearExam();
-  clearTrailSession();
-}
 
 interface AuthContextType {
   user: User | null;
@@ -69,10 +62,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   // consumers see loading=false with user=null on the first render and
   // redirect to /login before the token is available.
   const [initializing, setInitializing] = useState(true);
+  /** Who this tab last had signed in. Kept when their session runs out. */
+  const owner = useRef<string | null>(null);
   const client = useApolloClient();
 
   useEffect(() => {
-    setToken(readToken());
+    const stored = readToken();
+    owner.current = userIdOf(stored);
+    setToken(stored);
     setInitializing(false);
   }, []);
 
@@ -88,21 +85,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
   // Requests read the stored token, so once another tab has signed somebody
   // else in, this one would go on showing one person and acting as another.
-  useEffect(
-    () =>
-      subscribeToken(() => {
+  // Only then does the page start over: a reload loses a quiz in progress, so
+  // a session that ran out, or a first sign-in, is taken up where they are.
+  useEffect(() => {
+    const startOver = () => {
+      forgetRuns();
+      reloadPage();
+    };
+    return subscribeToken(
+      () => {
         const next = readToken();
-        if (next === token) return;
-        if (next && userIdOf(next) === userIdOf(token)) {
-          setToken(next);
+        const nextOwner = userIdOf(next);
+        if (next && owner.current && nextOwner !== owner.current) {
+          startOver();
           return;
         }
-        // Somebody was here, and what they left unfinished is theirs.
-        if (token) forgetRuns();
-        reloadPage();
-      }),
-    [token],
-  );
+        if (next) owner.current = nextOwner;
+        setToken(next);
+      },
+      (userId) => {
+        if (userId === owner.current) startOver();
+      },
+    );
+  }, []);
 
   // Derived, not copied into state by an effect. A copy is one render late, and
   // in that render `loading` is false with no user, which every protected page
@@ -112,6 +117,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const login = useCallback(
     (newToken: string) => {
       storeToken(newToken);
+      owner.current = userIdOf(newToken);
       setToken(newToken);
       refetch();
     },
@@ -119,6 +125,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   );
 
   const logout = useCallback(() => {
+    if (owner.current) announceSignOut(owner.current);
+    owner.current = null;
     clearToken();
     forgetRuns();
     setToken(null);

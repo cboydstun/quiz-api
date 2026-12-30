@@ -3,7 +3,14 @@ import { render, waitFor } from "@testing-library/react";
 import { gql } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useEffect } from "react";
+import { reloadPage } from "@/lib/reload";
 import { ApolloWrapper } from "./ApolloWrapper";
+
+vi.mock("@/lib/reload", () => ({ reloadPage: vi.fn() }));
+beforeEach(() => {
+  vi.mocked(reloadPage).mockClear();
+  sessionStorage.clear();
+});
 
 const PING = gql`
   query Ping {
@@ -106,6 +113,51 @@ describe("ApolloWrapper auth link", () => {
 
     await waitFor(() => expect(localStorage.getItem("token")).toBeNull());
     expect(assign).toHaveBeenCalledWith("/login");
+  });
+
+  describe("when a newer session is stored", () => {
+    const refuse = (before?: () => void) =>
+      fetchMock.mockImplementation(async () => {
+        before?.();
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers({ "content-type": "application/json" }),
+          text: async () =>
+            JSON.stringify({
+              errors: [{ message: "unauthorized" }],
+              data: null,
+            }),
+        };
+      });
+    const mount = () =>
+      render(
+        <ApolloWrapper>
+          <Probe />
+        </ApolloWrapper>,
+      );
+
+    it("drops only this tab's dead token, and starts over", async () => {
+      sessionStorage.setItem("token", "dead");
+      localStorage.setItem("token", "good");
+      // Refused once: after a reload it would be the good one that is sent.
+      refuse();
+      mount();
+      await waitFor(() => expect(reloadPage).toHaveBeenCalled());
+      expect(sessionStorage.getItem("token")).toBeNull();
+      expect(localStorage.getItem("token")).toBe("good");
+    });
+
+    it("ignores a refusal of a token replaced in the meantime", async () => {
+      localStorage.setItem("token", "old");
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      refuse(() => localStorage.setItem("token", "new"));
+      mount();
+      await waitFor(() => expect(log).toHaveBeenCalled());
+      expect(localStorage.getItem("token")).toBe("new");
+      expect(reloadPage).not.toHaveBeenCalled();
+      log.mockRestore();
+    });
   });
 
   /**

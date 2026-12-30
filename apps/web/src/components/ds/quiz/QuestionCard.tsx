@@ -57,7 +57,11 @@ export function QuestionCard({
     <Panel
       label={label}
       tag={String(index).padStart(2, "0")}
-      meta={`${index} / ${total}`}
+      meta={
+        <span className="whitespace-nowrap">
+          {index} / {total}
+        </span>
+      }
       padding="none"
     >
       <div className="h-0.5 bg-ink-950">
