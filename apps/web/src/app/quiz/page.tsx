@@ -18,9 +18,11 @@ import Link from "next/link";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Offers } from "@/components/Offers";
+import { RunReview } from "@/components/RunReview";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
+import { GRADE_ANSWERS, type GradedEntry } from "@/lib/grading";
 import { storePendingRun } from "@/lib/pending-run";
 import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
@@ -74,19 +76,6 @@ const SUBMIT_ANSWER: TypedDocumentNode<SubmitAnswerResult, SubmitAnswerVars> =
     }
   `;
 
-/** The signed-out counterpart to SUBMIT_ANSWER: grades, records nothing. */
-const GRADE_ANSWERS: TypedDocumentNode<GradeAnswersResult, GradeAnswersVars> =
-  gql`
-    mutation GradeAnswers($answers: [AnswerInput!]!) {
-      gradeAnswers(answers: $answers) {
-        questionId
-        isCorrect
-        correctAnswer
-        explanation
-      }
-    }
-  `;
-
 interface GetCurrentUserResult {
   me: User | null;
 }
@@ -97,14 +86,6 @@ interface GetRunQuestionsResult {
 interface GetRunQuestionsVars {
   limit: number;
   domain: string | null;
-}
-
-/** What the results screen needs to teach rather than merely score. */
-interface GradedEntry {
-  questionId: string;
-  isCorrect: boolean;
-  correctAnswer: string;
-  explanation: string | null;
 }
 
 interface SubmitAnswerResult {
@@ -118,13 +99,6 @@ interface SubmitAnswerResult {
 interface SubmitAnswerVars {
   questionId: string;
   selectedAnswer: string;
-}
-
-interface GradeAnswersResult {
-  gradeAnswers: GradedEntry[] | null;
-}
-interface GradeAnswersVars {
-  answers: { questionId: string; selectedAnswer: string }[];
 }
 
 type Difficulty = "EASY" | "MEDIUM" | "HARD";
@@ -588,67 +562,11 @@ export default function QuizPage() {
             />
           )}
 
-          {/*
-            The review. A list of Correct/Missed is a scoreboard; showing what
-            the answer was, what was chosen instead, and why, is the only part
-            of a run that teaches anything.
-          */}
-          <div className="flex flex-col gap-2 p-5">
-            {questions.map((question, i) => {
-              const entry = quizScore?.breakdown.find(
-                (b) => b.questionId === question.id,
-              );
-              const answered = entry !== undefined;
-              const ok = entry?.isCorrect ?? false;
-              const chosen = userAnswers[question.id];
-              return (
-                <div
-                  key={question.id}
-                  className={`border border-line-hairline border-l-2 bg-ink-700 px-4 py-3 ${
-                    !answered
-                      ? "border-l-line-strong"
-                      : ok
-                        ? "border-l-go"
-                        : "border-l-abort"
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="font-mono text-3xs tracking-mono text-mute-500">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex-1 text-sm text-mute-400">
-                      {question.questionText}
-                    </span>
-                    <Status tone={!answered ? "neutral" : ok ? "go" : "abort"}>
-                      {!answered ? "Skipped" : ok ? "Correct" : "Missed"}
-                    </Status>
-                  </div>
-
-                  {/* Only where there is something to learn: a correct answer
-                      needs no correction, and repeating it is noise. */}
-                  {answered && !ok && (
-                    <div className="mt-3 flex flex-col gap-1 border-t border-line-hairline pt-3 pl-9">
-                      {chosen && (
-                        <div className="text-sm text-mute-500">
-                          <span className="label-mono text-abort">Chose</span>{" "}
-                          {chosen}
-                        </div>
-                      )}
-                      <div className="text-sm text-bone-100">
-                        <span className="label-mono text-go">Answer</span>{" "}
-                        {entry.correctAnswer}
-                      </div>
-                      {entry.explanation && (
-                        <p className="m-0 mt-1 max-w-[68ch] text-sm leading-normal text-mute-400">
-                          {entry.explanation}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <RunReview
+            questions={questions}
+            breakdown={quizScore?.breakdown ?? []}
+            chosen={userAnswers}
+          />
 
           {/*
             The wall, placed here rather than at the door. A visitor who has

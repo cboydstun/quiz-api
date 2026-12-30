@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useApolloClient, useQuery } from "@apollo/client/react";
+import { clearExam } from "@/lib/exam-session";
 import { clearAllPendingRuns } from "@/lib/pending-run";
 import type { User } from "@/types";
 
@@ -93,6 +94,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       localStorage.removeItem("token");
       // One that failed to save belongs to whoever is leaving.
       clearAllPendingRuns();
+      clearExam();
     }
     setToken(null);
     setUser(null);

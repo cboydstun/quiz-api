@@ -144,6 +144,30 @@ export const typeDefs = /* GraphQL */ `
   }
 
   """
+  A question in a practice exam. No prompt or hint: the real test has neither,
+  and most prompts recite the rule being asked about.
+  """
+  type ExamQuestion {
+    id: ID!
+    questionText: String!
+    answers: [String!]!
+    points: Int!
+    "The FAA content area it counts towards."
+    area: String!
+  }
+
+  type PracticeExam {
+    minutes: Int!
+    passPercent: Int!
+    """
+    How many questions stand in for an area the bank could not fill. 0 when the
+    mix matches the FAA's published one.
+    """
+    standIns: Int!
+    questions: [ExamQuestion!]!
+  }
+
+  """
   A question published as reference content on /practice/[domain]. Carries the
   answer and the explanation because the whole purpose is to be readable — and
   indexable — without an account. Separate from RunQuestion so that serving a
@@ -375,6 +399,11 @@ export const typeDefs = /* GraphQL */ `
     sees the same items. limit is clamped to 1-200.
     """
     sampleQuestions(limit: Int, domain: String): [RunQuestion!]!
+    """
+    A full-length exam in the FAA's published mix, without the answer key.
+    Public, like sampleQuestions. Grade it with gradeAnswers.
+    """
+    practiceExam: PracticeExam!
     """
     Questions published as study content for one domain, with answers and
     explanations. Public and stable in order — these back server-rendered pages

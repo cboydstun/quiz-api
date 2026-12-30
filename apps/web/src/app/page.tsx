@@ -102,6 +102,12 @@ export default async function Home() {
               Begin Evaluation
             </Link>
             <Link
+              href="/exam"
+              className={buttonClass({ variant: "outline", size: "lg" })}
+            >
+              Full Practice Exam
+            </Link>
+            <Link
               href="/practice"
               className={buttonClass({ variant: "outline", size: "lg" })}
             >

@@ -24,6 +24,7 @@ const CARDS: [string, ShareCard][] = [
       domainSlug: "weather-sources",
     },
   ],
+  ["exam-48-60", { kind: "exam", correct: 48, total: 60 }],
   [
     "trail-2026-12-29-6-8-11-16-down",
     {
@@ -50,7 +51,9 @@ describe("share links", () => {
 
   it.each([
     ["nothing", ""],
-    ["an unknown kind", "exam-8-10"],
+    ["an unknown kind", "flight-8-10"],
+    ["an exam past its length", "exam-60-61"],
+    ["an exam with more correct than asked", "exam-11-10"],
     ["more correct than asked", "quiz-11-10-hard"],
     ["an empty run", "quiz-0-0-hard"],
     ["a run past the ceiling", "quiz-1-201-hard"],

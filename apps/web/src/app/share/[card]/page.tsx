@@ -41,6 +41,7 @@ export async function generateMetadata({
 
 const LABEL = {
   quiz: "Run Complete",
+  exam: "Practice Exam",
   trail: "The Trail",
   record: "Operator Record",
 } as const;
@@ -51,11 +52,14 @@ export default async function SharePage({ params }: ShareProps) {
 
   const { card, domain } = share;
   const onTrail = card.kind === "trail";
+  const onExam = card.kind === "exam";
   const href = onTrail
     ? "/trail"
-    : domain
-      ? `/quiz?domain=${encodeURIComponent(domain)}`
-      : "/quiz";
+    : onExam
+      ? "/exam"
+      : domain
+        ? `/quiz?domain=${encodeURIComponent(domain)}`
+        : "/quiz";
 
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
@@ -90,7 +94,11 @@ export default async function SharePage({ params }: ShareProps) {
             href={href}
             className={buttonClass({ variant: "signal", size: "md" })}
           >
-            {onTrail ? "Fly Today's Trail" : "Take a Run"}
+            {onTrail
+              ? "Fly Today's Trail"
+              : onExam
+                ? "Take the Exam"
+                : "Take a Run"}
           </Link>
         </div>
       </Panel>

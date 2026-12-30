@@ -12,6 +12,7 @@ export const alt = `A Part 107 practice result on ${SITE_NAME}`;
 
 const KICKER = {
   quiz: "Run Complete",
+  exam: "Practice Exam",
   trail: "The Trail",
   record: "Operator Record",
 } as const;
