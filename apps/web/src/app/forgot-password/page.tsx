@@ -5,6 +5,7 @@ import Link from "next/link";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { Alert, Button, Panel, TextField } from "@/components/ds";
+import { useHydrated } from "@/lib/use-hydrated";
 import { messageFrom } from "@/lib/errors";
 
 const REQUEST_PASSWORD_RESET: TypedDocumentNode<
@@ -20,14 +21,15 @@ const REQUEST_PASSWORD_RESET: TypedDocumentNode<
 `;
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
+  const hydrated = useHydrated();
   const [sent, setSent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [request, { loading }] = useMutation(REQUEST_PASSWORD_RESET);
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+    const email = String(new FormData(event.currentTarget).get("email") ?? "");
     try {
       const result = await request({ variables: { email } });
       const reply = result.data?.requestPasswordReset;
@@ -55,7 +57,7 @@ export default function ForgotPasswordPage() {
               {sent} The link works for 30 minutes.
             </Alert>
           ) : (
-            <form onSubmit={handleSubmit}>
+            <form method="post" onSubmit={handleSubmit}>
               <p className="m-0 mb-6 text-sm leading-normal text-mute-400">
                 Enter the email address on your account to get a link that sets
                 a new password.
@@ -67,15 +69,13 @@ export default function ForgotPasswordPage() {
                 type="email"
                 autoComplete="email"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
               />
               <Button
                 type="submit"
                 variant="signal"
                 size="md"
                 fullWidth
-                disabled={loading}
+                disabled={loading || !hydrated}
               >
                 {loading ? "Sending" : "Send Link"}
               </Button>

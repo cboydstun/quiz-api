@@ -326,6 +326,11 @@ briefly false with `user === null` — always gate on `loading`. `error` with no
 user means the request failed, not that nobody is signed in: show
 `AccountUnavailable`, do not redirect.
 
+A form that is in the served HTML can be sent before the page's code runs, and the
+browser then puts its fields, a password included, in the address. So public forms
+say `method="post"`, keep submit disabled until `useHydrated()`, and read their
+fields from the form: controlled inputs wipe what was typed while loading.
+
 There is no middleware and no guard component: **each protected page guards
 itself** with an effect that pushes to `/login` when `!loading && !user && !error`.
 Replicate that on new protected pages.
