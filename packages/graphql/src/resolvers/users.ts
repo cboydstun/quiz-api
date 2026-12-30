@@ -17,8 +17,11 @@ import { advanceStreak } from "../streak";
 
 const MIN_USERNAME_LENGTH = 3;
 const MIN_PASSWORD_LENGTH = 8;
-/** One page of the user list. The management table asks for far fewer. */
-const MAX_USER_PAGE = 200;
+/**
+ * One page of the user list. Control asks for no particular number and shows
+ * what it gets, so this has to stay above the number of accounts.
+ */
+const MAX_USER_PAGE = 2000;
 
 export const userResolvers: Resolvers = {
   Query: {
