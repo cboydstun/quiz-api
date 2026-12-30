@@ -1,9 +1,10 @@
 import { MAX_RUN_SIZE } from "../run-size";
 import { randomUUID } from "node:crypto";
-import { asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { asc, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
 import { questions, userResponses, users, type Database } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
 import {
+  claimedUserId,
   requireAuth,
   requireRole,
   requireWithinRateLimit,
@@ -64,6 +65,26 @@ function latestResponses(db: Database, userId: string) {
     .where(eq(userResponses.userId, userId))
     .orderBy(userResponses.questionId, desc(userResponses.createdAt))
     .as("latest");
+}
+
+/**
+ * The order questions are dealt in. At random for a visitor; for somebody with
+ * a history, those they have never seen, then those seen longest ago.
+ *
+ * By the day, so that the questions of one run are shuffled among themselves. A
+ * flash card counts: it showed the answer.
+ */
+function dealOrder(userId: string | null): SQL[] {
+  if (!userId) return [sql`random()`];
+  return [
+    sql`(
+      select date_trunc('day', max(seen.created_at))
+      from user_responses seen
+      where seen.question_id = ${questions}.id
+        and seen.user_id = ${userId}::uuid
+    ) asc nulls first`,
+    sql`random()`,
+  ];
 }
 
 /** Questions with their answers, in a stable order. Never the author. */
@@ -156,7 +177,7 @@ export const questionResolvers: Resolvers = {
         })
         .from(questions)
         .where(domain ? eq(questions.domain, domain) : undefined)
-        .orderBy(sql`random()`)
+        .orderBy(...dealOrder(claimedUserId(context)))
         .limit(size);
 
       const run = randomUUID();
@@ -214,7 +235,7 @@ export const questionResolvers: Resolvers = {
         .select({ id: questions.id, domain: questions.domain })
         .from(questions)
         .where(isNotNull(questions.domain))
-        .orderBy(sql`random()`);
+        .orderBy(...dealOrder(claimedUserId(context)));
       const { drawn, standIns } = drawExam(pool);
 
       const rows = drawn.length

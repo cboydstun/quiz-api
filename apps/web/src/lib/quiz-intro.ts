@@ -8,7 +8,7 @@ import type { Message } from "./i18n/translate";
 export const QUIZ_INTRO = {
   kicker: "Run Configuration",
   title: "Part 107 practice test",
-  body: "Questions drawn at random from the full bank, graded at the end, with every answer explained. No account needed.",
+  body: "Questions drawn from the full bank, graded at the end, with every answer explained. No account needed. If you are signed in, the ones you have not seen come first.",
 } as const satisfies Record<string, Message>;
 
 /** The same for /flash-cards. */
