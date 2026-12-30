@@ -14,7 +14,14 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/management", "/profile", "/v1/graphql", "/login"],
+      disallow: [
+        "/management",
+        "/profile",
+        "/es/profile",
+        "/v1/graphql",
+        "/login",
+        "/es/login",
+      ],
     },
     sitemap: `${siteOrigin()}/sitemap.xml`,
   };

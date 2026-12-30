@@ -4,11 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  CombinedGraphQLErrors,
-  gql,
-  type TypedDocumentNode,
-} from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -19,8 +15,9 @@ import {
   Spinner,
   TextField,
 } from "@/components/ds";
-import { messageFrom } from "@/lib/errors";
-import { returnPath } from "@/lib/i18n/locale";
+import { localeOf, returnPath } from "@/lib/i18n/locale";
+import type { Message } from "@/lib/i18n/translate";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { trackEvent } from "@/lib/analytics";
 import type { Role, User } from "@/types";
 
@@ -95,7 +92,7 @@ interface AuthenticateWithGoogleVars {
   code: string;
 }
 
-const GENERIC_AUTH_ERROR =
+const GENERIC_AUTH_ERROR: Message =
   "Login failed. Please check your credentials and try again.";
 
 export default function LoginPage() {
@@ -103,6 +100,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
+  const { t, path, errorText } = useLocale();
   const { user, loading: authLoading, login: authLogin } = useAuth();
 
   const { data: reset } = useQuery(PASSWORD_RESET_AVAILABLE);
@@ -126,10 +124,10 @@ export default function LoginPage() {
           router.push(returnPath("/quiz"));
           break;
         default:
-          setError("Invalid user role");
+          setError(t("Invalid user role"));
       }
     },
-    [router],
+    [router, t],
   );
 
   const handleAuthenticationSuccess = useCallback(
@@ -145,21 +143,25 @@ export default function LoginPage() {
         const { data } = await authenticateWithGoogle({ variables: { code } });
         const payload = data?.authenticateWithGoogle;
         if (!payload) {
-          setError("Google authentication failed. Please try again.");
+          setError(t("Google authentication failed. Please try again."));
           return;
         }
         await authLogin(payload.token);
         trackEvent("login", { method: "google" });
         handleAuthenticationSuccess(payload);
       } catch (err: unknown) {
-        let errorMessage = "Google authentication failed. Please try again.";
-        if (CombinedGraphQLErrors.is(err) && err.errors.length > 0) {
-          errorMessage = err.errors[0].message;
-        }
-        setError(errorMessage);
+        setError(
+          errorText(err, "Google authentication failed. Please try again."),
+        );
       }
     },
-    [authenticateWithGoogle, authLogin, handleAuthenticationSuccess],
+    [
+      authenticateWithGoogle,
+      authLogin,
+      handleAuthenticationSuccess,
+      errorText,
+      t,
+    ],
   );
 
   useEffect(() => {
@@ -172,15 +174,22 @@ export default function LoginPage() {
     const code = new URLSearchParams(window.location.search).get("code");
     if (!code || exchangedCodeRef.current === code) return;
     exchangedCodeRef.current = code;
+    // Google only knows the English address. Hand the code to this tab's own
+    // language, which exchanges it.
+    const own = returnPath("/login");
+    if (localeOf(own) !== localeOf(window.location.pathname)) {
+      router.replace(own + window.location.search);
+      return;
+    }
     handleGoogleAuthentication(code);
-  }, [handleGoogleAuthentication]);
+  }, [handleGoogleAuthentication, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
     if (!email || !password) {
-      setError("Please enter both email and password.");
+      setError(t("Please enter both email and password."));
       return;
     }
 
@@ -192,14 +201,14 @@ export default function LoginPage() {
         // message on `result.error` rather than throwing into the catch.
         // Wrong credentials deliberately stay generic, but a validation
         // failure should say what it was.
-        setError(messageFrom(result.error, GENERIC_AUTH_ERROR));
+        setError(errorText(result.error, GENERIC_AUTH_ERROR));
         return;
       }
       await authLogin(payload.token);
       trackEvent("login", { method: "password" });
       handleAuthenticationSuccess(payload);
     } catch (err: unknown) {
-      setError(messageFrom(err, "An error occurred. Please try again."));
+      setError(errorText(err, "An error occurred. Please try again."));
       console.error(err);
     }
   };
@@ -209,18 +218,18 @@ export default function LoginPage() {
       const { data } = await getGoogleAuthUrl();
       const url = data?.getGoogleAuthUrl?.url;
       if (!url) {
-        setError("Failed to initiate Google Sign-In. Please try again.");
+        setError(t("Failed to initiate Google Sign-In. Please try again."));
         return;
       }
       window.location.href = url;
     } catch (err: unknown) {
-      setError("Failed to initiate Google Sign-In. Please try again.");
+      setError(t("Failed to initiate Google Sign-In. Please try again."));
       console.error(err);
     }
   };
 
   if (authLoading) {
-    return <Spinner label="Authenticating" />;
+    return <Spinner label={t("Loading account")} />;
   }
 
   if (user) {
@@ -230,9 +239,9 @@ export default function LoginPage() {
   return (
     <div className="flex justify-center px-4 py-16 sm:px-8 sm:py-24">
       <div className="w-full max-w-form">
-        <Panel label="Authenticate" tag="///" padding="lg">
+        <Panel label={t("Authenticate")} tag="///" padding="lg">
           <h1 className="m-0 mb-6 text-xl font-medium tracking-tight text-bone-100">
-            Sign in to continue
+            {t("Sign in to continue")}
           </h1>
 
           {error && (
@@ -245,22 +254,22 @@ export default function LoginPage() {
             <TextField
               id="email-address"
               name="email"
-              label="Email"
+              label={t("Email")}
               type="email"
               autoComplete="email"
               required
-              placeholder="Email address"
+              placeholder={t("Email address")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
             <TextField
               id="password"
               name="password"
-              label="Password"
+              label={t("Password")}
               type="password"
               autoComplete="current-password"
               required
-              placeholder="Password"
+              placeholder={t("Password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -269,26 +278,28 @@ export default function LoginPage() {
               <Checkbox
                 id="remember-me"
                 name="remember-me"
-                label="Remember this device"
+                label={t("Remember this device")}
               />
               {reset?.passwordResetAvailable && (
                 <Link
                   href="/forgot-password"
                   className="text-sm text-mute-400 underline underline-offset-4 transition-fast hover:text-signal"
                 >
-                  Forgot password?
+                  {t("Forgot password?")}
                 </Link>
               )}
             </div>
 
             <Button type="submit" variant="signal" size="md" fullWidth>
-              Sign In
+              {t("Sign In")}
             </Button>
           </form>
 
           <div className="my-6 flex items-center gap-4">
             <div className="h-px flex-1 bg-line-hairline" />
-            <span className="label-mono text-mute-500">Or continue with</span>
+            <span className="label-mono text-mute-500">
+              {t("Or continue with")}
+            </span>
             <div className="h-px flex-1 bg-line-hairline" />
           </div>
 
@@ -306,20 +317,21 @@ export default function LoginPage() {
               />
             }
           >
-            Sign in with Google
+            {t("Sign in with Google")}
           </Button>
           <p className="mt-4 mb-0 text-xs leading-normal text-mute-500">
-            Using Google with an existing account replaces its password. From
-            then on, sign in with Google.
+            {t(
+              "Using Google with an existing account replaces its password. From then on, sign in with Google.",
+            )}
           </p>
         </Panel>
 
         <div className="mt-4 text-center">
           <Link
-            href="/register"
+            href={path("/register")}
             className="label-mono text-mute-500 transition-fast hover:text-signal"
           >
-            Create a free account
+            {t("Create a free account")}
           </Link>
         </div>
       </div>

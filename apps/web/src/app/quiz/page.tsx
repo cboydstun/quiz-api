@@ -348,7 +348,7 @@ function QuizRun() {
         text={t("Sign in to review the questions you have missed.")}
       >
         <Link
-          href="/login"
+          href={path("/login")}
           className={buttonClass({ variant: "signal", size: "md" })}
         >
           {t("Sign In")}
@@ -665,13 +665,13 @@ function QuizRun() {
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
-                  href="/register"
+                  href={path("/register")}
                   className={buttonClass({ variant: "signal", size: "md" })}
                 >
                   {t("Create Free Account")}
                 </Link>
                 <Link
-                  href="/login"
+                  href={path("/login")}
                   className={buttonClass({ variant: "outline", size: "md" })}
                 >
                   {t("Sign In")}
@@ -695,7 +695,7 @@ function QuizRun() {
             </Button>
             {currentUser && (
               <Link
-                href="/profile"
+                href={path("/profile")}
                 className={buttonClass({ variant: "ghost", size: "md" })}
               >
                 {t("View Record")}

@@ -29,7 +29,7 @@ describe("addresses", () => {
     ["/practice/regulations", "/es/practice/regulations"],
     // Not translated, so the link leads to the English page.
     ["/trail", "/trail"],
-    ["/login", "/login"],
+    ["/login", "/es/login"],
   ])("%s is %s in Spanish", (href, spanish) => {
     expect(localePath(href, "es")).toBe(spanish);
     expect(localePath(href, "en")).toBe(href);

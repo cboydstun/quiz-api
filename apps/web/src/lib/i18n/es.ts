@@ -311,4 +311,80 @@ export const ES = {
   "Reading the answers is the easy half. A run draws questions at random and holds you to a clock, which is the part the real test measures.":
     "Leer las respuestas es la parte fácil. Una práctica elige preguntas al azar y le pone un límite de tiempo, como el examen real.",
   "Start a run on {domain}": "Empezar práctica de {domain}",
+  // Signing in, creating an account, the record
+  "Loading account": "Cargando cuenta",
+  Authenticate: "Acceso",
+  "Sign in to continue": "Inicie sesión para continuar",
+  Email: "Correo electrónico",
+  "Email address": "Correo electrónico",
+  Password: "Contraseña",
+  "Remember this device": "Recordar este dispositivo",
+  "Forgot password?": "¿Olvidó su contraseña?",
+  "Or continue with": "O continúe con",
+  "Sign in with Google": "Entrar con Google",
+  "Using Google with an existing account replaces its password. From then on, sign in with Google.":
+    "Si usa Google con una cuenta que ya existe, reemplaza su contraseña. Desde entonces, entre con Google.",
+  "Create a free account": "Crear una cuenta gratis",
+  "Login failed. Please check your credentials and try again.":
+    "No se pudo iniciar sesión. Revise su correo y contraseña e inténtelo de nuevo.",
+  "Please enter both email and password.":
+    "Escriba su correo electrónico y su contraseña.",
+  "Google authentication failed. Please try again.":
+    "No se pudo entrar con Google. Inténtelo de nuevo.",
+  "Failed to initiate Google Sign-In. Please try again.":
+    "No se pudo abrir Google. Inténtelo de nuevo.",
+  "An error occurred. Please try again.":
+    "Ocurrió un error. Inténtelo de nuevo.",
+  "Invalid user role": "Rol de usuario no válido",
+  "Create an operator account": "Cree su cuenta de operador",
+  Callsign: "Indicativo",
+  Username: "Nombre de usuario",
+  "Minimum 8 characters": "8 caracteres como mínimo",
+  "Sign up with Google": "Crear cuenta con Google",
+  "Already have an account": "Ya tengo una cuenta",
+  "Registration failed. Please try again.":
+    "No se pudo crear la cuenta. Inténtelo de nuevo.",
+  "Loading record": "Cargando historial",
+  "Operator Record": "Historial del operador",
+  Operator: "Operador",
+  PARTIAL: "PARCIAL",
+  "Part of this record could not be loaded. Try again shortly.":
+    "No se pudo cargar una parte de este historial. Inténtelo en un momento.",
+  Lifetime: "Total",
+  Answered: "Respondidas",
+  Streak: "Racha",
+  days: "días",
+  "Accuracy by Domain": "Precisión por tema",
+  "No answers yet. Finish a run and your accuracy in each topic appears here.":
+    "Aún no hay respuestas. Termine una práctica y aquí verá su precisión en cada tema.",
+  Badges: "Insignias",
+  "Review {n} Mistake": "Repasar {n} error",
+  "Review {n} Mistakes": "Repasar {n} errores",
+  Account: "Cuenta",
+  "New Username": "Nuevo nombre de usuario",
+  "Update Username": "Cambiar nombre",
+  "Username updated successfully: {name}": "Nombre de usuario cambiado: {name}",
+  "Failed to update username": "No se pudo cambiar el nombre de usuario",
+  "Current Password": "Contraseña actual",
+  "New Password": "Nueva contraseña",
+  "Confirm New Password": "Confirme la nueva contraseña",
+  "Update Password": "Cambiar contraseña",
+  "New passwords do not match": "Las contraseñas nuevas no coinciden",
+  "Failed to update password": "No se pudo cambiar la contraseña",
+  Role: "Rol",
+  Created: "Creada",
+  "Last Login": "Último acceso",
+  "N/A": "Sin datos",
+
+  // What the server answers, word for word
+  "Username or email already exists":
+    "Ese nombre de usuario o correo electrónico ya está en uso",
+  "Username is already taken": "Ese nombre de usuario ya está en uso",
+  "Enter a valid email address": "Escriba un correo electrónico válido",
+  "Current password is incorrect": "La contraseña actual no es correcta",
+  "Password updated successfully": "Contraseña cambiada",
+  "Username must be at least 3 characters long":
+    "El nombre de usuario debe tener al menos 3 caracteres",
+  "Password must be at least 8 characters long":
+    "La contraseña debe tener al menos 8 caracteres",
 } as const satisfies Record<string, string>;
