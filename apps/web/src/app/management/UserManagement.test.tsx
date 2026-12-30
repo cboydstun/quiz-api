@@ -42,6 +42,16 @@ const admin = users[1];
 const superAdmin = users[2];
 
 describe("UserManagement visibility", () => {
+  it("finds people by username or email", async () => {
+    renderTable(superAdmin);
+    const find = screen.getByLabelText("Search operators");
+    await userEvent.type(find, " ZAR");
+    expect(usernameColumn()).toEqual(["zara"]);
+    await userEvent.clear(find);
+    await userEvent.type(find, users[0]!.email);
+    expect(usernameColumn()).toEqual([users[0]!.username]);
+  });
+
   it("hides SUPER_ADMIN rows from a plain ADMIN", () => {
     renderTable(admin);
     expect(usernameColumn()).toEqual(["amelia", "milo", "zara"]);
