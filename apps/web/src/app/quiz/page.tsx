@@ -19,6 +19,8 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Offers } from "@/components/Offers";
 import { RunReview } from "@/components/RunReview";
+import { PageIntro } from "@/components/PageIntro";
+import { QUIZ_INTRO } from "@/lib/quiz-intro";
 import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { setRunActive } from "@/lib/active-run";
@@ -162,6 +164,7 @@ function QuizRun() {
     skip: !missedOnly || !currentUser,
   });
   const feed = missedOnly ? missed : sample;
+  const waiting = userLoading || feed.loading || !ready;
   const served = missedOnly
     ? missed.data?.missedQuestions
     : sample.data?.sampleQuestions;
@@ -302,7 +305,7 @@ function QuizRun() {
   const isTimedRound =
     difficulty !== null && SECONDS_PER_QUESTION[difficulty] !== null;
   useEffect(() => {
-    if (!isTimedRound || quizSubmitted) return;
+    if (!isTimedRound || quizSubmitted || waiting) return;
 
     const timer = setInterval(() => {
       setTimeRemaining((prevTime) =>
@@ -311,7 +314,7 @@ function QuizRun() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isTimedRound, currentQuestionIndex, quizSubmitted]);
+  }, [isTimedRound, currentQuestionIndex, quizSubmitted, waiting]);
 
   // Time up: advance regardless of whether the question was answered. The ref
   // latch keeps a single zero-crossing from advancing more than once.
@@ -326,7 +329,8 @@ function QuizRun() {
     advanceQuestion();
   }, [timeRemaining, quizSubmitted, advanceQuestion]);
 
-  if (userLoading || feed.loading || !ready)
+  // Choosing a run needs none of it, so the choice is not kept waiting.
+  if (waiting && (missedOnly || difficulty))
     return <Spinner label={t("Loading bank")} />;
 
   if (missedOnly && !currentUser)
@@ -343,7 +347,7 @@ function QuizRun() {
       </MissedNotice>
     );
 
-  if (feed.error)
+  if (feed.error && !waiting)
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
         <Alert tone="abort">
@@ -370,7 +374,7 @@ function QuizRun() {
 
   // An empty bank used to render `null`: a blank white page with no
   // explanation, on the app's main route.
-  if (questions.length === 0)
+  if (questions.length === 0 && !waiting)
     return (
       <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
         <Alert tone="caution" kicker={t("EMPTY")}>
@@ -502,12 +506,13 @@ function QuizRun() {
 
   const renderRunConfiguration = () => (
     <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
-      <Label tag="///" className="mb-6">
-        {t("Run Configuration")}
-      </Label>
-      <h1 className="m-0 mb-10 text-2xl font-medium tracking-tight text-bone-100">
-        {t(missedOnly ? "Review your mistakes" : "Configure evaluation run")}
-      </h1>
+      <PageIntro
+        {...QUIZ_INTRO}
+        {...(missedOnly && {
+          title: "Review your mistakes",
+          body: "The questions you got wrong the last time you answered them.",
+        })}
+      />
 
       <Panel
         label={t("Item Count")}

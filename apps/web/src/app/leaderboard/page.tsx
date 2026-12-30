@@ -13,8 +13,8 @@ import {
   Label,
   Panel,
   Readout,
-  Spinner,
 } from "@/components/ds";
+import { PageIntro } from "@/components/PageIntro";
 
 const GET_LEADERBOARD: TypedDocumentNode<
   GetLeaderboardResult,
@@ -116,7 +116,14 @@ export default function LeaderboardPage() {
   // threw away the reader's scroll position and keyboard focus.
   const board = (data ?? (loading ? previousData : undefined))?.getLeaderboard;
 
-  if (loading && !board) return <Spinner label={t("Loading standings")} />;
+  if (loading && !board)
+    return (
+      <PageIntro
+        kicker="Standings"
+        title="Leaderboard"
+        loading="Loading standings"
+      />
+    );
 
   if (error) {
     return (
