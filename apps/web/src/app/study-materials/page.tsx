@@ -1,8 +1,46 @@
-import { buttonClass, Label, Panel } from "@/components/ds";
+import Link from "next/link";
+import {
+  EXAM_AREAS,
+  EXAM_ITEMS,
+  EXAM_MINUTES,
+  EXAM_PASS_PERCENT,
+} from "@quiz/graphql";
+import { buttonClass, Label, Panel, Readout } from "@/components/ds";
 import { Offers } from "@/components/Offers";
 
 const PDF_URL =
   "https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/remote_pilot_study_guide.pdf";
+
+/**
+ * What the 2016 guide is missing. Checked against the FAA's site on
+ * December 30, 2026; the testing advisory is reissued every month or two, so
+ * the link goes to the page that lists the latest.
+ */
+const CURRENT_DOCUMENTS = [
+  {
+    title: "14 CFR part 107",
+    href: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-107",
+    detail:
+      "The rules themselves: operating limits, waivers and airspace authorization. When anything else disagrees with it, this is right.",
+  },
+  {
+    title: "AC 107-2A, Small Unmanned Aircraft System",
+    href: "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
+    detail:
+      "The FAA's own explanation of part 107, from February 2021. Covers operations over people, night operations and Remote ID.",
+  },
+  {
+    title: "FAA-S-ACS-10B, Remote Pilot Airman Certification Standards",
+    href: "https://www.faa.gov/training_testing/testing/acs/uas_acs.pdf",
+    detail:
+      "Every knowledge area the test can ask about, each with its code. The codes on your test report point back to it. Its percentage table is older than the topic mix above.",
+  },
+  {
+    title: "Airman Testing Community Advisories",
+    href: "https://www.faa.gov/training_testing/testing",
+    detail: "Where the FAA announces changes to the test.",
+  },
+];
 
 // The twelve airman-certification topics, grouped the way the study guide
 // itself is organised. These are reference copy, not data — the question
@@ -33,7 +71,7 @@ const SECTIONS = [
     items: [
       "Aviation weather sources",
       "Effects of weather on small unmanned aircraft performance",
-      "Loading and centre of gravity",
+      "Loading and center of gravity",
       "Determining aircraft performance",
     ],
   },
@@ -61,9 +99,9 @@ export default function StudyMaterialsPage() {
         FAA remote pilot study guide
       </h1>
       <p className="m-0 mb-8 max-w-[64ch] text-sm leading-normal text-mute-500">
-        Published by the Federal Aviation Administration. This is the primary
-        source document for the airman knowledge test; the question bank is
-        mapped to its sections.
+        Published by the Federal Aviation Administration in 2016. It is still
+        the place to start, but it predates the current rules on night flight,
+        flying over people and Remote ID. The documents below cover those.
       </p>
 
       <div className="mb-10 flex flex-wrap gap-2">
@@ -85,6 +123,84 @@ export default function StudyMaterialsPage() {
         </a>
       </div>
 
+      <section aria-labelledby="test-format" className="mb-10">
+        <h2
+          id="test-format"
+          className="m-0 mb-4 text-lg font-medium tracking-tight text-bone-100"
+        >
+          What the test looks like
+        </h2>
+        <div className="grid grid-cols-1 gap-px border border-line-hairline bg-line-hairline sm:grid-cols-3">
+          <div className="bg-ink-800">
+            <Readout label="Questions" value={EXAM_ITEMS} />
+          </div>
+          <div className="bg-ink-800">
+            <Readout label="Minutes" value={EXAM_MINUTES} />
+          </div>
+          <div className="bg-ink-800">
+            <Readout label="To Pass" value={EXAM_PASS_PERCENT} unit="%" />
+          </div>
+        </div>
+        <ul className="m-0 list-none border border-t-0 border-line-hairline bg-ink-800 p-4">
+          {EXAM_AREAS.map((area) => (
+            <li
+              key={area.name}
+              className="flex justify-between gap-4 py-1.5 text-sm text-mute-400"
+            >
+              <span>{area.name}</span>
+              <span className="font-mono text-bone-100">{area.items}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 mb-4 max-w-[64ch] text-sm leading-normal text-mute-500">
+          The question counts per topic follow the percentages in the FAA test
+          provider&apos;s bulletin of September 29, 2025. The real test also has
+          5 questions that do not count.
+        </p>
+        <p className="mt-0 mb-4 max-w-[64ch] text-sm leading-normal text-mute-500">
+          Since October 26, 2026 it also has questions with a chart image on
+          screen that is not in the printed testing supplement. The images come
+          from current FAA VFR charts, and the FAA does not publish them in
+          advance, so practice reading whole sectional charts rather than the
+          supplement&apos;s figures. The practice exam here has no images.
+        </p>
+        <Link
+          href="/exam"
+          className={buttonClass({ variant: "outline", size: "md" })}
+        >
+          Take a Practice Exam
+        </Link>
+      </section>
+
+      <section aria-labelledby="current-rules" className="mb-10">
+        <h2
+          id="current-rules"
+          className="m-0 mb-4 text-lg font-medium tracking-tight text-bone-100"
+        >
+          Read these with the guide
+        </h2>
+        <ul className="m-0 grid list-none gap-px border border-line-hairline bg-line-hairline p-0">
+          {CURRENT_DOCUMENTS.map((doc) => (
+            <li key={doc.href} className="bg-ink-800 p-5">
+              <a
+                href={doc.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-medium text-bone-100 underline transition-fast hover:text-signal"
+              >
+                {doc.title}
+              </a>
+              <p className="mt-2 mb-0 max-w-[64ch] text-sm leading-normal text-mute-500">
+                {doc.detail}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <h2 className="m-0 mb-4 text-lg font-medium tracking-tight text-bone-100">
+        What the 2016 guide covers
+      </h2>
       <div className="mb-8 grid gap-px border border-line-hairline bg-line-hairline md:grid-cols-2">
         {SECTIONS.map((section) => (
           <div key={section.code} className="bg-ink-800 p-5">

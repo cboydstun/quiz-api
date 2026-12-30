@@ -60,7 +60,7 @@ export function AdminSidebar({
   canManageUsers = false,
 }: AdminSidebarProps) {
   return (
-    <div className="min-h-full w-[264px] shrink-0 border-r border-line-hairline bg-ink-800 font-display">
+    <div className="w-full shrink-0 border-line-hairline lg:min-h-full lg:w-[264px] lg:border-r bg-ink-800 font-display">
       <div className="border-b border-line-hairline p-5">
         <div className="mb-3 label-mono text-mute-500">Control</div>
         <div className="mb-3 text-lg font-medium tracking-tight text-bone-100">

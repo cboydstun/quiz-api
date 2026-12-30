@@ -488,13 +488,13 @@ const ManagementPage: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen border-t border-line-hairline">
+    <div className="flex min-h-screen flex-col lg:flex-row border-t border-line-hairline">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} user={user} />
       {/*
         Offset matches Sidebar's fixed 264px rail exactly. It used to be
         ml-64 (256px), which left an 8px sliver of content under the rail.
       */}
-      <div className="min-w-0 grow px-8 py-10 lg:ml-[264px]">
+      <div className="min-w-0 grow px-4 py-10 sm:px-8 lg:ml-[264px]">
         <Label tag="///" className="mb-6">
           Control
         </Label>

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { useEffect } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { gql } from "@apollo/client";
@@ -36,6 +37,29 @@ const meMock: MockedResponse = {
     },
   },
 };
+
+/** What every protected page does: leave when nobody is signed in. */
+function Guard({ onAnonymous }: { onAnonymous: () => void }) {
+  const { user, loading } = useAuth();
+  useEffect(() => {
+    if (!loading && !user) onAnonymous();
+  }, [loading, user, onAnonymous]);
+  return <span>{user?.username}</span>;
+}
+
+it("never tells a page nobody is signed in while a session is loading", async () => {
+  localStorage.setItem("token", "stored");
+  const onAnonymous = vi.fn();
+  render(
+    <MockedProvider mocks={[meMock]}>
+      <AuthProvider>
+        <Guard onAnonymous={onAnonymous} />
+      </AuthProvider>
+    </MockedProvider>,
+  );
+  await screen.findByText("amelia");
+  expect(onAnonymous).not.toHaveBeenCalled();
+});
 
 function Probe() {
   const { user, loading, logout } = useAuth();

@@ -5,7 +5,7 @@ import { Label, Rule } from "@/components/ds";
  * The other footer link that has always 404'd.
  *
  * The disclaimer in section 01 is the part that matters: this is a study tool
- * built around a question bank mapped to the airman certification standards,
+ * built around a question bank written from FAA publications,
  * not an FAA product, and nothing here is an authorisation to fly.
  */
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ const SECTIONS = [
     title: "What this is, and what it is not",
     body: [
       "Drone Pilot Quiz is an independent study tool for the FAA Part 107 remote pilot knowledge test. It is not affiliated with, endorsed by, or operated by the Federal Aviation Administration.",
-      "The question bank is written against the airman certification standards and the FAA's own study guide. It is not the exam, it is not a copy of the exam, and a good score here is not a pass, a certificate, or an authorisation to fly anything.",
+      "The questions are written from the FAA's own study guide, 14 CFR Part 107 and other FAA publications. It is not the exam, it is not a copy of the exam, and a good score here is not a pass, a certificate, or an authorization to fly anything.",
       "Regulations change. Always confirm anything operationally important against the current text of 14 CFR Part 107 and current FAA guidance before you rely on it.",
     ],
   },
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
       </h1>
       <p className="m-0 mb-10 max-w-[68ch] text-sm leading-normal text-mute-400">
         Short version: this is a free study tool, it is not the FAA, and a good
-        score here is practice rather than a licence.
+        score here is practice rather than a license.
       </p>
 
       <div className="flex flex-col gap-px bg-line-hairline">
