@@ -7,6 +7,7 @@ import { useMutation } from "@apollo/client/react";
 import { Alert, Button } from "@/components/ds";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { SAVE_RUN } from "@/lib/grading";
 import {
   clearPendingRun,
@@ -33,6 +34,7 @@ interface Outcome {
  */
 export function SavePendingRun() {
   const { user } = useAuth();
+  const { t } = useLocale();
   const userId = user?.id;
   const [saveRun] = useMutation(SAVE_RUN);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -111,9 +113,9 @@ export function SavePendingRun() {
     return (
       <Alert tone="caution" onDismiss={dismiss}>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          The run you finished before signing in could not be saved yet.
+          {t("The run you finished before signing in could not be saved yet.")}
           <Button size="sm" onClick={() => void save()}>
-            Try Again
+            {t("Try Again")}
           </Button>
         </span>
       </Alert>
@@ -121,23 +123,29 @@ export function SavePendingRun() {
   }
   if (saved > 0) {
     return (
-      <Alert tone="go" kicker="RUN SAVED" onDismiss={dismiss}>
-        {correct} correct, {points} {points === 1 ? "point" : "points"} added to
-        your record.{" "}
+      <Alert tone="go" kicker={t("RUN SAVED")} onDismiss={dismiss}>
+        {t(
+          points === 1
+            ? "{correct} correct, {points} point added to your record."
+            : "{correct} correct, {points} points added to your record.",
+          { correct, points },
+        )}{" "}
         <Link
           href="/profile"
           className="whitespace-nowrap underline underline-offset-4 transition-fast hover:text-signal"
         >
-          View Record
+          {t("View Record")}
         </Link>
       </Alert>
     );
   }
   return (
     <Alert tone="info" onDismiss={dismiss}>
-      {refused > 0
-        ? "The run you finished before signing in could not be saved."
-        : "The run you finished before signing in was not added: it, or that day's trail, is already on your record."}
+      {t(
+        refused > 0
+          ? "The run you finished before signing in could not be saved."
+          : "The run you finished before signing in was not added: it, or that day's trail, is already on your record.",
+      )}
     </Alert>
   );
 }

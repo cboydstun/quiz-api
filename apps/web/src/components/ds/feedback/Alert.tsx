@@ -1,4 +1,8 @@
+"use client";
+
 import type { HTMLAttributes, ReactNode } from "react";
+import type { Message } from "@/lib/i18n/translate";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "../cn";
 
 export type AlertTone = "abort" | "caution" | "go" | "info";
@@ -6,7 +10,7 @@ export type AlertTone = "abort" | "caution" | "go" | "info";
 /** Each tone carries the annunciator word it defaults its kicker to. */
 const TONES: Record<
   AlertTone,
-  { wash: string; edge: string; text: string; kicker: string }
+  { wash: string; edge: string; text: string; kicker: Message }
 > = {
   abort: {
     wash: "bg-abort-wash",
@@ -51,15 +55,16 @@ export function Alert({
   children,
   ...rest
 }: AlertProps) {
-  const t = TONES[tone];
+  const { t } = useLocale();
+  const style = TONES[tone];
   return (
     <div
       role="alert"
       className={cn(
         "flex items-start gap-4 border border-line-hairline border-l-2 px-4 py-3",
         "font-display text-sm text-bone-100",
-        t.wash,
-        t.edge,
+        style.wash,
+        style.edge,
         className,
       )}
       {...rest}
@@ -67,20 +72,20 @@ export function Alert({
       <span
         className={cn(
           "pt-0.5 font-mono text-3xs tracking-label whitespace-nowrap",
-          t.text,
+          style.text,
         )}
       >
-        {kicker ?? t.kicker}
+        {kicker ?? t(style.kicker)}
       </span>
       <span className="grow">{children}</span>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss message"
+          aria-label={t("Dismiss message")}
           className="label-mono text-mute-500 transition-fast hover:text-bone-100 focus-signal cursor-pointer"
         >
-          Clear
+          {t("Clear")}
         </button>
       )}
     </div>

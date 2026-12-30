@@ -1,0 +1,41 @@
+/**
+ * Languages. English pages keep their addresses and Spanish ones sit under
+ * `/es`, so the address alone says which it is: nothing is stored, and search
+ * engines see each language as its own page.
+ */
+export type Locale = "en" | "es";
+
+/** The pages that exist in Spanish. Links to any other go to the English one. */
+const TRANSLATED = ["/", "/quiz", "/exam", "/practice"];
+
+export function localeOf(pathname: string): Locale {
+  return pathname === "/es" || pathname.startsWith("/es/") ? "es" : "en";
+}
+
+const isTranslated = (path: string) =>
+  TRANSLATED.includes(path) || path.startsWith("/practice/");
+
+/** An English address, as this language's version of it if there is one. */
+export function localePath(href: string, locale: Locale): string {
+  const path = href.split(/[?#]/)[0]!;
+  if (locale === "en" || !isTranslated(path)) return href;
+  return `/es${href}`.replace(/^\/es\/(?=$|[?#])/, "/es");
+}
+
+/** The same page in the other language, or that language's home page. */
+export function switchLanguage(pathname: string): string {
+  if (localeOf(pathname) === "es") return pathname.slice("/es".length) || "/";
+  return localePath(isTranslated(pathname) ? pathname : "/", "es");
+}
+
+/** `alternates` for a page's metadata: tells crawlers the two are one page. */
+export function alternatesFor(path: string, locale: Locale) {
+  return {
+    canonical: localePath(path, locale),
+    languages: {
+      en: path,
+      es: localePath(path, "es"),
+      "x-default": path,
+    },
+  };
+}

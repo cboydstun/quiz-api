@@ -1,0 +1,313 @@
+/**
+ * The interface in Spanish, keyed by the English it replaces. `t()` only takes
+ * these keys, so text without a translation does not compile. The question
+ * bank's translations are in `src/content/bank.es.json`.
+ *
+ * Neutral Latin American Spanish, "usted".
+ */
+export const ES = {
+  // Navigation
+  Overview: "Inicio",
+  Evaluation: "Práctica",
+  Exam: "Examen",
+  Trail: "Ruta",
+  "Study Materials": "Material",
+  Standings: "Posiciones",
+  "Flash Cards": "Tarjetas",
+  Control: "Control",
+  Record: "Historial",
+  Blog: "Blog",
+  Gear: "Equipo",
+  "Sign In": "Entrar",
+  "Sign Out": "Salir",
+  "Create Account": "Crear cuenta",
+  "Create Free Account": "Crear cuenta gratis",
+  Menu: "Menú",
+  "Light Mode": "Modo claro",
+  "Dark Mode": "Modo oscuro",
+  Program: "Programa",
+  Reference: "Referencia",
+  Legal: "Legal",
+  "Practice Questions": "Preguntas de práctica",
+  "FAA Part 107": "Parte 107 de la FAA",
+  "Privacy Policy": "Política de privacidad",
+  "Terms of Service": "Términos del servicio",
+  "Independent study tool. Not affiliated with the Federal Aviation Administration.":
+    "Herramienta de estudio independiente. No está afiliada a la Administración Federal de Aviación (FAA).",
+  "Part 107 · Remote Pilot": "Parte 107 · Piloto remoto",
+
+  // Shared
+  Share: "Compartir",
+  "Share…": "Compartir…",
+  "Post to X": "Publicar en X",
+  "Post to Reddit": "Publicar en Reddit",
+  "Copy Link": "Copiar enlace",
+  "Link copied": "Enlace copiado",
+  "Copy this link:": "Copie este enlace:",
+  Previous: "Anterior",
+  Next: "Siguiente",
+  Cancel: "Cancelar",
+  Confirm: "Confirmar",
+  Score: "Puntaje",
+  Accuracy: "Precisión",
+  Questions: "Preguntas",
+  Skipped: "Omitida",
+  Correct: "Correcta",
+  Missed: "Fallada",
+  Chose: "Eligió",
+  Answer: "Respuesta",
+  "Try Again": "Reintentar",
+  "Not Recorded": "Sin registrar",
+  "Show in English": "Ver en inglés",
+  "Show in Spanish": "Ver en español",
+  "{n} pts": "{n} pts",
+  FAULT: "ERROR",
+  CAUTION: "PRECAUCIÓN",
+  CONFIRMED: "CONFIRMADO",
+  Clear: "Cerrar",
+  "Dismiss message": "Cerrar mensaje",
+  "{n} consecutive days answered": "{n} días seguidos respondiendo",
+  "An error occurred with the authentication service. Please try again later.":
+    "Hubo un error con el servicio de autenticación. Inténtelo más tarde.",
+  "An unexpected error occurred. Please try again.":
+    "Ocurrió un error inesperado. Inténtelo de nuevo.",
+  "Change language and lose this run?":
+    "¿Cambiar de idioma y perder esta práctica?",
+  "The run in progress is not kept. To read a question in English, use the button under its answers.":
+    "La práctica en curso no se conserva. Para leer una pregunta en inglés, use el botón debajo de sus respuestas.",
+  "The run in progress is not kept.": "La práctica en curso no se conserva.",
+  "Change Language": "Cambiar idioma",
+  "RUN SAVED": "GUARDADA",
+  "The run you finished before signing in could not be saved yet.":
+    "La práctica que terminó antes de iniciar sesión aún no se pudo guardar.",
+  "The run you finished before signing in could not be saved.":
+    "La práctica que terminó antes de iniciar sesión no se pudo guardar.",
+  "The run you finished before signing in was not added: it, or that day's trail, is already on your record.":
+    "La práctica que terminó antes de iniciar sesión no se añadió: esa práctica, o la ruta de ese día, ya está en su historial.",
+  "{correct} correct, {points} point added to your record.":
+    "{correct} correctas, {points} punto añadido a su historial.",
+  "{correct} correct, {points} points added to your record.":
+    "{correct} correctas, {points} puntos añadidos a su historial.",
+  pts: "pts",
+
+  // Domains, as the bank names them
+  Regulations: "Reglamento",
+  "Airspace classification": "Clasificación del espacio aéreo",
+  "Weather sources": "Fuentes meteorológicas",
+  "Loading and performance": "Carga y rendimiento",
+  "Emergency procedures": "Procedimientos de emergencia",
+  "Crew resource management": "Gestión de recursos de la tripulación",
+  "Radio procedures": "Procedimientos de radio",
+  "Night operations": "Operaciones nocturnas",
+  "Physiological effects": "Efectos fisiológicos",
+  "Decision-making": "Toma de decisiones",
+  "Airport operations": "Operaciones en aeropuertos",
+  Maintenance: "Mantenimiento",
+  // FAA exam areas
+  Airspace: "Espacio aéreo",
+  Weather: "Meteorología",
+  Operations: "Operaciones",
+
+  // Run
+  "Loading bank": "Cargando preguntas",
+  "Run Configuration": "Configuración",
+  "Review your mistakes": "Repase sus errores",
+  "Configure evaluation run": "Configure su práctica",
+  "Item Count": "Cantidad",
+  ALL: "TODAS",
+  All: "Todas",
+  Difficulty: "Dificultad",
+  EASY: "FÁCIL",
+  MEDIUM: "MEDIO",
+  HARD: "DIFÍCIL",
+  "No clock": "Sin reloj",
+  "60s / item": "60 s por pregunta",
+  "30s / item": "30 s por pregunta",
+  "Full scenario prompt. Hint available on request.":
+    "Con el contexto completo. Pista disponible si la pide.",
+  "Prompt shown. Hint available on request.":
+    "Con contexto. Pista disponible si la pide.",
+  "Question and answers only. No hint, no prompt.":
+    "Solo la pregunta y las respuestas. Sin pista ni contexto.",
+  "Sign in to review the questions you have missed.":
+    "Inicie sesión para repasar las preguntas que ha fallado.",
+  "Nothing to review. Every question you have answered, you got right the last time.":
+    "No hay nada que repasar. La última vez acertó todas las preguntas que ha respondido.",
+  "Start a Run": "Empezar una práctica",
+  "Error loading questions. Please try again later.":
+    "No se pudieron cargar las preguntas. Inténtelo más tarde.",
+  EMPTY: "VACÍO",
+  NOTICE: "AVISO",
+  HINT: "PISTA",
+  "No questions are classified under {domain} yet.":
+    "Todavía no hay preguntas de {domain}.",
+  "No questions are available yet. Check back shortly.":
+    "Todavía no hay preguntas disponibles. Vuelva pronto.",
+  "There was an error submitting your run. Try again.":
+    "No se pudo enviar su práctica. Inténtelo de nuevo.",
+  "Please select an answer before moving to the next question.":
+    "Elija una respuesta antes de pasar a la siguiente pregunta.",
+  Guest: "Invitado",
+  "{name} · {difficulty} run · {count} items":
+    "{name} · {difficulty} · {count} preguntas",
+  all: "todas",
+  Mistakes: "Errores",
+  Abort: "Abandonar",
+  Skip: "Omitir",
+  "Submit Run": "Enviar",
+  "Show Hint": "Ver pista",
+  "Hide Hint": "Ocultar pista",
+  "Abort this run?": "¿Abandonar esta práctica?",
+  "Abort Run": "Abandonar",
+  "Progress for this run will not be recorded.":
+    "El progreso de esta práctica no se guardará.",
+  "Run Complete": "Práctica terminada",
+  Points: "Puntos",
+  "A retry is not saved, but the run it came from can be.":
+    "Un reintento no se guarda, pero la práctica original sí puede guardarse.",
+  "This run was graded but not saved.":
+    "Esta práctica se calificó, pero no se guardó.",
+  "Create an account or sign in from this tab to add it to your record, track accuracy by domain, and appear in the standings.":
+    "Cree una cuenta o inicie sesión desde esta pestaña para añadirla a su historial, ver su precisión por tema y aparecer en las posiciones.",
+  "Retry {n} Missed": "Repetir {n} falladas",
+  "New Run": "Nueva práctica",
+  "View Record": "Ver historial",
+
+  // Exam
+  "Practice Exam": "Examen de práctica",
+  "Full-length Part 107 practice exam":
+    "Examen de práctica completo de la Parte 107",
+  "The same length, clock, pass mark and topic mix as the FAA knowledge test. No hints. Every miss is explained at the end.":
+    "El mismo número de preguntas, el mismo tiempo, el mismo puntaje para aprobar y la misma distribución de temas que el examen de conocimientos de la FAA. Sin pistas. Al final se explica cada error.",
+  Time: "Tiempo",
+  "To Pass": "Para aprobar",
+  "Topic Mix": "Distribución de temas",
+  "Answer in any order, and flag questions to come back to.":
+    "Responda en cualquier orden y marque las preguntas a las que quiera volver.",
+  "A question left blank counts as wrong.":
+    "Una pregunta en blanco cuenta como incorrecta.",
+  "The clock does not stop. If you refresh this page, the exam is still here. If you close the tab, it is gone.":
+    "El reloj no se detiene. Si recarga esta página, el examen sigue aquí. Si cierra la pestaña, se pierde.",
+  Loading: "Cargando",
+  "Start Exam": "Empezar examen",
+  "This is practice, not an FAA test, and the questions are not from one. The real test also has 5 unscored questions, and questions with chart images on screen. Length, time, pass mark and mix are from the FAA test provider's bulletin of September 29, 2025.":
+    "Esto es práctica, no un examen de la FAA, y las preguntas no provienen de uno. El examen real también tiene 5 preguntas que no puntúan y preguntas con imágenes de cartas en pantalla. El número de preguntas, el tiempo, el puntaje para aprobar y la distribución de temas son del boletín del proveedor de exámenes de la FAA del 29 de septiembre de 2025.",
+  "The exam could not be loaded. Try again.":
+    "No se pudo cargar el examen. Inténtelo de nuevo.",
+  "The exam could not be graded. Your answers are still here. Try again.":
+    "No se pudo calificar el examen. Sus respuestas siguen aquí. Inténtelo de nuevo.",
+  "Practice Exam · {done} of {total} answered":
+    "Examen de práctica · {done} de {total} respondidas",
+  "Time left": "Tiempo restante",
+  "Less than 10 minutes left": "Quedan menos de 10 minutos",
+  "The bank is short of questions in one topic, so {n} here come from others. The mix differs from the FAA's.":
+    "Faltan preguntas de un tema, así que {n} de este examen son de otros. La distribución difiere de la de la FAA.",
+  Flag: "Marcar",
+  "Remove Flag": "Quitar marca",
+  "Question {n}, answered": "Pregunta {n}, respondida",
+  "Question {n}, not answered": "Pregunta {n}, sin responder",
+  "Question {n}, answered, flagged": "Pregunta {n}, respondida, marcada",
+  "Question {n}, not answered, flagged": "Pregunta {n}, sin responder, marcada",
+  Grading: "Calificando",
+  "Submit Exam": "Entregar examen",
+  Abandon: "Abandonar",
+  "Submit this exam?": "¿Entregar este examen?",
+  "Keep Working": "Seguir",
+  Submit: "Entregar",
+  "Every question is answered.": "Todas las preguntas están respondidas.",
+  "{n} not answered. Each counts as wrong.":
+    "{n} sin responder. Cada una cuenta como incorrecta.",
+  "{n} still flagged.": "{n} aún marcadas.",
+  "Abandon this exam?": "¿Abandonar este examen?",
+  "Your answers are thrown away and nothing is graded.":
+    "Sus respuestas se descartan y no se califica nada.",
+  "You passed this practice exam": "Aprobó este examen de práctica",
+  "Below the pass mark": "Por debajo del puntaje para aprobar",
+  TIME: "TIEMPO",
+  "Time ran out, so the exam was submitted as it stood.":
+    "Se acabó el tiempo, así que el examen se entregó como estaba.",
+  "This exam is not on your record yet.":
+    "Este examen aún no está en su historial.",
+  "Sign in again": "Inicie sesión de nuevo",
+  ", then open this page in the same tab.":
+    " y luego abra esta página en la misma pestaña.",
+  "This exam is not on your record: a different account is signed in on this browser now.":
+    "Este examen no está en su historial: ahora hay otra cuenta abierta en este navegador.",
+  "Exam Complete": "Examen terminado",
+  "ON RECORD": "REGISTRADO",
+  "Result, {n}% to pass": "Resultado, {n} % para aprobar",
+  Pass: "Aprobado",
+  Fail: "Reprobado",
+  "By Topic": "Por tema",
+  "This exam was graded but not saved. Create an account or sign in from this tab to add it to your record.":
+    "Este examen se calificó, pero no se guardó. Cree una cuenta o inicie sesión desde esta pestaña para añadirlo a su historial.",
+  "New Exam": "Nuevo examen",
+  "Study by Topic": "Estudiar por tema",
+
+  // Home
+  "Part 107 Remote Pilot · Evaluation System":
+    "Piloto remoto Parte 107 · Sistema de práctica",
+  "Free Part 107 practice tests for the FAA drone license.":
+    "Exámenes de práctica gratis de la Parte 107 para la licencia de dron de la FAA.",
+  "A disciplined training environment for the FAA remote pilot certificate. Timed runs, a full-length practice exam, every answer explained, and per-domain accuracy you can act on.":
+    "Prepárese con disciplina para el certificado de piloto remoto de la FAA. Prácticas con reloj, un examen completo, cada respuesta explicada y su precisión por tema.",
+  "Begin Evaluation": "Empezar a practicar",
+  "Full Practice Exam": "Examen completo",
+  "Browse Questions": "Ver preguntas",
+  "Bank Size": "Preguntas",
+  items: "en total",
+  Domains: "Temas",
+  Operators: "Operadores",
+  Price: "Precio",
+  Free: "Gratis",
+  "Account Needed": "¿Requiere cuenta?",
+  No: "No",
+  Capability: "Qué ofrece",
+  "Every Part 107 topic": "Todos los temas de la Parte 107",
+  "The bank is sorted into twelve knowledge areas, and the practice exam draws from it in the FAA's own published mix.":
+    "Las preguntas están ordenadas en doce áreas de conocimiento, y el examen de práctica las toma en la proporción que publica la FAA.",
+  "Timed evaluation runs": "Prácticas con reloj",
+  "Medium and hard runs hold you to a per-question clock, so the pace you train at is the pace you sit at.":
+    "Las prácticas de nivel medio y difícil tienen un límite por pregunta, para que entrene al ritmo del examen.",
+  "Answers explained": "Respuestas explicadas",
+  "Every run ends with what the right answer was and why, and offers to re-run just the ones you missed.":
+    "Cada práctica termina con la respuesta correcta y el porqué, y le permite repetir solo las que falló.",
+  Daily: "Cada día",
+  "The Trail": "La ruta",
+  "One route a day. Eight legs. No second attempt.":
+    "Una ruta al día. Ocho tramos. Sin segundo intento.",
+  "Every operator flies the same route today. Each leg is a knowledge area dressed as terrain, and the questions are what get you across it. Miss too many and you go down where you went down.":
+    "Hoy todos los operadores vuelan la misma ruta. Cada tramo es un área de conocimiento, y las preguntas son lo que le permite cruzarlo. Si falla demasiadas, ahí termina el vuelo. Por ahora, la ruta está solo en inglés.",
+  Legs: "Tramos",
+  "Fly Today's Trail": "Volar la ruta de hoy",
+  "Domains Covered": "Temas incluidos",
+  "Start with a ten-item run. No account required.":
+    "Empiece con diez preguntas. No necesita una cuenta.",
+  "Scores are recorded once you sign in.":
+    "Los puntajes se guardan cuando inicia sesión.",
+
+  // Practice pages
+  "Part 107 practice questions by knowledge area":
+    "Preguntas de práctica de la Parte 107 por tema",
+  "The FAA remote pilot knowledge test draws from twelve subject areas. Each page below lists real practice questions from that area with the correct answer and an explanation, and links into a timed run on the same material.":
+    "El examen de conocimientos para pilotos remotos de la FAA abarca varias áreas. Cada página reúne preguntas de práctica de un tema, con la respuesta correcta y una explicación, y enlaza a una práctica con reloj sobre lo mismo.",
+  "No questions have been classified yet.":
+    "Todavía no hay preguntas clasificadas.",
+  "Knowledge Areas": "Áreas de conocimiento",
+  "{n} question": "{n} pregunta",
+  "{n} questions": "{n} preguntas",
+  "Practice · {domain}": "Preguntas · {domain}",
+  "{domain} — Part 107 practice questions":
+    "{domain}: preguntas de práctica de la Parte 107",
+  "{n} practice questions on {domain} from the FAA remote pilot knowledge test, each with the correct answer and why it is correct.":
+    "{n} preguntas de práctica sobre {domain} para el examen de piloto remoto de la FAA, cada una con la respuesta correcta y el porqué.",
+  "Take a timed run on {domain}": "Practicar {domain} con reloj",
+  "All knowledge areas": "Todos los temas",
+  "No questions have been published for this area yet.":
+    "Todavía no hay preguntas publicadas de este tema.",
+  Why: "Por qué",
+  "Ready to be timed on it?": "¿Listo para hacerlo con reloj?",
+  "Reading the answers is the easy half. A run draws questions at random and holds you to a clock, which is the part the real test measures.":
+    "Leer las respuestas es la parte fácil. Una práctica elige preguntas al azar y le pone un límite de tiempo, como el examen real.",
+  "Start a run on {domain}": "Empezar práctica de {domain}",
+} as const satisfies Record<string, string>;

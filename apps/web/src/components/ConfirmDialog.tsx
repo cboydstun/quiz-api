@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/use-locale";
 import { Button, Modal } from "@/components/ds";
 
 interface ConfirmDialogProps {
@@ -23,9 +24,10 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useLocale();
   return (
     <Modal
-      label="Confirm"
+      label={t("Confirm")}
       title={title}
       onDismiss={onCancel}
       actions={

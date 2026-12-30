@@ -1,10 +1,24 @@
-import { Footer as DsFooter, type FooterColumn } from "@/components/ds";
+"use client";
+
+import { Footer as DsFooter } from "@/components/ds";
+import type { Message } from "@/lib/i18n/translate";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { hasLiveOffers } from "@/lib/offers";
+
+interface PageLink {
+  href: string;
+  label: Message;
+}
+
+interface Column {
+  title: Message;
+  links: PageLink[];
+}
 
 // Every link here resolves. The two legal pages used to 404 — they had been
 // linked from the footer since before the redesign with nothing behind them,
 // which is also a problem for the Google Analytics terms.
-const COLUMNS: FooterColumn[] = [
+const COLUMNS: Column[] = [
   {
     title: "Program",
     links: [
@@ -20,7 +34,9 @@ const COLUMNS: FooterColumn[] = [
       { href: "/practice", label: "Practice Questions" },
       { href: "/study-materials", label: "FAA Part 107" },
       { href: "/leaderboard", label: "Standings" },
-      ...(hasLiveOffers() ? [{ href: "/gear", label: "Gear" }] : []),
+      ...(hasLiveOffers()
+        ? [{ href: "/gear", label: "Gear" } satisfies PageLink]
+        : []),
     ],
   },
   {
@@ -33,5 +49,19 @@ const COLUMNS: FooterColumn[] = [
 ];
 
 export default function Footer() {
-  return <DsFooter columns={COLUMNS} />;
+  const { t, path } = useLocale();
+  return (
+    <DsFooter
+      note={t(
+        "Independent study tool. Not affiliated with the Federal Aviation Administration.",
+      )}
+      columns={COLUMNS.map(({ title, links }) => ({
+        title: t(title),
+        links: links.map(({ href, label }) => ({
+          href: path(href),
+          label: t(label),
+        })),
+      }))}
+    />
+  );
 }
