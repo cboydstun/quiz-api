@@ -1,6 +1,7 @@
 import type { GraphQLError } from "graphql";
 import { getDb, type Database } from "@quiz/db";
 import { verifyToken, type TokenPayload } from "./auth/jwt";
+import { timeZoneOf } from "./streak";
 import {
   MALFORMED_AUTH_HEADER,
   MISSING_AUTH_HEADER,
@@ -24,6 +25,8 @@ export interface GraphQLContext {
    * the resolvers that actually require a user do, via `requireAuth`.
    */
   viewerError: GraphQLError | null;
+  /** The caller's own, for what counts as a day. UTC when they did not say. */
+  timeZone: string;
   /** Runs work once the response has gone out, so its time cannot be seen. */
   defer: Defer;
 }
@@ -53,6 +56,7 @@ export function buildContext(
 ): GraphQLContext {
   const db = options.db ?? getDb();
   const clientId = clientIdOf(request);
+  const timeZone = timeZoneOf(request.headers.get("x-time-zone"));
   const defer = options.defer ?? ((task) => void task());
 
   // The client sends `authorization: ""` (not an absent header) when logged
@@ -62,6 +66,7 @@ export function buildContext(
     return {
       db,
       clientId,
+      timeZone,
       defer,
       viewer: null,
       viewerError: unauthenticated(MISSING_AUTH_HEADER),
@@ -75,6 +80,7 @@ export function buildContext(
     return {
       db,
       clientId,
+      timeZone,
       defer,
       viewer: null,
       viewerError: unauthenticated(MALFORMED_AUTH_HEADER),
@@ -85,6 +91,7 @@ export function buildContext(
     return {
       db,
       clientId,
+      timeZone,
       defer,
       viewer: verifyToken(token),
       viewerError: null,
@@ -93,6 +100,7 @@ export function buildContext(
     return {
       db,
       clientId,
+      timeZone,
       defer,
       viewer: null,
       viewerError: error as GraphQLError,

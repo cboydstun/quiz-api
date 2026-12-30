@@ -12,29 +12,12 @@ import { hashPassword, verifyPassword } from "../auth/password";
 import { badInput, forbidden, notFound } from "../errors";
 import { AUTH_RULE, PUBLIC_RULE } from "../rate-limit";
 import { findUserById } from "../shared";
+import { advanceStreak } from "../streak";
 
 const MIN_USERNAME_LENGTH = 3;
 const MIN_PASSWORD_LENGTH = 8;
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
 /** One page of the user list. The management table asks for far fewer. */
 const MAX_USER_PAGE = 200;
-
-/** Whole calendar days between two instants, ignoring the time of day. */
-export function calendarDaysBetween(from: Date, to: Date): number {
-  const startOfDay = (date: Date) =>
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-  return (startOfDay(to) - startOfDay(from)) / MS_PER_DAY;
-}
-
-/** Same day: unchanged. Yesterday: extend. Anything else: back to 1. */
-export function nextStreak(
-  current: number,
-  daysSinceLastLogin: number,
-): number {
-  if (daysSinceLastLogin === 0) return current;
-  if (daysSinceLastLogin === 1) return current + 1;
-  return 1;
-}
 
 export const userResolvers: Resolvers = {
   Query: {
@@ -197,24 +180,12 @@ export const userResolvers: Resolvers = {
     updateLoginStreak: async (_parent, { userId }, context) => {
       await requireSelfOrAdmin(context, userId);
 
-      const user = await findUserById(context.db, userId);
-      if (!user) throw notFound("User not found");
-
-      const now = new Date();
-      const days = user.lastLoginDate
-        ? calendarDaysBetween(user.lastLoginDate, now)
-        : Number.POSITIVE_INFINITY;
-
-      const [updated] = await context.db
-        .update(users)
-        .set({
-          consecutiveLoginDays: nextStreak(user.consecutiveLoginDays, days),
-          lastLoginDate: now,
-          updatedAt: now,
-        })
-        .where(eq(users.id, userId))
-        .returning();
-
+      // Every answer moves it too. This covers a day spent only reading.
+      await context.db.execute(sql`
+        update users set ${advanceStreak(context.timeZone)}, updated_at = now()
+        where id = ${userId}::uuid
+      `);
+      const updated = await findUserById(context.db, userId);
       if (!updated) throw notFound("User not found");
       return updated;
     },

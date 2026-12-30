@@ -141,6 +141,11 @@ nothing, and `no-floating-promises` is on to catch it. They load the account
 once per request and judge the caller by that row, never by the token, so a
 demotion, a deletion or a revoked token takes effect at once.
 
+A streak is counted in the visitor's own days: the client sends `x-time-zone`, and
+`src/streak.ts` is the only place that decides where a day begins. The stored
+number never ends by itself, so read it through `User.consecutiveLoginDays`.
+`/trail` is on UTC days on purpose: everyone flies the same route.
+
 `SUPER_ADMIN` is granted only in the database: `changeUserRole` and `register`
 both refuse it.
 
