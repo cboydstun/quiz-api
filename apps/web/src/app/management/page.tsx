@@ -418,9 +418,10 @@ const ManagementPage: React.FC = () => {
   };
 
   const handleDeleteQuestion = (questionId: string) => {
+    const question = questionsData?.questions?.find((q) => q.id === questionId);
     setConfirmation({
       title: "Delete question",
-      message: "Are you sure you want to delete this question?",
+      message: `"${question?.questionText ?? "This question"}" will be deleted, along with every answer anybody has given to it. Points already earned stay; accuracy by topic will change. This cannot be undone.`,
       confirmLabel: "Delete question",
       onConfirm: async () => {
         setConfirmation(null);
@@ -484,7 +485,25 @@ const ManagementPage: React.FC = () => {
     }
   }, [authLoading, authError, user, router, activeTab, refetchUsers]);
 
-  const handleChangeUserRole = async (userId: string, newRole: Role) => {
+  const describeUser = (userId: string) => {
+    const target = usersData?.users?.find((u) => u.id === userId);
+    return target ? `${target.username} (${target.email})` : "This user";
+  };
+
+  // Asked first: a list changes with one arrow key, and takes effect at once.
+  const handleChangeUserRole = (userId: string, newRole: Role) => {
+    setConfirmation({
+      title: "Change role",
+      message: `${describeUser(userId)} will become ${newRole}, starting now.`,
+      confirmLabel: "Change role",
+      onConfirm: () => {
+        setConfirmation(null);
+        void changeRole(userId, newRole);
+      },
+    });
+  };
+
+  const changeRole = async (userId: string, newRole: Role) => {
     try {
       const { data, error } = await changeUserRole({
         variables: { userId, newRole },
@@ -504,7 +523,7 @@ const ManagementPage: React.FC = () => {
   const handleDeleteUser = (userId: string) => {
     setConfirmation({
       title: "Delete user",
-      message: "Are you sure you want to delete this user?",
+      message: `${describeUser(userId)} will be deleted, with their score and all of their answers. This cannot be undone.`,
       confirmLabel: "Delete user",
       onConfirm: async () => {
         setConfirmation(null);

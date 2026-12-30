@@ -53,7 +53,7 @@ describe("UserManagement visibility", () => {
     expect(usernameColumn()).toEqual(["amelia", "milo", "root", "zara"]);
   });
 
-  it("only offers the SUPER_ADMIN role option to a SUPER_ADMIN", () => {
+  it("only offers the SUPER_ADMIN filter to a SUPER_ADMIN", () => {
     const { unmount } = render(
       <UserManagement
         user={admin}
@@ -70,8 +70,25 @@ describe("UserManagement visibility", () => {
 
     renderTable(superAdmin);
     expect(
-      screen.getAllByRole("option", { name: "SUPER_ADMIN" }).length,
-    ).toBeGreaterThan(0);
+      within(screen.getByLabelText(/filter by role/i)).getByRole("option", {
+        name: "SUPER_ADMIN",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers nothing the server refuses, even to a SUPER_ADMIN", () => {
+    renderTable(superAdmin);
+    expect(
+      within(screen.getByLabelText("Role for zara")).queryByRole("option", {
+        name: "SUPER_ADMIN",
+      }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Role for root")).toBeDisabled();
+    expect(
+      within(screen.getByText("root").closest("tr")!).getByRole("button", {
+        name: "Delete",
+      }),
+    ).toBeDisabled();
   });
 
   it("tolerates a null users list", () => {
