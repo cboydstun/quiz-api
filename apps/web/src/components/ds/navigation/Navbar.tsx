@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  Bars3Icon,
+  MoonIcon,
+  SunIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { Button, buttonClass } from "../core/Button";
 import { Logo } from "../core/Logo";
 import { cn } from "../cn";
@@ -23,6 +28,9 @@ export interface NavbarProps {
    * is also the only page that used to advance it.
    */
   streakDays?: number;
+  /** Without a handler there is no switch. */
+  theme?: "dark" | "light";
+  onThemeClick?: () => void;
   /** Rendered under the bar — used for the auth error strip. */
   banner?: React.ReactNode;
 }
@@ -71,7 +79,8 @@ function NavLink({
  *
  * The auth button is also a row in that menu, for phones too narrow to hold it
  * in the bar: Sign In below 360px, the wider Sign Out below `sm`. The two
- * breakpoints must stay in step so that exactly one is ever visible.
+ * breakpoints must stay in step so that exactly one is ever visible. The theme
+ * switch does the same below `sm`.
  */
 export function Navbar({
   links = [],
@@ -79,11 +88,15 @@ export function Navbar({
   loggedIn = false,
   onAuthClick,
   streakDays = 0,
+  theme = "dark",
+  onThemeClick,
   banner,
 }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const authLabel = loggedIn ? "Sign Out" : "Sign In";
+  const themeLabel = theme === "dark" ? "Light Mode" : "Dark Mode";
+  const ThemeIcon = theme === "dark" ? SunIcon : MoonIcon;
   // Whole class names: Tailwind only emits the ones it can read in the source.
   const row = loggedIn ? "min-[1360px]:flex" : "xl:flex";
   const menu = loggedIn ? "min-[1360px]:hidden" : "xl:hidden";
@@ -115,6 +128,17 @@ export function Navbar({
               <span className="inline-block size-1.5 bg-signal" />
               {streakDays}d
             </span>
+          )}
+          {onThemeClick && (
+            <button
+              type="button"
+              aria-label={themeLabel}
+              title={themeLabel}
+              onClick={onThemeClick}
+              className="hidden size-[34px] cursor-pointer items-center justify-center border border-line-hairline text-mute-400 transition-fast focus-signal hover:text-bone-100 sm:inline-flex"
+            >
+              <ThemeIcon className="size-4 stroke-[1.5]" />
+            </button>
           )}
           {!loggedIn && (
             <Link
@@ -179,6 +203,15 @@ export function Navbar({
               active={activeHref === "/register"}
               onNavigate={close}
             />
+          )}
+          {onThemeClick && (
+            <button
+              type="button"
+              onClick={onThemeClick}
+              className="block w-full cursor-pointer border-b border-l-2 border-b-line-hairline border-l-transparent px-4 py-3 text-left label-mono text-mute-400 transition-fast hover:text-bone-100 sm:hidden"
+            >
+              {themeLabel}
+            </button>
           )}
           <button
             type="button"
