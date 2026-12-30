@@ -66,6 +66,11 @@ export function dropToken(refused: string | null): boolean {
   return found;
 }
 
+/** Whether a failure means the session is over: see `auth-contract.test.ts`. */
+export function isSessionRefused(message: string): boolean {
+  return /unauthorized|unauthenticated/i.test(message);
+}
+
 /**
  * Tells other tabs that somebody chose to leave. A token that merely vanishes
  * has expired or been refused, and its owner is expected back.

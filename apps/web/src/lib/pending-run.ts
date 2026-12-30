@@ -34,13 +34,15 @@ const KEEP_MS = 24 * 60 * 60 * 1000;
 export function storePendingRun(
   run: FinishedRun,
   userId: string | null = null,
+  /** Given when it may have been sent already. */
+  runId?: string,
 ): void {
   // A trail with no answers still spends the day. A quiz with none is nothing.
   if (run.kind === "quiz" && run.answers.length === 0) return;
   try {
     const pending: PendingRun = {
       ...run,
-      runId: crypto.randomUUID(),
+      runId: runId ?? crypto.randomUUID(),
       finishedAt: Date.now(),
       userId,
     };
