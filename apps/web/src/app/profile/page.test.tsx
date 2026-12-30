@@ -167,7 +167,7 @@ describe("ProfilePage — access", () => {
     });
 
     expect(await screen.findByText("operator")).toBeInTheDocument();
-    expect(screen.getByText(/forbidden: not your record/i)).toBeInTheDocument();
+    expect(screen.getByText("Not your record")).toBeInTheDocument();
     expect(routerMock.push).not.toHaveBeenCalled();
   });
 });
