@@ -7,14 +7,7 @@ import Image from "next/image";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Panel,
-  Spinner,
-  TextField,
-} from "@/components/ds";
+import { Alert, Button, Checkbox, Panel, TextField } from "@/components/ds";
 import { localeOf, returnPath } from "@/lib/i18n/locale";
 import type { Message } from "@/lib/i18n/translate";
 import { useLocale } from "@/lib/i18n/use-locale";
@@ -25,6 +18,7 @@ import {
   withGoogleState,
 } from "@/lib/google-state";
 import { rememberDevice, remembersDevice } from "@/lib/token";
+import { useHydrated } from "@/lib/use-hydrated";
 import { trackEvent } from "@/lib/analytics";
 import type { Role, User } from "@/types";
 
@@ -103,10 +97,9 @@ const GENERIC_AUTH_ERROR: Message =
   "Login failed. Please check your credentials and try again.";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
+  const hydrated = useHydrated();
   const { t, path, errorText } = useLocale();
   const { user, loading: authLoading, login: authLogin } = useAuth();
 
@@ -205,9 +198,14 @@ export default function LoginPage() {
     handleGoogleAuthentication(code);
   }, [handleGoogleAuthentication, router, t]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+    // Read from the form, not held in state: state starts empty, and would wipe
+    // what was typed or filled in while the page was loading.
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") ?? "");
+    const password = String(form.get("password") ?? "");
 
     if (!email || !password) {
       setError(t("Please enter both email and password."));
@@ -249,10 +247,8 @@ export default function LoginPage() {
     }
   };
 
-  if (authLoading) {
-    return <Spinner label={t("Loading account")} />;
-  }
-
+  // Not held back until it is known who is signed in, which kept the form off
+  // the screen until all of the page's code had loaded.
   if (user) {
     return null; // The useEffect hook will handle the redirection
   }
@@ -271,7 +267,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form method="post" onSubmit={handleSubmit}>
             <TextField
               id="email-address"
               name="email"
@@ -280,8 +276,6 @@ export default function LoginPage() {
               autoComplete="email"
               required
               placeholder={t("Email address")}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
             />
             <TextField
               id="password"
@@ -291,8 +285,6 @@ export default function LoginPage() {
               autoComplete="current-password"
               required
               placeholder={t("Password")}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
             />
 
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -316,7 +308,13 @@ export default function LoginPage() {
               )}
             </div>
 
-            <Button type="submit" variant="signal" size="md" fullWidth>
+            <Button
+              type="submit"
+              variant="signal"
+              size="md"
+              fullWidth
+              disabled={!hydrated}
+            >
               {t("Sign In")}
             </Button>
           </form>
@@ -333,6 +331,7 @@ export default function LoginPage() {
             variant="outline"
             size="md"
             fullWidth
+            disabled={!hydrated}
             onClick={handleGoogleSignIn}
             icon={
               <Image

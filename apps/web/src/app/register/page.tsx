@@ -14,6 +14,7 @@ import { Alert, Button, Panel, TextField } from "@/components/ds";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { returnPath } from "@/lib/i18n/locale";
 import { withGoogleState } from "@/lib/google-state";
+import { useHydrated } from "@/lib/use-hydrated";
 import { trackEvent } from "@/lib/analytics";
 import type { Role } from "@/types";
 import Link from "next/link";
@@ -55,6 +56,7 @@ const RegisterPage = () => {
   const router = useRouter();
   const { t, path, errorText } = useLocale();
   const { login } = useAuth();
+  const hydrated = useHydrated();
   const [registerUser] = useMutation(REGISTER_USER);
   const [getGoogleAuthUrl] = useLazyQuery(GET_GOOGLE_AUTH_URL);
   const [error, setError] = useState("");
@@ -139,7 +141,7 @@ const RegisterPage = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form method="post" onSubmit={handleSubmit}>
             <TextField
               id="username"
               name="username"
@@ -170,7 +172,13 @@ const RegisterPage = () => {
               hint={t("Minimum 8 characters")}
             />
 
-            <Button type="submit" variant="signal" size="md" fullWidth>
+            <Button
+              type="submit"
+              variant="signal"
+              size="md"
+              fullWidth
+              disabled={!hydrated}
+            >
               {t("Create Free Account")}
             </Button>
           </form>
@@ -192,6 +200,7 @@ const RegisterPage = () => {
             variant="outline"
             size="md"
             fullWidth
+            disabled={!hydrated}
             onClick={handleGoogleSignUp}
             icon={
               <Image

@@ -46,6 +46,7 @@ import {
 import { GRADE_ANSWERS, SAVE_RUN } from "@/lib/grading";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import { storePendingRun } from "@/lib/pending-run";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useScreenTop } from "@/lib/use-screen-top";
 
 const PRACTICE_EXAM: TypedDocumentNode<{
@@ -77,8 +78,6 @@ const LAST_MINUTES = 10 * 60;
 /** Not `disabled`, which would drop keyboard focus on reaching either end. */
 const END_OF_LIST = "aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
 
-const subscribeNever = () => () => {};
-
 type GradedExam = ExamSession & Required<Pick<ExamSession, "result">>;
 
 export default function ExamPage() {
@@ -93,11 +92,7 @@ export default function ExamPage() {
   }, [foreign]);
 
   // The stored exam cannot be read while the page hydrates.
-  const hydrated = useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   useScreenTop(
     !hydrated ? undefined : exam?.result ? "results" : exam ? null : "briefing",
   );
