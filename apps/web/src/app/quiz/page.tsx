@@ -597,6 +597,7 @@ function QuizRun() {
 
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
+        <h1 className="sr-only">{t("Run Complete")}</h1>
         <Panel
           label={t("Run Complete")}
           tag="///"
@@ -726,6 +727,9 @@ function QuizRun() {
 
     return (
       <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
+        <h1 className="sr-only">
+          {t(missedOnly ? "Review your mistakes" : "Part 107 practice run")}
+        </h1>
         <div className="mb-6 flex items-center justify-between gap-4">
           <Label tag="///">
             {t("{name} · {difficulty} run · {count} items", {

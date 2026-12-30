@@ -29,9 +29,9 @@ const profile = (
   monthlyPoints: 0,
   dailyPoints: 0,
   consecutiveLoginDays: 12,
-  lastLoginDate: "1786920000000",
-  createdAt: "1740000000000",
-  updatedAt: "1786920000000",
+  lastLoginDate: "2026-08-16T22:40:00.000Z",
+  createdAt: "2025-02-19T21:20:00.000Z",
+  updatedAt: "2026-08-16T22:40:00.000Z",
   domainAccuracy: domainAccuracy.map((d) => ({
     __typename: "DomainAccuracy",
     ...d,
@@ -63,7 +63,7 @@ const withProfile = (
             __typename: "User",
             id: "u1",
             consecutiveLoginDays: 12,
-            lastLoginDate: "1786920000000",
+            lastLoginDate: "2026-08-16T22:40:00.000Z",
           },
         },
       };
@@ -101,9 +101,7 @@ describe("ProfilePage — accuracy by domain", () => {
     // no domain data to show and that is correct rather than broken.
     withProfile([]);
 
-    expect(
-      await screen.findByText(/no classified answers yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/no answers yet/i)).toBeInTheDocument();
   });
 });
 
@@ -266,4 +264,10 @@ describe("ProfilePage — behaviour", () => {
     expect(await screen.findByText("Password updated")).toBeInTheDocument();
     expect(client.countOf("UpdatePassword")).toBe(1);
   });
+});
+
+it("shows when the account was made and last used", async () => {
+  withProfile();
+  expect(await screen.findByText(/February 19, 2025/)).toBeInTheDocument();
+  expect(screen.getByText(/August 16, 2026/)).toBeInTheDocument();
 });
