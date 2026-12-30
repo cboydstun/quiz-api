@@ -425,6 +425,60 @@ describe("TrailPage", () => {
     expect(screen.getByRole("button", { name: "Copy Link" })).toBeVisible();
   });
 
+  it.each([true, false])(
+    "carries on after a refresh, signed in: %s",
+    async (signedIn) => {
+      const user = userEvent.setup();
+      renderTrail({ signedIn });
+      await launch(user);
+      await answer(user, "Sunshine");
+      cleanup();
+
+      renderTrail({ signedIn });
+      await cross(user);
+      // Leg two, with the miss still paid for.
+      expect(
+        await screen.findByText("Which class needs ATC authorization?"),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("meter", { name: "Airframe" })).toHaveAttribute(
+        "aria-valuenow",
+        String(TRAIL_RULES.START_AIRFRAME - TRAIL_RULES.HAZARD_DAMAGE),
+      );
+      await answer(user, "Class B");
+      await user.click(await screen.findByRole("button", { name: "Debrief" }));
+      expect(screen.getByText("What reduces visibility most?")).toBeVisible();
+      expect(readPendingRuns()).toHaveLength(signedIn ? 0 : 1);
+
+      // The day is over, so there is nothing left to carry on.
+      expect(sessionStorage.getItem("trail-run")).toBeNull();
+    },
+  );
+
+  it("files a finished run again when the first try failed", async () => {
+    const user = userEvent.setup();
+    renderTrail({ recordFails: true });
+    await flyToTheEnd(user);
+    await screen.findByText("Arrived");
+    cleanup();
+
+    const recorder = renderTrail();
+    await screen.findByText("Arrived");
+    await waitFor(() => expect(recorder.countOf("RecordTrailRun")).toBe(1));
+    expect(recorder.countOf("SubmitAnswer")).toBe(0);
+  });
+
+  it("does not give one person's run to the next", async () => {
+    const user = userEvent.setup();
+    renderTrail({ signedIn: false });
+    await launch(user);
+    await answer(user, "Fog");
+    cleanup();
+    renderTrail({ signedIn: true });
+    expect(
+      await screen.findByRole("button", { name: "Launch" }),
+    ).toBeInTheDocument();
+  });
+
   it("records a signed-in run so the day is spent", async () => {
     const user = userEvent.setup();
     const recorder = renderTrail();
