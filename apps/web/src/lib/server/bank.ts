@@ -1,6 +1,7 @@
 import "server-only";
 import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { getDb, questions } from "@quiz/db";
+import { dealAnswers } from "@quiz/graphql";
 import { cached, withTimeout, type ReadOptions } from "./cache";
 
 /**
@@ -52,25 +53,29 @@ export function listPublishedQuestions(
   limit = 25,
 ): Promise<PublishedQuestion[]> {
   return cached(`questions:${domain}:${limit}`, 60_000, () =>
-    withTimeout(
-      () =>
-        getDb()
-          .select({
-            id: questions.id,
-            questionText: questions.questionText,
-            answers: questions.answers,
-            correctAnswer: questions.correctAnswer,
-            explanation: questions.explanation,
-            hint: questions.hint,
-          })
-          .from(questions)
-          .where(eq(questions.domain, domain))
-          // Stable order: a crawler that sees a different page every visit
-          // cannot decide the page is about anything.
-          .orderBy(asc(questions.createdAt))
-          .limit(limit),
-      `listPublishedQuestions(${domain})`,
-    ),
+    withTimeout(async () => {
+      const rows = await getDb()
+        .select({
+          id: questions.id,
+          questionText: questions.questionText,
+          answers: questions.answers,
+          correctAnswer: questions.correctAnswer,
+          explanation: questions.explanation,
+          hint: questions.hint,
+        })
+        .from(questions)
+        .where(eq(questions.domain, domain))
+        // Stable order: a crawler that sees a different page every visit
+        // cannot decide the page is about anything.
+        .orderBy(asc(questions.createdAt))
+        .limit(limit);
+
+      // The stored order often has the right answer first.
+      return rows.map((row) => ({
+        ...row,
+        answers: dealAnswers(row.answers, row.id),
+      }));
+    }, `listPublishedQuestions(${domain})`),
   );
 }
 

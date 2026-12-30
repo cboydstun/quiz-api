@@ -10,6 +10,7 @@ import {
   QUESTIONS_PER_LEG,
   TRAIL_LEGS,
 } from "../trail/route";
+import { dealAnswers } from "../answer-order";
 import { buildNarrative } from "../trail/narrative";
 
 const FULL_RESOURCE = 100;
@@ -155,7 +156,10 @@ export const trailResolvers: Resolvers = {
       for (const row of rows) {
         if (!row.domain) continue;
         const bucket = byDomain.get(row.domain) ?? [];
-        bucket.push(row);
+        bucket.push({
+          ...row,
+          answers: dealAnswers(row.answers, row.id, date),
+        });
         byDomain.set(row.domain, bucket);
       }
 
