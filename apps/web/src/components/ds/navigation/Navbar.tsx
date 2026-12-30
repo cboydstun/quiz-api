@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Button, buttonClass } from "../core/Button";
+import { Logo } from "../core/Logo";
 import { cn } from "../cn";
 
 export interface NavLinkSpec {
@@ -12,7 +13,6 @@ export interface NavLinkSpec {
 }
 
 export interface NavbarProps {
-  brand?: string;
   links?: NavLinkSpec[];
   activeHref?: string;
   loggedIn?: boolean;
@@ -73,7 +73,6 @@ function NavLink({
  * breakpoints must stay in step so that exactly one is ever visible.
  */
 export function Navbar({
-  brand = "Drone Pilot Quiz",
   links = [],
   activeHref,
   loggedIn = false,
@@ -88,16 +87,8 @@ export function Navbar({
   return (
     <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
       <div className="mx-auto flex h-16 w-full max-w-shell items-center justify-between gap-2 px-4 sm:gap-6 sm:px-8">
-        <Link
-          href="/"
-          onClick={close}
-          className="flex flex-none items-center gap-3"
-        >
-          {/* The 8px signal square stands in for a logo — there is no mark. */}
-          <span className="inline-block size-2 bg-signal" />
-          <span className="font-display text-sm font-semibold uppercase tracking-label whitespace-nowrap text-bone-100">
-            {brand}
-          </span>
+        <Link href="/" onClick={close} className="flex flex-none items-center">
+          <Logo />
         </Link>
 
         <div className="hidden min-w-0 flex-1 items-center justify-center gap-6 lg:flex">

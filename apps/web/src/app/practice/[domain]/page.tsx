@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
 import { Offers } from "@/components/Offers";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { publisher, serializeJsonLd } from "@/lib/json-ld";
 import { listDomains, listPublishedQuestions } from "@/lib/server/bank";
-import { domainSlug, SITE_NAME, siteOrigin } from "@/lib/site";
+import { domainSlug, siteOrigin } from "@/lib/site";
 
 /**
  * One page per FAA knowledge area, server-rendered with the questions, their
@@ -106,7 +106,7 @@ export default async function PracticeDomainPage({
       "@type": "Thing",
       name: `FAA Part 107 ${domain}`,
     },
-    publisher: { "@type": "Organization", name: SITE_NAME },
+    publisher: publisher(),
     url: `${siteOrigin()}/practice/${slug}`,
     hasPart: questions.map((question) => ({
       "@type": "Question",

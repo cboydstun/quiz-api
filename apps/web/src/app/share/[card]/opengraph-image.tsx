@@ -1,21 +1,20 @@
 import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 import { CARD_SIZE, CardFrame } from "@/components/og/CardFrame";
+import { BRAND_COLORS } from "@/lib/brand";
 import { resolveShare } from "@/lib/server/share";
 import { shareStats } from "@/lib/share";
+import { SITE_NAME } from "@/lib/site";
 
 export const size = CARD_SIZE;
 export const contentType = "image/png";
-export const alt = "A Part 107 practice result on Drone Pilot Quiz";
+export const alt = `A Part 107 practice result on ${SITE_NAME}`;
 
 const KICKER = {
   quiz: "Run Complete",
   trail: "The Trail",
   record: "Operator Record",
 } as const;
-
-// --color-go and --color-abort: next/og cannot read the stylesheet.
-const TONE = { go: "#2fd37a", abort: "#ff3b30" } as const;
 
 export default async function ShareImage({
   params,
@@ -46,7 +45,7 @@ export default async function ShareImage({
               <div
                 style={{
                   display: "flex",
-                  color: "#8a8a8f",
+                  color: BRAND_COLORS["mute-400"],
                   fontSize: 22,
                   letterSpacing: 3,
                   textTransform: "uppercase",
@@ -57,7 +56,10 @@ export default async function ShareImage({
               <div
                 style={{
                   display: "flex",
-                  color: i > 0 && stat.tone ? TONE[stat.tone] : "#e8e6e3",
+                  color:
+                    i > 0 && stat.tone
+                      ? BRAND_COLORS[stat.tone]
+                      : BRAND_COLORS["bone-100"],
                   fontSize: i === 0 ? leadSize : 52,
                   lineHeight: 1,
                 }}

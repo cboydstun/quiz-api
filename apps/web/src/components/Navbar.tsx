@@ -6,7 +6,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { CombinedGraphQLErrors } from "@apollo/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { MANAGEMENT_ROLES } from "@/types";
-import { Alert, Navbar as DsNavbar, type NavLinkSpec } from "@/components/ds";
+import {
+  Alert,
+  Logo,
+  Navbar as DsNavbar,
+  type NavLinkSpec,
+} from "@/components/ds";
 
 // Operational vocabulary from the design system: a quiz is a run, the admin
 // area is Control, a user's page is their Record. The routes are unchanged.
@@ -73,8 +78,9 @@ export default function Navbar() {
   if (loading) {
     return (
       <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
-        <div className="mx-auto flex h-16 max-w-shell items-center px-4 label-mono text-mute-500 sm:px-8">
-          Loading
+        <div className="mx-auto flex h-16 max-w-shell items-center px-4 sm:px-8">
+          <Logo />
+          <span className="sr-only">Loading</span>
         </div>
       </nav>
     );
