@@ -13,6 +13,8 @@ export interface TokenPayload {
   role: Role;
   username: string | null;
   score: number;
+  /** Seconds since the epoch, added by jsonwebtoken when it signs. */
+  iat?: number;
 }
 
 /**
@@ -22,8 +24,8 @@ export interface TokenPayload {
  * signed out. At a day, that meant a study tool built around a daily streak
  * demanded a fresh sign-in before every streak day — the two features were
  * working against each other. The trade is a longer window in which a stolen
- * token is usable, which is bounded by the token living in localStorage on the
- * user's own device and carrying no privileges beyond that user's own record.
+ * token is usable. It says who the caller is and nothing more: what they may
+ * do is read from their account on each request, by requireAuth().
  */
 const EXPIRES_IN = "30d";
 const ALGORITHM = "HS256" as const;

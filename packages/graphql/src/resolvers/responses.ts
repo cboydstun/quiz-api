@@ -21,7 +21,7 @@ export const responseResolvers: Resolvers = {
      * fail together within one statement or not at all.
      */
     submitAnswer: async (_parent, { questionId, selectedAnswer }, context) => {
-      const viewer = requireAuth(context);
+      const viewer = await requireAuth(context);
       await requireWithinRateLimit(context, "submit", SUBMIT_RULE);
 
       const [question] = await context.db
@@ -55,7 +55,7 @@ export const responseResolvers: Resolvers = {
         with response as (
           insert into user_responses (user_id, question_id, selected_answer, is_correct)
           values (
-            ${viewer._id}::uuid,
+            ${viewer.id}::uuid,
             ${question.id}::uuid,
             ${selectedAnswer},
             ${isCorrect}
@@ -75,7 +75,7 @@ export const responseResolvers: Resolvers = {
           end,
           last_login_date     = now(),
           updated_at          = now()
-        where id = ${viewer._id}::uuid
+        where id = ${viewer.id}::uuid
           and exists (select 1 from response)
       `);
 
@@ -101,7 +101,7 @@ export const responseResolvers: Resolvers = {
      * verdict is `is_correct`.
      */
     recordReview: async (_parent, { questionId, known }, context) => {
-      const viewer = requireAuth(context);
+      const viewer = await requireAuth(context);
       await requireWithinRateLimit(context, "review", SUBMIT_RULE);
 
       const [question] = await context.db
@@ -116,7 +116,7 @@ export const responseResolvers: Resolvers = {
         with response as (
           insert into user_responses (user_id, question_id, selected_answer, is_correct)
           values (
-            ${viewer._id}::uuid,
+            ${viewer.id}::uuid,
             ${question.id}::uuid,
             ${known ? question.correctAnswer : ""},
             ${known}
@@ -135,7 +135,7 @@ export const responseResolvers: Resolvers = {
           end,
           last_login_date     = now(),
           updated_at          = now()
-        where id = ${viewer._id}::uuid
+        where id = ${viewer.id}::uuid
           and exists (select 1 from response)
       `);
 

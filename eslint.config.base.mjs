@@ -29,4 +29,11 @@ export default [
       ],
     },
   },
+  {
+    // The auth guards are async: a bare requireRole() with its await missing
+    // checks nothing. This rule needs type information, so src only.
+    files: ["src/**/*.ts"],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: { "@typescript-eslint/no-floating-promises": "error" },
+  },
 ];

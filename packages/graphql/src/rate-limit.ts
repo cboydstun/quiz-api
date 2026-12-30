@@ -40,6 +40,12 @@ export interface RateLimitDecision {
 export const AUTH_RULE: RateLimitRule = { limit: 10, windowSeconds: 60 };
 
 /**
+ * Sign-in attempts at one address, whoever makes them. Set above AUTH_RULE so
+ * that one caller cannot use it up and lock the owner out on their own.
+ */
+export const ACCOUNT_RULE: RateLimitRule = { limit: 30, windowSeconds: 60 };
+
+/**
  * Answer submission. A 200-item run fires 200 concurrent mutations by design,
  * so this has to clear a whole run comfortably while still bounding a loop
  * pointed at the leaderboard.

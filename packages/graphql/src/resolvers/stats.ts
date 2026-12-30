@@ -29,7 +29,7 @@ export const statsResolvers: Resolvers = {
       // A user's answer history is theirs; an admin may read it too. This is a
       // permission failure, not an authentication one, so it must surface as
       // "Forbidden" — saying "Unauthorized" would log the caller out.
-      requireSelfOrAdmin(context, parent.id);
+      await requireSelfOrAdmin(context, parent.id);
 
       const result = await context.db.execute<DomainRow>(sql`
         select

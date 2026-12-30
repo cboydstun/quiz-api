@@ -181,14 +181,14 @@ export const trailResolvers: Resolvers = {
     },
 
     myTrailRun: async (_parent, _args, context) => {
-      const viewer = requireAuth(context);
+      const viewer = await requireAuth(context);
 
       const [run] = await context.db
         .select()
         .from(trailRuns)
         .where(
           and(
-            eq(trailRuns.userId, viewer._id),
+            eq(trailRuns.userId, viewer.id),
             eq(trailRuns.trailDate, trailDateFor(new Date())),
           ),
         )
@@ -200,7 +200,7 @@ export const trailResolvers: Resolvers = {
 
   Mutation: {
     recordTrailRun: async (_parent, { input }, context) => {
-      const viewer = requireAuth(context);
+      const viewer = await requireAuth(context);
       await requireWithinRateLimit(context, "trail-run", SUBMIT_RULE);
 
       assertRecordableDate(input.trailDate, new Date());
@@ -213,7 +213,7 @@ export const trailResolvers: Resolvers = {
       const [inserted] = await context.db
         .insert(trailRuns)
         .values({
-          userId: viewer._id,
+          userId: viewer.id,
           trailDate: input.trailDate,
           legsReached: input.legsReached,
           completed: input.completed,
@@ -236,7 +236,7 @@ export const trailResolvers: Resolvers = {
         .from(trailRuns)
         .where(
           and(
-            eq(trailRuns.userId, viewer._id),
+            eq(trailRuns.userId, viewer.id),
             eq(trailRuns.trailDate, input.trailDate),
           ),
         )

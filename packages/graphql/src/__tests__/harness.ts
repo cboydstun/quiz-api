@@ -19,6 +19,13 @@ export interface GraphQLResponse<T = Record<string, unknown>> {
   errors: { message: string; extensions?: Record<string, unknown> }[];
 }
 
+export interface ExecuteOptions {
+  variables?: Record<string, unknown>;
+  token?: string;
+  /** The caller's address. Omitted, every request shares one bucket. */
+  ip?: string;
+}
+
 export interface TestHarness {
   db: Database;
   /**
@@ -27,7 +34,7 @@ export interface TestHarness {
    */
   execute: <T = Record<string, unknown>>(
     query: string,
-    options?: { variables?: Record<string, unknown>; token?: string },
+    options?: ExecuteOptions,
   ) => Promise<GraphQLResponse<T>>;
   createUser: (overrides?: Partial<SeedUser>) => Promise<UserRow>;
   tokenFor: (user: UserRow) => string;
@@ -53,12 +60,13 @@ export async function createHarness(): Promise<TestHarness> {
 
   async function execute<T>(
     query: string,
-    options: { variables?: Record<string, unknown>; token?: string } = {},
+    options: ExecuteOptions = {},
   ): Promise<GraphQLResponse<T>> {
     const headers: Record<string, string> = {
       "content-type": "application/json",
       accept: APOLLO_ACCEPT,
       authorization: options.token ?? "",
+      ...(options.ip ? { "x-forwarded-for": options.ip } : {}),
     };
 
     const response = await yoga.fetch(`${ORIGIN}${ENDPOINT}`, {

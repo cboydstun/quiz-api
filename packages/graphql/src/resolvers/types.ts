@@ -19,6 +19,12 @@ export const typeResolvers: Resolvers = {
     updatedAt: (user) => user.updatedAt.toISOString(),
   },
 
+  // Its own resolver, not User's: the column is nullable and the field is not,
+  // so an author with no username would otherwise null the whole list.
+  QuestionAuthor: {
+    username: (user) => displayName(user),
+  },
+
   Question: {
     createdAt: (question) => question.createdAt.toISOString(),
     updatedAt: (question) => question.updatedAt.toISOString(),
@@ -32,9 +38,9 @@ export const typeResolvers: Resolvers = {
      * one response, which is what makes a score-ranked leaderboard farmable.
      * Editors keep it because /management edits it.
      */
-    correctAnswer: (question: QuestionModel, _args, context) => {
+    correctAnswer: async (question: QuestionModel, _args, context) => {
       if (question.fromBulkList) {
-        requireRole(context, QUESTION_EDITOR_ROLES);
+        await requireRole(context, QUESTION_EDITOR_ROLES);
       }
       return question.correctAnswer;
     },

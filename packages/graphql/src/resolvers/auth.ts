@@ -1,12 +1,21 @@
-import { eq, or } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { users } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
 import { buildAuthUrl, exchangeCode } from "../auth/google";
 import { signToken } from "../auth/jwt";
 import { hashPassword, verifyPassword } from "../auth/password";
-import { badInput, unauthenticated } from "../errors";
-import { requireWithinRateLimit } from "../auth/guards";
-import { AUTH_RULE } from "../rate-limit";
+import {
+  badInput,
+  forbidden,
+  tooManyRequests,
+  unauthenticated,
+} from "../errors";
+import {
+  requireRole,
+  requireWithinRateLimit,
+  USER_ADMIN_ROLES,
+} from "../auth/guards";
+import { ACCOUNT_RULE, AUTH_RULE, checkRateLimit } from "../rate-limit";
 
 const MIN_PASSWORD_LENGTH = 8;
 const MIN_USERNAME_LENGTH = 3;
@@ -42,7 +51,9 @@ export const authResolvers: Resolvers = {
 
   Mutation: {
     register: async (_parent, { input }, context) => {
-      await requireWithinRateLimit(context, "register", AUTH_RULE);
+      await requireWithinRateLimit(context, "register", AUTH_RULE, {
+        by: "address",
+      });
 
       const email = input.email.trim().toLowerCase();
       const username = input.username.trim();
@@ -67,12 +78,17 @@ export const authResolvers: Resolvers = {
       // management page's use of this same mutation).
       let role: "USER" | "EDITOR" | "ADMIN" | "SUPER_ADMIN" = "USER";
       if (input.role && input.role !== "USER") {
-        // Read the viewer directly rather than going through requireAuth: an
-        // anonymous caller asking for a role should get "you may not do that",
-        // not an authentication error that makes the client drop its token.
-        const viewer = context.viewer;
-        if (viewer?.role !== "ADMIN" && viewer?.role !== "SUPER_ADMIN") {
+        // Checked before requireRole: an anonymous caller asking for a role
+        // should get "you may not do that", not an authentication error that
+        // makes the client drop its token.
+        if (!context.viewer) {
           throw badInput("Cannot assign a role during self-registration");
+        }
+        await requireRole(context, USER_ADMIN_ROLES);
+        // Same rule as changeUserRole. Nothing in the API can demote or delete
+        // a SUPER_ADMIN, so an admin able to make one could not be undone.
+        if (input.role === "SUPER_ADMIN") {
+          throw forbidden("cannot create a SUPER_ADMIN");
         }
         role = input.role;
       }
@@ -111,12 +127,21 @@ export const authResolvers: Resolvers = {
     },
 
     login: async (_parent, { email, password }, context) => {
-      await requireWithinRateLimit(context, "login", AUTH_RULE);
+      await requireWithinRateLimit(context, "login", AUTH_RULE, {
+        by: "address",
+      });
+      const address = email.trim().toLowerCase();
+      const guesses = await checkRateLimit(
+        "login-account",
+        address,
+        ACCOUNT_RULE,
+      );
+      if (!guesses.allowed) throw tooManyRequests(guesses.retryAfter);
 
       const [user] = await context.db
         .select()
         .from(users)
-        .where(eq(users.email, email.trim().toLowerCase()))
+        .where(eq(users.email, address))
         .limit(1);
 
       // One message for both branches so the endpoint cannot be used to
@@ -131,7 +156,9 @@ export const authResolvers: Resolvers = {
     },
 
     authenticateWithGoogle: async (_parent, { code }, context) => {
-      await requireWithinRateLimit(context, "google", AUTH_RULE);
+      await requireWithinRateLimit(context, "google", AUTH_RULE, {
+        by: "address",
+      });
 
       let profile;
       try {
@@ -144,30 +171,42 @@ export const authResolvers: Resolvers = {
         );
       }
 
+      // The Google id decides. An email can move to another person's Google
+      // account, and then it says nothing about who owns the account here.
+      const [known] = await context.db
+        .select()
+        .from(users)
+        .where(eq(users.googleId, profile.googleId))
+        .limit(1);
+      if (known) return { token: signToken(known), user: known };
+
       const [existing] = await context.db
         .select()
         .from(users)
-        .where(
-          or(
-            eq(users.googleId, profile.googleId),
-            eq(users.email, profile.email),
-          ),
-        )
+        .where(sql`lower(${users.email}) = ${profile.email}`)
         .limit(1);
 
       if (existing) {
-        // Linking an existing password account to Google on first Google login.
-        if (existing.googleId) {
-          return { token: signToken(existing), user: existing };
-        }
-
+        // Registration never verified this address, so the password may belong
+        // to someone who claimed it first. Google has verified it: drop the
+        // password, and refuse every token issued up to now. Whole seconds, to
+        // match `iat` — otherwise the token signed below would be refused too.
         const [linked] = await context.db
           .update(users)
-          .set({ googleId: profile.googleId, updatedAt: new Date() })
-          .where(eq(users.id, existing.id))
+          .set({
+            googleId: profile.googleId,
+            password: null,
+            tokensValidFrom: new Date(Math.floor(Date.now() / 1000) * 1000),
+            updatedAt: new Date(),
+          })
+          .where(and(eq(users.id, existing.id), isNull(users.googleId)))
           .returning();
 
-        if (!linked) throw new Error("Failed to link Google account");
+        if (!linked) {
+          throw forbidden(
+            "this email is already linked to a different Google account",
+          );
+        }
         return { token: signToken(linked), user: linked };
       }
 

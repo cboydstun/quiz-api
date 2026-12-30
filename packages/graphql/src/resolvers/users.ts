@@ -5,10 +5,12 @@ import {
   requireAuth,
   requireRole,
   requireSelfOrAdmin,
+  requireWithinRateLimit,
   USER_ADMIN_ROLES,
 } from "../auth/guards";
 import { hashPassword, verifyPassword } from "../auth/password";
-import { badInput, forbidden, invalidToken, notFound } from "../errors";
+import { badInput, forbidden, notFound } from "../errors";
+import { AUTH_RULE, PUBLIC_RULE } from "../rate-limit";
 import { findUserById } from "../shared";
 
 const MIN_USERNAME_LENGTH = 3;
@@ -36,18 +38,14 @@ export function nextStreak(
 
 export const userResolvers: Resolvers = {
   Query: {
-    me: async (_parent, _args, context) => {
-      const viewer = requireAuth(context);
-      const user = await findUserById(context.db, viewer._id);
-      // A valid token for a deleted account: tell the client to drop it.
-      if (!user) throw invalidToken("User not found");
-      return user;
-    },
+    // requireAuth has already refused a valid token for a deleted account, in
+    // words that tell the client to drop it.
+    me: (_parent, _args, context) => requireAuth(context),
 
     // The one query whose result set grows with signups, so it is the one that
     // has to be paged rather than left to return every column of every row.
     users: async (_parent, { limit, offset }, context) => {
-      requireRole(context, USER_ADMIN_ROLES);
+      await requireRole(context, USER_ADMIN_ROLES);
       return context.db
         .select()
         .from(users)
@@ -62,6 +60,7 @@ export const userResolvers: Resolvers = {
      * requiring a token for, and a token is not something the landing page has.
      */
     userCount: async (_parent, _args, context): Promise<number> => {
+      await requireWithinRateLimit(context, "user-count", PUBLIC_RULE);
       const [row] = await context.db
         .select({ total: sql<number>`count(*)::int` })
         .from(users);
@@ -69,14 +68,14 @@ export const userResolvers: Resolvers = {
     },
 
     user: async (_parent, { id }, context) => {
-      requireSelfOrAdmin(context, id);
+      await requireSelfOrAdmin(context, id);
       return findUserById(context.db, id);
     },
   },
 
   Mutation: {
     changeUserRole: async (_parent, { userId, newRole }, context) => {
-      requireRole(context, USER_ADMIN_ROLES);
+      await requireRole(context, USER_ADMIN_ROLES);
 
       // Inherited rule: SUPER_ADMIN is only ever granted out of band.
       if (newRole === "SUPER_ADMIN") {
@@ -100,7 +99,7 @@ export const userResolvers: Resolvers = {
     },
 
     deleteUser: async (_parent, { userId }, context) => {
-      requireRole(context, USER_ADMIN_ROLES);
+      await requireRole(context, USER_ADMIN_ROLES);
 
       const target = await findUserById(context.db, userId);
       if (!target) throw notFound("User not found");
@@ -128,7 +127,7 @@ export const userResolvers: Resolvers = {
     },
 
     updateUsername: async (_parent, { username }, context) => {
-      const viewer = requireAuth(context);
+      const viewer = await requireAuth(context);
       const trimmed = username.trim();
 
       if (trimmed.length < MIN_USERNAME_LENGTH) {
@@ -143,14 +142,14 @@ export const userResolvers: Resolvers = {
         .where(eq(users.username, trimmed))
         .limit(1);
 
-      if (taken && taken.id !== viewer._id) {
+      if (taken && taken.id !== viewer.id) {
         throw badInput("Username is already taken");
       }
 
       const [updated] = await context.db
         .update(users)
         .set({ username: trimmed, updatedAt: new Date() })
-        .where(eq(users.id, viewer._id))
+        .where(eq(users.id, viewer.id))
         .returning();
 
       if (!updated) throw notFound("User not found");
@@ -162,10 +161,8 @@ export const userResolvers: Resolvers = {
       { currentPassword, newPassword },
       context,
     ) => {
-      const viewer = requireAuth(context);
-
-      const user = await findUserById(context.db, viewer._id);
-      if (!user) throw invalidToken("User not found");
+      const user = await requireAuth(context);
+      await requireWithinRateLimit(context, "password", AUTH_RULE);
 
       if (!(await verifyPassword(currentPassword, user.password))) {
         // Not an auth-token problem — the session is fine, the input is wrong.
@@ -190,7 +187,7 @@ export const userResolvers: Resolvers = {
     },
 
     updateLoginStreak: async (_parent, { userId }, context) => {
-      requireSelfOrAdmin(context, userId);
+      await requireSelfOrAdmin(context, userId);
 
       const user = await findUserById(context.db, userId);
       if (!user) throw notFound("User not found");

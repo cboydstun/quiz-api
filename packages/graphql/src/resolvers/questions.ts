@@ -47,7 +47,7 @@ export const questionResolvers: Resolvers = {
       { domain, limit, offset },
       context,
     ): Promise<QuestionModel[]> => {
-      requireAuth(context);
+      await requireAuth(context);
 
       const rows = await context.db
         .select({ question: questions, creator: users })
@@ -66,6 +66,7 @@ export const questionResolvers: Resolvers = {
     },
 
     questionCount: async (_parent, { domain }, context): Promise<number> => {
+      await requireWithinRateLimit(context, "question-count", PUBLIC_RULE);
       const [row] = await context.db
         .select({ total: sql<number>`count(*)::int` })
         .from(questions)
@@ -154,7 +155,7 @@ export const questionResolvers: Resolvers = {
       { id },
       context,
     ): Promise<QuestionModel | null> => {
-      requireAuth(context);
+      await requireAuth(context);
 
       const [row] = await context.db
         .select({ question: questions, creator: users })
@@ -169,7 +170,7 @@ export const questionResolvers: Resolvers = {
 
   Mutation: {
     createQuestion: async (_parent, { input }, context) => {
-      const viewer = requireRole(context, QUESTION_EDITOR_ROLES);
+      const viewer = await requireRole(context, QUESTION_EDITOR_ROLES);
       assertAnswerable(input.answers, input.correctAnswer);
 
       const [created] = await context.db
@@ -186,7 +187,7 @@ export const questionResolvers: Resolvers = {
             : null,
           points: input.points ?? 1,
           domain: input.domain?.trim() ? input.domain.trim() : null,
-          createdBy: viewer._id,
+          createdBy: viewer.id,
         })
         .returning();
 
@@ -195,7 +196,7 @@ export const questionResolvers: Resolvers = {
     },
 
     updateQuestion: async (_parent, { id, input }, context) => {
-      requireRole(context, QUESTION_EDITOR_ROLES);
+      await requireRole(context, QUESTION_EDITOR_ROLES);
       assertAnswerable(input.answers, input.correctAnswer);
 
       const [updated] = await context.db
@@ -221,7 +222,7 @@ export const questionResolvers: Resolvers = {
     },
 
     deleteQuestion: async (_parent, { id }, context) => {
-      requireRole(context, QUESTION_EDITOR_ROLES);
+      await requireRole(context, QUESTION_EDITOR_ROLES);
 
       const deleted = await context.db
         .delete(questions)

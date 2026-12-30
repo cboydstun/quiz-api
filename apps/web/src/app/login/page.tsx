@@ -290,6 +290,10 @@ export default function LoginPage() {
           >
             Sign in with Google
           </Button>
+          <p className="mt-4 mb-0 text-xs leading-normal text-mute-500">
+            Using Google with an existing account replaces its password. From
+            then on, sign in with Google.
+          </p>
         </Panel>
 
         <div className="mt-4 text-center">

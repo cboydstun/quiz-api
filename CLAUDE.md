@@ -45,7 +45,7 @@ the default bundler for `dev` and `build`.
 
 ## The frontend/backend contract
 
-The frontend's 23 GraphQL operations were written first and are treated as
+The frontend's GraphQL operations were written first and are treated as
 fixed. `packages/graphql/src/typeDefs.ts` mirrors them field-for-field. When
 changing an operation, update the SDL, the resolver, and the hand-written
 TypeScript interface next to the `gql` tag in `apps/web` in the same commit —
@@ -122,10 +122,26 @@ drizzle-kit does not read `.env.local`; the scripts go through `dotenv-cli`.
 One module per domain under `packages/graphql/src/resolvers/`. Authorization
 goes through `packages/graphql/src/auth/guards.ts` (`requireAuth`,
 `requireRole`, `requireSelfOrAdmin`) — no resolver hand-rolls a role check.
+**All three are async and must be awaited**; a bare `requireRole()` checks
+nothing, and `no-floating-promises` is on to catch it. They load the account
+once per request and judge the caller by that row, never by the token, so a
+demotion, a deletion or a revoked token takes effect at once.
+
+`SUPER_ADMIN` is granted only in the database: `changeUserRole` and `register`
+both refuse it.
+
+Rate limits (`src/rate-limit.ts`) are keyed on the caller's account, except
+sign-in and registration, which pass `by: "address"` — they hand out accounts,
+so a per-account allowance could be minted. Without the `UPSTASH_*` variables
+the counters are per server instance. The alias and depth limits in `server.ts`
+must stay above what the app sends (no aliases, depth 4).
 
 `getLeaderboard` is intentionally public: `/leaderboard` has no route guard on
 the client, so requiring a token there would bounce every anonymous visitor to
 `/login` through the error link.
+
+`Question.createdBy` is a `QuestionAuthor` (id and username), not a `User`: any
+signed-in user can read a question, and must not get the author's email with it.
 
 `questions { createdBy { … } }` is resolved with a join in the list and single
 queries rather than per row. Over `neon-http` every query is its own HTTPS
@@ -134,11 +150,17 @@ fallback exists only for callers that did not join.
 
 ### Auth
 
-JWT (HS256, 1 day) in `Authorization: Bearer`, verified with an explicit
+JWT (HS256, 30 days) in `Authorization: Bearer`, verified with an explicit
 algorithm allow-list. The claim is `_id`, not `sub`, inherited from the old
 backend — keep it, and keep `JWT_SECRET`, so tokens issued before the cutover
 stay valid. Passwords are bcrypt at cost 10, matching the hashes imported from
 MongoDB.
+
+Google sign-in matches on the Google id first and the email second. Linking to
+an existing account clears its password and sets `users.tokens_valid_from`,
+which refuses every older token: registration never verifies an email, so the
+password may belong to someone who claimed the address first. There is no
+password reset, so a linked account signs in with Google only.
 
 `register` honours an explicit `role` only when an existing ADMIN/SUPER_ADMIN
 is the caller. The old backend trusted `input.role` from anonymous callers,
@@ -160,12 +182,21 @@ also rejects graphql 17, which is now npm `latest`).
 
 ## Frontend
 
-### Everything is a client component
+### Mostly client components
 
-`apps/web/src/app/layout.tsx` is the only server component. Every page and
-component under `src/app` and `src/components` is `"use client"` because they
-use Apollo hooks and `AuthContext`. The one exception is the GraphQL route
-handler, which is server-only by definition.
+Pages and components that use Apollo hooks or `AuthContext` are `"use client"`.
+The exceptions are what a crawler has to be able to read: the landing page,
+`/practice`, `/practice/[domain]`, study materials, the legal pages, the layouts that carry
+metadata, and `sitemap.ts` / `robots.ts`. Those that need the database read it
+directly through `src/lib/server/`, not through `/v1/graphql`.
+
+**A failed read there rejects; it never resolves to an empty result.** Treating
+a timeout as "no domains" served 404s for pages that exist. Use `orNull` where
+a page can render without the value. `/practice/[domain]` is ISR at ten minutes,
+so a question edit shows only after that and one more visit.
+
+`/trail` is a daily run, one attempt per user per UTC day. The route is seeded
+by the date, and the unique index on `trail_runs` is what enforces the rule.
 
 ### Provider chain
 
