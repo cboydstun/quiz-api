@@ -309,6 +309,32 @@ describe("QuizPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shares a fresh run but not a retry of its misses", async () => {
+    const user = userEvent.setup();
+    renderQuiz(gradeStrictly, { signedIn: false });
+    await startEasyQuiz(user);
+
+    await user.click(screen.getByLabelText("Class B"));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("What reduces visibility most?");
+    await user.click(screen.getByLabelText("Fog"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+
+    const post = await screen.findByRole("link", { name: "Post to X" });
+    expect(
+      new URL(post.getAttribute("href")!).searchParams.get("url"),
+    ).toMatch(/\/share\/quiz-1-2-easy$/);
+
+    await user.click(screen.getByRole("button", { name: /retry 1 missed/i }));
+    await user.click(await screen.findByLabelText("Fog"));
+    await user.click(screen.getByRole("button", { name: "Submit Run" }));
+
+    await screen.findByText("0 / 1");
+    expect(
+      screen.queryByRole("link", { name: "Post to X" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("does not offer a retry when nothing was missed", async () => {
     const user = userEvent.setup();
     renderQuiz(() => ({

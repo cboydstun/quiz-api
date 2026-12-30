@@ -206,6 +206,12 @@ a timeout as "no domains" served 404s for pages that exist. Use `orNull` where
 a page can render without the value. `/practice/[domain]` is ISR at ten minutes,
 so a question edit shows only after that and one more visit.
 
+`/share/[card]` is a score carried entirely by its URL (`src/lib/share.ts`);
+nothing is stored, so anyone can edit the numbers. It may hold only bounded
+integers and known words, never free text or a username. The page is `noindex`
+but deliberately **not** disallowed in `robots.ts`: that would also turn away
+the crawlers that fetch the preview card.
+
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule.
 

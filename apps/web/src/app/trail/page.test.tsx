@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -471,6 +472,27 @@ describe("TrailPage", () => {
     expect(
       screen.queryByRole("button", { name: "Launch" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("offers the result for sharing, at the debrief and later that day", async () => {
+    const sharedUrl = async () => {
+      const post = await screen.findByRole("link", { name: "Post to X" });
+      return new URL(post.getAttribute("href")!).searchParams.get("url");
+    };
+    const expected = new RegExp(
+      `/share/trail-${TRAIL_DATE}-2-2-2-2-arrived$`,
+    );
+    const user = userEvent.setup();
+
+    renderTrail({ signedIn: false });
+    await flyToTheEnd(user);
+    expect(await sharedUrl()).toMatch(expected);
+
+    // Coming back: the stored result, on the already-flown screen.
+    cleanup();
+    renderTrail({ signedIn: false });
+    await screen.findByText("Trail Flown");
+    expect(await sharedUrl()).toMatch(expected);
   });
 
   it("cannot commit before an answer is chosen", async () => {

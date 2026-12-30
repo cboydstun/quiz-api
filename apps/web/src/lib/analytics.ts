@@ -24,6 +24,7 @@ export type AnalyticsEvent =
   | "quiz_signup_prompt"
   | "trail_start"
   | "trail_end"
+  | "share_click"
   | "sign_up"
   | "login";
 

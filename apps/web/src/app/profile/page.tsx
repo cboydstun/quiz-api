@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { ShareScore } from "@/components/ShareScore";
 import { formatDate } from "@/lib/format";
 import { messageFrom } from "@/lib/errors";
 import type { Role } from "@/types";
@@ -313,6 +314,18 @@ export default function ProfilePage() {
             />
           </div>
         </div>
+      )}
+
+      {profileUser.questionsAnswered > 0 && (
+        <ShareScore
+          className="mb-8 border border-line-hairline"
+          card={{
+            kind: "record",
+            points: profileUser.score,
+            answered: profileUser.questionsAnswered,
+            correct: profileUser.questionsCorrect,
+          }}
+        />
       )}
 
       <div className="grid gap-px border border-line-hairline bg-line-hairline lg:grid-cols-[1.2fr_1fr]">

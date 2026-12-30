@@ -17,8 +17,10 @@ import {
 import Link from "next/link";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { ShareScore } from "@/components/ShareScore";
 import { trackEvent } from "@/lib/analytics";
 import { messageFrom } from "@/lib/errors";
+import { shareDomain } from "@/lib/share";
 import type { QuizQuestion, User } from "@/types";
 
 /**
@@ -564,6 +566,21 @@ export default function QuizPage() {
               <Readout label="Points" value={points} unit="pts" />
             </div>
           </div>
+
+          {/* Not for a retry: its answers were on this screen a minute ago, so
+              the score would claim more than it shows. */}
+          {difficulty && !retrySet && (
+            <ShareScore
+              className="border-b border-line-hairline"
+              card={{
+                kind: "quiz",
+                correct: score,
+                total,
+                difficulty,
+                ...shareDomain(domainFilter),
+              }}
+            />
+          )}
 
           {/*
             The review. A list of Correct/Missed is a scoreboard; showing what
