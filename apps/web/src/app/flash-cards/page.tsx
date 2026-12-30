@@ -1,12 +1,13 @@
 "use client";
 
-import { messageFrom } from "@/lib/errors";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
 import { useRouter } from "next/navigation";
+import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
+import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import {
   Alert,
   Button,
@@ -16,6 +17,7 @@ import {
   Panel,
   Readout,
   Rule,
+  Select,
   Spinner,
   Status,
 } from "@/components/ds";
@@ -47,10 +49,6 @@ const GET_QUESTION: TypedDocumentNode<GetQuestionResult, GetQuestionVars> = gql`
       correctAnswer
       explanation
       domain
-      createdBy {
-        id
-        username
-      }
     }
   }
 `;
@@ -109,36 +107,48 @@ interface GetQuestionVars {
 const ALL = "All";
 
 /**
- * The answer face. "All of the above" is expanded into the answers it stands
- * for, because a card reading "all of the above" teaches nothing on its own.
+ * The answer face, in the bank's own English. "All of the above" is expanded
+ * into the answers it stands for, because a card reading "all of the above"
+ * teaches nothing on its own.
  */
 function cardBack(card: FlashCard): string[] {
-  const answer = (() => {
-    if (!card.correctAnswer) return ["No answer recorded"];
-    if (card.correctAnswer.toLowerCase() === "all of the above") {
-      return card.answers.filter(
-        (line) => line.toLowerCase() !== "all of the above",
-      );
-    }
-    return [card.correctAnswer];
-  })();
+  if (!card.correctAnswer) return ["No answer recorded"];
+  if (card.correctAnswer.toLowerCase() === "all of the above") {
+    return card.answers.filter(
+      (line) => line.toLowerCase() !== "all of the above",
+    );
+  }
+  return [card.correctAnswer];
+}
 
-  // The reason belongs on the back of the card, under the answer. A card that
-  // only names the answer drills recall; one that says why teaches.
-  return card.explanation ? [...answer, card.explanation] : answer;
+/**
+ * Dealt in a new order every time. In stored order each visit opened on the
+ * same cards, and with a bank of hundreds nobody ever reached the last ones.
+ */
+function shuffle(ids: readonly string[]): string[] {
+  const deck = [...ids];
+  for (let i = deck.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+  }
+  return deck;
 }
 
 export default function FlashCardsPage() {
   const [domain, setDomain] = useState<string>(ALL);
   const [queue, setQueue] = useState<string[]>([]);
   const [cards, setCards] = useState<Record<string, FlashCard>>({});
+  const [failed, setFailed] = useState<Record<string, true>>({});
   const [known, setKnown] = useState<string[]>([]);
   const [again, setAgain] = useState<string[]>([]);
   const [seen, setSeen] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, error: authError, retry } = useAuth();
+  const { t, name, path, errorText } = useLocale();
+  const { ready, bankText, original, toggleOriginal } = useBankText();
   const router = useRouter();
+  const client = useApolloClient();
 
   const {
     loading: idsLoading,
@@ -146,51 +156,78 @@ export default function FlashCardsPage() {
     data: idsData,
   } = useQuery(GET_QUESTION_IDS, {
     variables: { domain: domain === ALL ? null : domain },
+    skip: !user,
   });
   const { data: domainsData } = useQuery(GET_QUESTION_DOMAINS);
-  const [getQuestion, { error: questionError }] = useLazyQuery(GET_QUESTION);
   const [recordReview] = useMutation(RECORD_REVIEW);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login");
+    if (!authLoading && !user && !authError) {
+      router.push(path("/login"));
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, authError, router, path]);
 
   const questionIds = useMemo(
     () => idsData?.questions?.map((q) => q.id) ?? [],
     [idsData],
   );
 
-  // A new id set — a different domain, or the first load — restarts the deck.
-  useEffect(() => {
-    setQueue(questionIds);
+  const restart = useCallback(() => {
+    setQueue(shuffle(questionIds));
     setKnown([]);
     setAgain([]);
     setSeen(0);
     setIsFlipped(false);
   }, [questionIds]);
 
+  // A new id set — a different domain, or the first load — restarts the deck.
+  useEffect(restart, [restart]);
+
   const currentId = queue[0];
   const card = currentId ? cards[currentId] : undefined;
 
-  // Cards are fetched one at a time as they reach the front of the queue, and
-  // cached by id so a requeued card is never re-fetched.
-  useEffect(() => {
-    if (!currentId || cards[currentId]) return;
-    getQuestion({ variables: { id: currentId } })
-      .then(({ data }) => {
+  // One request a card, kept by id so that a requeued card is never fetched
+  // again. The next one is fetched too, so that a verdict does not end in a
+  // spinner.
+  const asked = useRef(new Set<string>());
+  const fetchCard = useCallback(
+    async (id: string) => {
+      if (asked.current.has(id)) return;
+      asked.current.add(id);
+      try {
+        const { data, error } = await client.query({
+          query: GET_QUESTION,
+          variables: { id },
+        });
         const question = data?.question;
-        if (question) {
-          setCards((prev) => ({ ...prev, [question.id]: question }));
-        }
-      })
-      .catch((err) => console.error("Error fetching question:", err));
-  }, [currentId, cards, getQuestion]);
+        if (!question) throw error ?? new Error("No such question");
+        setCards((prev) => ({ ...prev, [id]: question }));
+      } catch (err) {
+        console.error("Error fetching question:", err);
+        asked.current.delete(id);
+        setFailed((prev) => ({ ...prev, [id]: true }));
+      }
+    },
+    [client],
+  );
+  const nextId = queue[1];
+  useEffect(() => {
+    if (currentId) void fetchCard(currentId);
+    if (nextId) void fetchCard(nextId);
+  }, [currentId, nextId, fetchCard]);
+
+  const retryCard = (id: string) => {
+    setFailed(({ [id]: _, ...rest }) => rest);
+    void fetchCard(id);
+  };
+  /** Not a verdict: nothing was read, so nothing is recorded. */
+  const skipCard = (id: string) =>
+    setQueue((q) => [...q.filter((other) => other !== id), id]);
 
   const advance = useCallback(
     (verdict: "known" | "again") => {
-      if (!currentId) return;
+      // Nothing to judge until the card is on screen.
+      if (!currentId || !card) return;
       setSeen((s) => s + 1);
       setIsFlipped(false);
 
@@ -208,30 +245,24 @@ export default function FlashCardsPage() {
         setQueue((q) => [...q.filter((id) => id !== currentId), currentId]);
       }
     },
-    [currentId, recordReview],
+    [currentId, card, recordReview],
   );
-
-  const restart = useCallback(() => {
-    setQueue(questionIds);
-    setKnown([]);
-    setAgain([]);
-    setSeen(0);
-    setIsFlipped(false);
-  }, [questionIds]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Alt and the left arrow is the browser's Back, not a verdict.
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
-      // Buttons are skipped too: the card face is itself a button, so Space
-      // would otherwise both click it and run this handler.
       if (
         target &&
-        (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName) ||
+        (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
           target.isContentEditable)
       ) {
         return;
       }
       if (e.code === "Space") {
+        // A focused button or link answers to Space itself, the card included.
+        if (target?.closest("button, a")) return;
         e.preventDefault();
         setIsFlipped((f) => !f);
       } else if (e.key === "1" || e.key === "ArrowLeft") {
@@ -246,106 +277,81 @@ export default function FlashCardsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [advance]);
 
-  if (authLoading || idsLoading) return <Spinner label="Loading deck" />;
-  if (!user) return null;
-
-  const error = idsError ?? questionError;
-  if (error) {
-    return (
-      <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
-        <Alert tone="abort">
-          {messageFrom(
-            error,
-            "The deck could not be loaded. Try again shortly.",
-          )}
-        </Alert>
-      </div>
-    );
-  }
+  if (authLoading || !ready) return <Spinner label={t("Loading deck")} />;
+  if (!user) return authError ? <AccountUnavailable onRetry={retry} /> : null;
 
   const total = questionIds.length;
   const mastered = known.length;
   const pct = total ? Math.round((mastered / total) * 100) : 0;
-  const domains = [ALL, ...(domainsData?.questionDomains ?? [])];
+  const domains = domainsData?.questionDomains ?? [];
+  const domainName = domain === ALL ? t("All") : name(domain);
 
   return (
-    <div className="mx-auto max-w-mid px-4 sm:px-8 py-16">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+    <div className="mx-auto max-w-mid px-4 py-10 sm:px-8 sm:py-16">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
         <div>
           <Label tag="///" className="mb-4">
-            Recall Drill
+            {t("Recall Drill")}
           </Label>
           <h1 className="m-0 text-2xl font-medium tracking-tight text-bone-100">
-            Flash cards
+            {t("Flash Cards")}
           </h1>
         </div>
-        {domains.length > 1 && (
-          <div className="flex flex-wrap gap-2">
+        {domains.length > 0 && (
+          <Select
+            bare
+            label={t("Topic")}
+            className="w-full sm:w-[280px]"
+            value={domain}
+            onChange={(e) => setDomain(e.target.value)}
+          >
+            <option value={ALL}>{t("All")}</option>
             {domains.map((d) => (
-              <Button
-                key={d}
-                variant="outline"
-                size="sm"
-                selected={domain === d}
-                onClick={() => setDomain(d)}
-              >
-                {d}
-              </Button>
+              <option key={d} value={d}>
+                {name(d)}
+              </option>
             ))}
-          </div>
+          </Select>
         )}
       </div>
 
-      <div className="mb-8 grid grid-cols-2 gap-px border border-line-hairline bg-line-hairline lg:grid-cols-4">
-        <div className="bg-ink-800">
-          <Readout
-            label="Mastered"
-            value={mastered}
-            unit={`/ ${total}`}
-            tone={total > 0 && mastered === total ? "go" : "primary"}
-          />
-        </div>
-        <div className="bg-ink-800">
-          <Readout
-            label="Requeued"
-            value={again.length}
-            tone={again.length ? "caution" : "primary"}
-          />
-        </div>
-        <div className="bg-ink-800">
-          <Readout label="Reviewed" value={seen} />
-        </div>
-        <div className="bg-ink-800">
-          <Readout label="Progress" value={pct} unit="%" tone="signal" />
-        </div>
-      </div>
-
-      <div className="mb-8 h-0.5 bg-ink-950">
+      <div className="mb-6 h-0.5 bg-ink-950">
         <div
           className="h-0.5 bg-signal transition-[width] duration-[var(--duration-base)] ease-default"
           style={{ width: `${pct}%` }}
         />
       </div>
 
-      {total === 0 ? (
-        <Panel label="Empty Deck" tag="///" meta={domain} padding="lg">
+      {idsError ? (
+        <Alert tone="abort">
+          {errorText(
+            idsError,
+            "The deck could not be loaded. Try again shortly.",
+          )}
+        </Alert>
+      ) : !idsLoading && total === 0 ? (
+        <Panel label={t("Empty Deck")} tag="///" meta={domainName} padding="lg">
           <p className="m-0 text-sm text-mute-500">
-            No questions in this domain yet.
+            {t("No questions in this domain yet.")}
           </p>
         </Panel>
-      ) : !currentId ? (
-        <Panel label="Deck Cleared" tag="///" meta={domain} padding="lg">
+      ) : total > 0 && mastered === total ? (
+        <Panel
+          label={t("Deck Cleared")}
+          tag="///"
+          meta={domainName}
+          padding="lg"
+        >
           <div className="flex flex-wrap items-center justify-between gap-8">
             <div>
               <h2 className="m-0 mb-3 text-xl font-medium tracking-tight text-bone-100">
-                All {total} cards mastered
+                {t("Deck cleared: {n} of {n}", { n: total })}
               </h2>
               <p className="m-0 text-sm text-mute-500">
-                {seen} reviews logged
-                {again.length
-                  ? ` · ${again.length} required a second pass`
-                  : " · no requeues"}
-                . Recorded against your domain accuracy.
+                {t(
+                  "{seen} reviews, {again} cards needed another pass. Recorded in your accuracy by topic.",
+                  { seen, again: again.length },
+                )}
               </p>
             </div>
             {/*
@@ -354,32 +360,56 @@ export default function FlashCardsPage() {
             */}
             <div className="flex flex-wrap gap-2">
               <Status tone="go" filled>
-                Complete
+                {t("Complete")}
               </Status>
               <Link
-                href={
+                href={path(
                   domain === ALL
                     ? "/quiz"
-                    : `/quiz?domain=${encodeURIComponent(domain)}`
-                }
+                    : `/quiz?domain=${encodeURIComponent(domain)}`,
+                )}
                 className={buttonClass({ variant: "signal", size: "sm" })}
               >
-                Test It In A Run
+                {t("Test It In A Run")}
               </Link>
               <Button variant="outline" size="sm" onClick={restart}>
-                Run Again
+                {t("Run Again")}
               </Button>
             </div>
           </div>
         </Panel>
+      ) : currentId && !card && failed[currentId] ? (
+        <Alert tone="abort">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {t("This card could not be loaded.")}
+            <Button size="sm" onClick={() => retryCard(currentId)}>
+              {t("Try Again")}
+            </Button>
+            {queue.length > 1 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => skipCard(currentId)}
+              >
+                {t("Skip")}
+              </Button>
+            )}
+          </span>
+        </Alert>
       ) : !card ? (
-        <Spinner within="panel" label="Loading card" />
+        <Spinner within="panel" label={t("Loading card")} />
       ) : (
         <>
+          {/* Keyed, so that the next card never turns over on its way in and
+              shows its answer. */}
           <FlipCard
-            front={card.questionText}
-            back={cardBack(card)}
-            meta={card.domain ?? undefined}
+            key={`${card.id}:${seen}`}
+            front={bankText(card.questionText)}
+            back={cardBack(card).map((line) =>
+              line === "No answer recorded" ? t(line) : bankText(line),
+            )}
+            note={card.explanation ? bankText(card.explanation) : undefined}
+            meta={card.domain ? name(card.domain) : undefined}
             index={mastered + 1}
             total={total}
             stack={queue.length - 1}
@@ -394,43 +424,77 @@ export default function FlashCardsPage() {
                 size="sm"
                 onClick={() => advance("again")}
               >
-                Again
+                {t("Again")}
               </Button>
               <Button variant="go" size="sm" onClick={() => advance("known")}>
-                Got It
+                {t("Got It")}
               </Button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsFlipped((f) => !f)}
               >
-                {isFlipped ? "Hide Answer" : "Reveal"}
+                {t(isFlipped ? "Hide Answer" : "Reveal")}
               </Button>
+              {original !== null && (
+                <Button variant="ghost" size="sm" onClick={toggleOriginal}>
+                  {t(original ? "Show in Spanish" : "Show in English")}
+                </Button>
+              )}
               <Button variant="ghost" size="sm" onClick={restart}>
-                Restart
+                {t("Restart")}
               </Button>
             </div>
           </div>
-
-          <Rule label="Keys" className="mt-10" />
-          <div className="mt-4 flex flex-wrap gap-8">
-            {[
-              ["Space", "Reveal / hide"],
-              ["1 or ←", "Again"],
-              ["2 or →", "Got it"],
-            ].map(([key, meaning]) => (
-              <div key={key} className="flex items-center gap-3">
-                <span className="border border-line-strong px-[7px] py-[3px] font-mono text-3xs tracking-mono text-bone-100">
-                  {key}
-                </span>
-                <span className="label-mono text-mute-500">{meaning}</span>
-              </div>
-            ))}
-          </div>
         </>
       )}
+
+      <div className="mt-10 grid grid-cols-2 gap-px border border-line-hairline bg-line-hairline lg:grid-cols-4">
+        <div className="bg-ink-800">
+          <Readout
+            label={t("Mastered")}
+            value={mastered}
+            unit={`/ ${total}`}
+            tone={total > 0 && mastered === total ? "go" : "primary"}
+          />
+        </div>
+        <div className="bg-ink-800">
+          <Readout
+            label={t("Requeued")}
+            value={again.length}
+            tone={again.length ? "caution" : "primary"}
+          />
+        </div>
+        <div className="bg-ink-800">
+          <Readout label={t("Reviewed")} value={seen} />
+        </div>
+        <div className="bg-ink-800">
+          <Readout label={t("Progress")} value={pct} unit="%" tone="signal" />
+        </div>
+      </div>
+
+      {/* A phone has none of these. */}
+      <div className="max-sm:hidden">
+        <Rule label={t("Keys")} className="mt-10" />
+        <div className="mt-4 flex flex-wrap gap-8">
+          {(
+            [
+              [t("Space"), t("Reveal / hide")],
+              ["1 / ←", t("Again")],
+              ["2 / →", t("Got It")],
+            ] as const
+          ).map(([key, meaning]) => (
+            <div key={key} className="flex items-center gap-3">
+              <span className="border border-line-strong px-[7px] py-[3px] font-mono text-3xs tracking-mono text-bone-100">
+                {key}
+              </span>
+              <span className="label-mono text-mute-500">{meaning}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

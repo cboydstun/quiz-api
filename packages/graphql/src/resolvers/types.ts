@@ -15,6 +15,7 @@ import type { Resolvers } from "../generated/types";
 export const typeResolvers: Resolvers = {
   User: {
     username: (user) => displayName(user),
+    hasPassword: (user) => user.password !== null,
     consecutiveLoginDays: (user, _args, context) =>
       currentStreak(user, context.timeZone),
     lastLoginDate: (user) => toIso(user.lastLoginDate),

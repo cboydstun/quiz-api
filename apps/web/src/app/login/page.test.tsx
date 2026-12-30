@@ -5,7 +5,12 @@ import { createRecordingClient } from "@/test-utils/apollo";
 import { GraphQLError } from "graphql";
 import { chooseLocale } from "@/lib/i18n/locale";
 import { routerMock, setPathname } from "../../../vitest.setup";
-import { withGoogleState } from "@/lib/google-state";
+import {
+  forgetGoogleReturn,
+  STASH_GOOGLE_RETURN,
+  withGoogleState,
+} from "@/lib/google-state";
+import { remembersDevice } from "@/lib/token";
 import LoginPage from "./page";
 
 const authLogin = vi.fn();
@@ -32,7 +37,15 @@ const authPayload = (role: string) => ({
   },
 });
 
+/** Opens the page as the browser does, with the layout's script run first. */
+const arrive = (search: string) => {
+  window.history.replaceState({}, "", `/login${search}`);
+  new Function(STASH_GOOGLE_RETURN)();
+  expect(window.location.search).toBe("");
+};
+
 beforeEach(() => {
+  forgetGoogleReturn();
   authLogin.mockClear();
   window.history.replaceState({}, "", "/login");
 });
@@ -95,18 +108,14 @@ describe("LoginPage — Google OAuth callback", () => {
   /** Leaves for Google and comes back, as the browser would. */
   const returnFromGoogle = (code: string) => {
     const { searchParams } = new URL(withGoogleState("https://google.test/"));
-    window.history.replaceState(
-      {},
-      "",
-      `/login?code=${code}&state=${searchParams.get("state")}`,
-    );
+    arrive(`?code=${code}&state=${searchParams.get("state")}`);
   };
 
   it.each(["/login?code=planted", "/login?code=planted&state=guessed"])(
     "does not sign in from %s, which this tab never asked for",
     async (address) => {
       withGoogleState("https://google.test/");
-      window.history.replaceState({}, "", address);
+      arrive(address.slice("/login".length));
       const { Provider, countOf } = createRecordingClient(() => ({
         data: { authenticateWithGoogle: authPayload("USER") },
       }));
@@ -189,10 +198,24 @@ describe("LoginPage — Google OAuth callback", () => {
   });
 });
 
+it("only remembers the device when asked to", async () => {
+  const { Provider } = createRecordingClient(() => ({ data: null }));
+  render(
+    <Provider>
+      <LoginPage />
+    </Provider>,
+  );
+  const box = screen.getByRole("checkbox", { name: "Remember this device" });
+  expect(box).toBeChecked();
+  expect(remembersDevice()).toBe(true);
+  await userEvent.click(box);
+  expect(remembersDevice()).toBe(false);
+});
+
 describe("LoginPage — in Spanish", () => {
   it("hands a Google code to the Spanish page without spending it", async () => {
     chooseLocale("es");
-    window.history.replaceState({}, "", "/login?code=abc");
+    arrive("?code=abc");
     const { Provider, operations } = createRecordingClient(() => ({
       data: { passwordResetAvailable: false },
     }));
@@ -202,7 +225,7 @@ describe("LoginPage — in Spanish", () => {
       </Provider>,
     );
     await waitFor(() =>
-      expect(routerMock.replace).toHaveBeenCalledWith("/es/login?code=abc"),
+      expect(routerMock.replace).toHaveBeenCalledWith("/es/login"),
     );
     expect(operations.map((o) => o.operationName)).not.toContain(
       "AuthenticateWithGoogle",

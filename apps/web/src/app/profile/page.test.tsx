@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
@@ -19,6 +19,7 @@ const profile = (
   username: "operator",
   email: "operator@example.com",
   role: "USER",
+  hasPassword: true,
   score: 3720,
   questionsAnswered: 812,
   questionsCorrect: 640,
@@ -233,6 +234,7 @@ describe("ProfilePage — behaviour", () => {
   });
 
   it("sends the password change once both fields agree", async () => {
+    localStorage.setItem("token", "old-session");
     const user = userEvent.setup();
     const client = renderPage(({ operationName }) => {
       if (operationName === "GetUserProfile")
@@ -246,6 +248,7 @@ describe("ProfilePage — behaviour", () => {
               __typename: "UpdatePasswordResponse",
               success: true,
               message: "Password updated",
+              token: "new-session",
             },
           },
         };
@@ -262,8 +265,11 @@ describe("ProfilePage — behaviour", () => {
     await user.click(screen.getByRole("button", { name: /update password/i }));
 
     expect(
-      await screen.findByText("Password updated successfully"),
+      await screen.findByText(/Every other device is signed out/),
     ).toBeInTheDocument();
+    // The old token no longer works, so without this the next request would
+    // sign them out.
+    expect(localStorage.getItem("token")).toBe("new-session");
     expect(client.countOf("UpdatePassword")).toBe(1);
   });
 });
@@ -286,4 +292,23 @@ it("does not report a refused change as a success", async () => {
   );
   const text = await screen.findByText("Username is already taken");
   expect(text.closest("[role=alert]")).toHaveTextContent("FAULT");
+});
+
+it("offers another try when the record cannot be loaded", async () => {
+  localStorage.setItem("token", "jwt-123");
+  let fails = true;
+  renderPage(() =>
+    fails ? new Error("offline") : { data: { me: profile([]) } },
+  );
+  const retry = await screen.findByRole("button", { name: "Try Again" });
+  expect(routerMock.push).not.toHaveBeenCalled();
+  fails = false;
+  await userEvent.click(retry);
+  expect(await screen.findByText("Operator Record")).toBeInTheDocument();
+});
+
+it("has no password form for an account that signs in with Google", async () => {
+  renderPage(() => ({ data: { me: { ...profile([]), hasPassword: false } } }));
+  expect(await screen.findByText(/You sign in with Google/)).toBeVisible();
+  expect(screen.queryByLabelText("Current Password")).not.toBeInTheDocument();
 });

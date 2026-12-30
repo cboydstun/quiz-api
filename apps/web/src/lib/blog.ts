@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "@/lib/site";
+import { linkPreview } from "@/lib/i18n/metadata";
 
 /** UTC, so that the server and every browser print the same day. */
 export function formatPostDate(date: Date): string {
@@ -11,10 +11,6 @@ export function formatPostDate(date: Date): string {
   });
 }
 
-/**
- * A page's own `openGraph` and `twitter` replace the root layout's whole, image
- * and site name included, so everything is here.
- */
 export function blogMetadata(
   path: string,
   title: string,
@@ -24,19 +20,6 @@ export function blogMetadata(
     title,
     description,
     alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      title,
-      description,
-      url: path,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/opengraph-image"],
-    },
+    ...linkPreview({ title, description, url: path }),
   };
 }

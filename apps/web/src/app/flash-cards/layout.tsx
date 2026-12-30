@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
+import { alternatesFor } from "@/lib/i18n/locale";
 
 /**
  * The page itself is a client component and cannot export metadata, so the
@@ -9,13 +11,13 @@ export const metadata: Metadata = {
   title: "Flash Cards",
   description:
     "Work through the Part 107 question bank as flash cards, filtered by knowledge area.",
-  alternates: { canonical: "/flash-cards" },
-  openGraph: {
+  alternates: alternatesFor("/flash-cards", "en"),
+  ...linkPreview({
     title: "Flash Cards",
     description:
       "Work through the Part 107 question bank as flash cards, filtered by knowledge area.",
     url: "/flash-cards",
-  },
+  }),
 };
 
 export default function FlashCardsLayout({

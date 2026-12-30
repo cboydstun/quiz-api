@@ -65,6 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/exam",
     "/practice",
     "/leaderboard",
+    "/study-materials",
     "/register",
     ...domains.map((domain) => `/practice/${domainSlug(domain)}`),
   ];

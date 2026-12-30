@@ -397,13 +397,111 @@ export const ES = {
   "Load More": "Ver más",
   "End of Standings": "Fin de la tabla",
 
+  // Flash cards
+  "Loading deck": "Cargando tarjetas",
+  "Loading card": "Cargando tarjeta",
+  "The deck could not be loaded. Try again shortly.":
+    "No se pudieron cargar las tarjetas. Inténtelo en un momento.",
+  "This card could not be loaded.": "No se pudo cargar esta tarjeta.",
+  "Recall Drill": "Repaso de memoria",
+  Topic: "Tema",
+  Mastered: "Aprendidas",
+  Requeued: "Por repetir",
+  Reviewed: "Repasadas",
+  Progress: "Progreso",
+  "Empty Deck": "Sin tarjetas",
+  "No questions in this domain yet.": "Todavía no hay preguntas de este tema.",
+  "Deck Cleared": "Terminado",
+  "Deck cleared: {n} of {n}": "Tarjetas completadas: {n} de {n}",
+  "{seen} reviews, {again} cards needed another pass. Recorded in your accuracy by topic.":
+    "Repasos: {seen}. Tarjetas que necesitó repetir: {again}. Se guardó en su precisión por tema.",
+  Complete: "Completo",
+  "Test It In A Run": "Ponerlo a prueba",
+  "Run Again": "Otra vez",
+  "No answer recorded": "Sin respuesta registrada",
+  Again: "Repetir",
+  "Got It": "La sé",
+  Reveal: "Mostrar",
+  "Hide Answer": "Ocultar respuesta",
+  Restart: "Reiniciar",
+  Keys: "Teclas",
+  Space: "Espacio",
+  "Reveal / hide": "Mostrar u ocultar",
+  Prompt: "Pregunta",
+  "Tap or Space to reveal": "Toque o Espacio para mostrar",
+  "Tap or Space to return": "Toque o Espacio para volver",
+
+  // Study materials
+  "FAA remote pilot study guide":
+    "Guía de estudio para pilotos remotos de la FAA",
+  "Published by the Federal Aviation Administration in 2016. It is still the place to start, but it predates the current rules on night flight, flying over people and Remote ID. The documents below cover those.":
+    "Publicada por la Administración Federal de Aviación en 2016, en inglés. Sigue siendo el mejor punto de partida, pero es anterior a las reglas actuales sobre vuelo nocturno, vuelo sobre personas e identificación remota (Remote ID). Los documentos de abajo, también en inglés, las explican.",
+  "Download PDF": "Descargar PDF",
+  "Open in Browser": "Abrir en el navegador",
+  "What the test looks like": "Cómo es el examen",
+  Minutes: "Minutos",
+  "The question counts per topic follow the percentages in the FAA test provider's bulletin of September 29, 2025. The real test also has 5 questions that do not count.":
+    "El número de preguntas por tema sigue los porcentajes del boletín del proveedor de exámenes de la FAA del 29 de septiembre de 2025. El examen real también tiene 5 preguntas que no puntúan.",
+  "Since October 26, 2026 it also has questions with a chart image on screen that is not in the printed testing supplement. The images come from current FAA VFR charts, and the FAA does not publish them in advance, so practice reading whole sectional charts rather than the supplement's figures. The practice exam here has no images.":
+    "Desde el 26 de octubre de 2026 también tiene preguntas con una imagen de una carta en pantalla que no está en el suplemento impreso. Las imágenes vienen de las cartas VFR vigentes de la FAA, que no las publica antes, así que practique leyendo cartas seccionales completas y no solo las figuras del suplemento. El examen de práctica de este sitio no tiene imágenes.",
+  "Take a Practice Exam": "Hacer un examen de práctica",
+  "Read these with the guide": "Léalos junto con la guía",
+  "14 CFR part 107": "14 CFR parte 107",
+  "The rules themselves: operating limits, waivers and airspace authorization. When anything else disagrees with it, this is right.":
+    "Las reglas mismas: límites de operación, exenciones y autorización de espacio aéreo. Si otra fuente dice algo distinto, vale lo que dice esta.",
+  "AC 107-2A, Small Unmanned Aircraft System":
+    "AC 107-2A, Small Unmanned Aircraft System",
+  "The FAA's own explanation of part 107, from February 2021. Covers operations over people, night operations and Remote ID.":
+    "La explicación de la propia FAA sobre la parte 107, de febrero de 2021. Cubre las operaciones sobre personas, las operaciones nocturnas y Remote ID.",
+  "FAA-S-ACS-10B, Remote Pilot Airman Certification Standards":
+    "FAA-S-ACS-10B, Remote Pilot Airman Certification Standards",
+  "Every knowledge area the test can ask about, each with its code. The codes on your test report point back to it. Its percentage table is older than the topic mix above.":
+    "Todas las áreas de conocimiento que puede abarcar el examen, cada una con su código. Los códigos de su informe de resultados remiten a este documento. Su tabla de porcentajes es más antigua que la distribución de temas de arriba.",
+  "Airman Testing Community Advisories": "Airman Testing Community Advisories",
+  "Where the FAA announces changes to the test.":
+    "Donde la FAA anuncia los cambios en el examen.",
+  "What the 2016 guide covers": "Qué cubre la guía de 2016",
+  "Applicable regulations": "Reglamento aplicable",
+  "Operating rules · 14 CFR 107": "Reglas de operación · 14 CFR 107",
+  "Certification and waivers": "Certificación y exenciones",
+  "Remote pilot responsibilities": "Responsabilidades del piloto remoto",
+  "Airspace and requirements": "Espacio aéreo y requisitos",
+  "Airspace classification and operating requirements":
+    "Clasificación del espacio aéreo y requisitos de operación",
+  "Special use airspace": "Espacio aéreo de uso especial",
+  "Authorization via LAANC": "Autorización mediante LAANC",
+  "Weather and performance": "Meteorología y rendimiento",
+  "Aviation weather sources": "Fuentes de meteorología aeronáutica",
+  "Effects of weather on small unmanned aircraft performance":
+    "Efectos del clima en el rendimiento de las aeronaves no tripuladas pequeñas",
+  "Loading and center of gravity": "Carga y centro de gravedad",
+  "Determining aircraft performance": "Cálculo del rendimiento de la aeronave",
+  "Radio communication procedures": "Procedimientos de comunicación por radio",
+  "Physiological effects of drugs and alcohol":
+    "Efectos fisiológicos de las drogas y el alcohol",
+  "Aeronautical decision-making and judgment":
+    "Toma de decisiones y criterio aeronáutico",
+  "Maintenance and preflight inspection procedures":
+    "Mantenimiento e inspección previa al vuelo",
+  "Study Guide Preview": "Vista previa de la guía",
+  "FAA Remote Pilot Study Guide PDF":
+    "PDF de la guía de estudio para pilotos remotos de la FAA",
+  "Your account could not be loaded. You are still signed in.":
+    "No se pudo cargar su cuenta. Su sesión sigue abierta.",
+
+  "Password updated. Every other device is signed out.":
+    "Contraseña cambiada. Se cerró la sesión en los demás dispositivos.",
+  "You sign in with Google, so there is no password to change here.":
+    "Usted entra con Google, así que aquí no hay contraseña que cambiar.",
+
   // What the server answers, word for word
+  "This account signs in with Google and has no password":
+    "Esta cuenta entra con Google y no tiene contraseña",
   "Username or email already exists":
     "Ese nombre de usuario o correo electrónico ya está en uso",
   "Username is already taken": "Ese nombre de usuario ya está en uso",
   "Enter a valid email address": "Escriba un correo electrónico válido",
   "Current password is incorrect": "La contraseña actual no es correcta",
-  "Password updated successfully": "Contraseña cambiada",
   "Username must be at least 3 characters long":
     "El nombre de usuario debe tener al menos 3 caracteres",
   "Password must be at least 8 characters long":

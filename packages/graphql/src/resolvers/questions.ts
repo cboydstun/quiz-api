@@ -32,7 +32,19 @@ function clamp(value: number, min: number, max: number): number {
  * The answer list must actually contain the correct answer, or the question is
  * unanswerable and `submitAnswer` can never return isCorrect: true.
  */
-function assertAnswerable(answers: string[], correctAnswer: string): void {
+function assertAnswerable({
+  answers,
+  correctAnswer,
+  points,
+}: {
+  answers: string[];
+  correctAnswer: string;
+  points?: number | null;
+}): void {
+  // At 0 a correct answer earns nothing, and an emptied box sends 0.
+  if (points != null && points < 1) {
+    throw badInput("Points must be at least 1");
+  }
   if (answers.length < 2) {
     throw badInput("A question needs at least two answers");
   }
@@ -282,7 +294,7 @@ export const questionResolvers: Resolvers = {
   Mutation: {
     createQuestion: async (_parent, { input }, context) => {
       const viewer = await requireRole(context, QUESTION_EDITOR_ROLES);
-      assertAnswerable(input.answers, input.correctAnswer);
+      assertAnswerable(input);
 
       const [created] = await context.db
         .insert(questions)
@@ -308,7 +320,7 @@ export const questionResolvers: Resolvers = {
 
     updateQuestion: async (_parent, { id, input }, context) => {
       await requireRole(context, QUESTION_EDITOR_ROLES);
-      assertAnswerable(input.answers, input.correctAnswer);
+      assertAnswerable(input);
 
       const [updated] = await context.db
         .update(questions)

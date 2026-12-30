@@ -18,7 +18,13 @@ import {
 import { localeOf, returnPath } from "@/lib/i18n/locale";
 import type { Message } from "@/lib/i18n/translate";
 import { useLocale } from "@/lib/i18n/use-locale";
-import { claimGoogleState, withGoogleState } from "@/lib/google-state";
+import {
+  claimGoogleState,
+  forgetGoogleReturn,
+  readGoogleReturn,
+  withGoogleState,
+} from "@/lib/google-state";
+import { rememberDevice } from "@/lib/token";
 import { trackEvent } from "@/lib/analytics";
 import type { Role, User } from "@/types";
 
@@ -165,6 +171,12 @@ export default function LoginPage() {
     ],
   );
 
+  // Ticked to begin with, whatever an earlier visit to this page left behind.
+  // Not on the way back from Google, which is when it counts.
+  useEffect(() => {
+    if (!readGoogleReturn()) rememberDevice(true);
+  }, []);
+
   useEffect(() => {
     if (!authLoading && user) {
       redirectBasedOnRole(user.role);
@@ -172,17 +184,19 @@ export default function LoginPage() {
   }, [authLoading, user, redirectBasedOnRole]);
 
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("code");
+    const search = readGoogleReturn();
+    const code = new URLSearchParams(search).get("code");
     if (!code || exchangedCodeRef.current === code) return;
     exchangedCodeRef.current = code;
     // Google only knows the English address. Hand the code to this tab's own
     // language, which exchanges it.
     const own = returnPath("/login");
     if (localeOf(own) !== localeOf(window.location.pathname)) {
-      router.replace(own + window.location.search);
+      router.replace(own);
       return;
     }
-    if (!claimGoogleState(window.location.search)) {
+    forgetGoogleReturn();
+    if (!claimGoogleState(search)) {
       setError(t("Google authentication failed. Please try again."));
       return;
     }
@@ -284,6 +298,8 @@ export default function LoginPage() {
                 id="remember-me"
                 name="remember-me"
                 label={t("Remember this device")}
+                defaultChecked
+                onChange={(e) => rememberDevice(e.target.checked)}
               />
               {reset?.passwordResetAvailable && (
                 <Link

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { alternatesFor } from "@/lib/i18n/locale";
 import { PracticeIndexView } from "@/views/PracticeIndexView";
 
@@ -27,13 +28,13 @@ export const metadata: Metadata = {
     "areas — regulations, airspace, weather, loading and performance, and " +
     "the rest. Every question with its answer and an explanation.",
   alternates: alternatesFor("/practice", "en"),
-  openGraph: {
+  ...linkPreview({
     title: "Part 107 Practice Questions by Knowledge Area",
     description:
       "Free Part 107 practice questions grouped by the twelve FAA knowledge " +
       "areas, each with its answer explained.",
     url: "/practice",
-  },
+  }),
 };
 
 export default function PracticeIndexPage() {

@@ -27,6 +27,8 @@ export const typeDefs = /* GraphQL */ `
     username: String!
     email: String!
     role: Role!
+    "False for an account that signs in with Google only."
+    hasPassword: Boolean!
 
     score: Int!
     questionsAnswered: Int!
@@ -313,6 +315,11 @@ export const typeDefs = /* GraphQL */ `
   type UpdatePasswordResponse {
     success: Boolean!
     message: String!
+    """
+    From updatePassword only: a new session for the caller, because the change
+    ends every older one, theirs included.
+    """
+    token: String
   }
 
   """

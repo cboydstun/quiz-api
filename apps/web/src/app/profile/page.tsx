@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { ShareScore } from "@/components/ShareScore";
+import { readToken, replaceToken } from "@/lib/token";
 import { formatDate } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/use-locale";
 import type { Role } from "@/types";
@@ -28,6 +30,7 @@ const GET_USER_PROFILE: TypedDocumentNode<GetUserProfileResult> = gql`
       username
       email
       role
+      hasPassword
       score
       questionsAnswered
       questionsCorrect
@@ -81,6 +84,7 @@ const UPDATE_PASSWORD: TypedDocumentNode<
     ) {
       success
       message
+      token
     }
   }
 `;
@@ -103,6 +107,7 @@ interface ProfileUser {
   username: string;
   email: string;
   role: Role;
+  hasPassword: boolean;
   score: number;
   questionsAnswered: number;
   questionsCorrect: number;
@@ -138,7 +143,11 @@ interface UpdateUsernameVars {
 }
 
 interface UpdatePasswordResult {
-  updatePassword: { success: boolean; message: string } | null;
+  updatePassword: {
+    success: boolean;
+    message: string;
+    token: string | null;
+  } | null;
 }
 interface UpdatePasswordVars {
   currentPassword: string;
@@ -187,10 +196,10 @@ export default function ProfilePage() {
   // provided" off the wire — that message carries neither marker the Apollo
   // error link watches for, so nothing else moved them along.
   useEffect(() => {
-    if (!loading && !profileUser) {
+    if (!loading && !profileUser && !(error && readToken())) {
       router.push(path("/login"));
     }
-  }, [loading, profileUser, router, path]);
+  }, [loading, profileUser, error, router, path]);
 
   useEffect(() => {
     const userId = profileUser?.id;
@@ -237,7 +246,9 @@ export default function ProfilePage() {
         fail(errorText(result.error, "Failed to update password"));
         return;
       }
-      succeed(t("Password updated successfully"));
+      // The change ended every session, this one included.
+      if (updated.token) replaceToken(updated.token);
+      succeed(t("Password updated. Every other device is signed out."));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -248,8 +259,11 @@ export default function ProfilePage() {
 
   if (loading) return <Spinner label={t("Loading record")} />;
 
-  // The effect above is already pushing to /login.
-  if (!profileUser) return null;
+  // With no error, the effect above is already pushing to /login.
+  if (!profileUser)
+    return error && readToken() ? (
+      <AccountUnavailable onRetry={() => void refetch()} />
+    ) : null;
 
   const accuracy =
     profileUser && profileUser.questionsAnswered > 0
@@ -427,34 +441,44 @@ export default function ProfilePage() {
 
           <Rule className="my-6" />
 
-          <form onSubmit={handlePasswordUpdate}>
-            <TextField
-              id="currentPassword"
-              label={t("Current Password")}
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-            <TextField
-              id="newPassword"
-              label={t("New Password")}
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              hint={t("Minimum 8 characters")}
-            />
-            <TextField
-              id="confirmPassword"
-              label={t("Confirm New Password")}
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              error={confirmPassword !== "" && confirmPassword !== newPassword}
-            />
-            <Button type="submit" variant="outline" size="sm" fullWidth>
-              {t("Update Password")}
-            </Button>
-          </form>
+          {profileUser.hasPassword ? (
+            <form onSubmit={handlePasswordUpdate}>
+              <TextField
+                id="currentPassword"
+                label={t("Current Password")}
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+              <TextField
+                id="newPassword"
+                label={t("New Password")}
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                hint={t("Minimum 8 characters")}
+              />
+              <TextField
+                id="confirmPassword"
+                label={t("Confirm New Password")}
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                error={
+                  confirmPassword !== "" && confirmPassword !== newPassword
+                }
+              />
+              <Button type="submit" variant="outline" size="sm" fullWidth>
+                {t("Update Password")}
+              </Button>
+            </form>
+          ) : (
+            <p className="m-0 text-sm leading-normal text-mute-400">
+              {t(
+                "You sign in with Google, so there is no password to change here.",
+              )}
+            </p>
+          )}
 
           <Rule className="my-6" />
 

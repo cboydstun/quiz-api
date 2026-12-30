@@ -184,6 +184,9 @@ signs in with Google only, and password reset will not give it a password.
 The way back from Google is `/login?code=`, and only the tab that left may use it:
 `src/lib/google-state.ts` in the web app adds a one-time `state` and checks it.
 
+`updatePassword` also ends every older session, and returns a new token that the
+caller must store (`replaceToken`) or be signed out by its own change.
+
 Password reset (`src/auth/reset.ts`) stores nothing: the link is signed with a key
 that includes the current password hash, so changing the password kills it. It is
 off, and `/login` hides it, until `RESEND_API_KEY` and `EMAIL_FROM` are set. The
@@ -265,7 +268,7 @@ answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, practice, standings, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, practice, study, flash cards, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 
@@ -287,7 +290,7 @@ it, are the same components as the English pages; the address is the only thing 
 
 `ApolloWrapper.tsx` holds the client. Link chain is `[errorLink, authLink, httpLink]`:
 
-- `authLink` reads `localStorage.getItem("token")` per request.
+- `authLink` reads the stored token (`readToken()`) per request.
 - `errorLink` does the message matching described above.
 - The endpoint is **relative** (`/v1/graphql`), same-origin. `NEXT_PUBLIC_API_URL`
   only exists to point at some other backend.
@@ -310,12 +313,17 @@ from `@apollo/client/react`; `MockedProvider` from `@apollo/client/testing/react
 ### Auth, routes, roles
 
 `src/contexts/AuthContext.tsx` is the single source of user state; the JWT lives
-only in `localStorage`, so there is no cookie and no server-side auth. The `me`
+only in browser storage, so there is no cookie and no server-side auth. Reach it through
+`src/lib/token.ts` alone: it is in `localStorage`, or in `sessionStorage` when
+"Remember this device" was unticked. When another tab changes who is signed in,
+the page reloads. The `me`
 query is skipped until the token is read in a mount effect, so `loading` is
-briefly false with `user === null` — always gate on `loading`.
+briefly false with `user === null` — always gate on `loading`. `error` with no
+user means the request failed, not that nobody is signed in: show
+`AccountUnavailable`, do not redirect.
 
 There is no middleware and no guard component: **each protected page guards
-itself** with an effect that pushes to `/login` when `!loading && !user`.
+itself** with an effect that pushes to `/login` when `!loading && !user && !error`.
 Replicate that on new protected pages.
 
 Roles are `USER | EDITOR | ADMIN | SUPER_ADMIN`. Client-side role checks are

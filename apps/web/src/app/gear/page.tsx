@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/i18n/metadata";
 import { notFound } from "next/navigation";
 import { Label } from "@/components/ds";
 import { Offers } from "@/components/Offers";
@@ -11,7 +12,11 @@ export const metadata: Metadata = {
   title: "Part 107 Courses and Gear",
   description,
   alternates: { canonical: "/gear" },
-  openGraph: { title: "Part 107 Courses and Gear", description, url: "/gear" },
+  ...linkPreview({
+    title: "Part 107 Courses and Gear",
+    description,
+    url: "/gear",
+  }),
 };
 
 /** Every live offer. Without one there is no page, and nothing links to it. */

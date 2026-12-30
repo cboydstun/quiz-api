@@ -228,4 +228,12 @@ describe("FlipCard", () => {
     expect(screen.getByText("Second")).toBeInTheDocument();
     expect(screen.getByText("14 CFR 107.51")).toBeInTheDocument();
   });
+
+  it("does not number the reason as if it were another answer", () => {
+    render(
+      <FlipCard front="Q" back="400 feet AGL" note="Part 107.51 says so" />,
+    );
+    expect(screen.getByText("Part 107.51 says so")).toBeInTheDocument();
+    expect(screen.queryByText("01")).not.toBeInTheDocument();
+  });
 });

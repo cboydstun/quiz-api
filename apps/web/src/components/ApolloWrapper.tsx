@@ -2,6 +2,7 @@
 "use client";
 
 import { localeOf, localePath } from "@/lib/i18n/locale";
+import { clearToken, readToken } from "@/lib/token";
 import {
   ApolloClient,
   CombinedGraphQLErrors,
@@ -26,9 +27,7 @@ const httpLink = createHttpLink({
 // of v3's setContext((operation, prevContext)). The previous context is the
 // first argument now, so `headers` is destructured off it directly.
 const authLink = new SetContextLink(({ headers }) => {
-  // Only access localStorage on the client side
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const token = readToken();
   return {
     headers: {
       ...headers,
@@ -71,7 +70,7 @@ const errorLink = new ErrorLink(({ error, operation }) => {
       ) {
         // Handle unauthorized errors only on the client side
         if (typeof window !== "undefined") {
-          localStorage.removeItem("token");
+          clearToken();
           // Somebody resetting a password often has a dead session here.
           // Leaving would lose the link they came with.
           if (window.location.pathname !== "/reset-password") {

@@ -219,3 +219,33 @@ describe("QuestionManagement editing", () => {
     ]);
   });
 });
+
+describe("QuestionManagement with gaps in the bank", () => {
+  const bank = {
+    questions: [
+      makeQuestion({ id: "1", prompt: "P1", hint: "bravo" }),
+      makeQuestion({ id: "2", prompt: "P2", hint: undefined }),
+      makeQuestion({ id: "3", prompt: "P3", hint: "alpha" }),
+    ],
+  };
+  const prompts = () =>
+    screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => within(row).getAllByRole("cell")[0].textContent);
+
+  it("sorts a column that is empty for some, with those last", async () => {
+    renderTable({ questionsData: bank });
+    const header = screen.getByRole("button", { name: /hint/i });
+    await userEvent.click(header);
+    expect(prompts()).toEqual(["P3", "P1", "P2"]);
+    await userEvent.click(header);
+    expect(prompts()).toEqual(["P1", "P3", "P2"]);
+  });
+
+  it("searches what the table shows and nothing else", async () => {
+    renderTable({ questionsData: bank });
+    await userEvent.type(screen.getByLabelText("Search questions"), "null");
+    expect(screen.getByText("No questions match.")).toBeVisible();
+  });
+});
