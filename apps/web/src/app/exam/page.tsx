@@ -23,6 +23,7 @@ import {
   Spinner,
 } from "@/components/ds";
 import { Offers } from "@/components/Offers";
+import { MissedTopics } from "@/components/MissedTopics";
 import { RunReview } from "@/components/RunReview";
 import { ShareScore } from "@/components/ShareScore";
 import { useAuth } from "@/contexts/AuthContext";
@@ -68,6 +69,7 @@ const PRACTICE_EXAM: TypedDocumentNode<{
         answers
         points
         area
+        domain
       }
     }
   }
@@ -668,6 +670,12 @@ function Results({ exam }: { exam: GradedExam }) {
             ))}
           </ul>
         </div>
+
+        <MissedTopics
+          questions={exam.questions}
+          breakdown={breakdown}
+          className="border-b border-line-hairline p-5"
+        />
 
         <RunReview
           questions={exam.questions}

@@ -22,6 +22,7 @@ import {
 } from "@apollo/client";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { Offers } from "@/components/Offers";
+import { MissedTopics } from "@/components/MissedTopics";
 import { RunReview } from "@/components/RunReview";
 import { PageIntro } from "@/components/PageIntro";
 import { RUN_MAX } from "@/lib/share";
@@ -76,6 +77,7 @@ const GET_RUN_QUESTIONS: TypedDocumentNode<
       answers
       hint
       points
+      domain
     }
   }
 `;
@@ -93,6 +95,7 @@ const GET_MISSED_QUESTIONS: TypedDocumentNode<
       answers
       hint
       points
+      domain
     }
   }
 `;
@@ -786,6 +789,12 @@ function QuizRun() {
               }}
             />
           )}
+
+          <MissedTopics
+            questions={questions}
+            breakdown={quizScore?.breakdown ?? []}
+            className="border-b border-line-hairline p-5"
+          />
 
           <RunReview
             questions={questions}

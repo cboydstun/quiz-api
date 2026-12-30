@@ -110,6 +110,8 @@ export type ExamQuestion = {
   answers: Array<Scalars['String']['output']>;
   /** The FAA content area it counts towards. */
   area: Scalars['String']['output'];
+  /** The bank's own topic, which is narrower: an area can cover seven. */
+  domain?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   points: Scalars['Int']['output'];
   questionText: Scalars['String']['output'];
@@ -896,6 +898,7 @@ export type ExamAreaRecordResolvers<ContextType = GraphQLContext, ParentType ext
 export type ExamQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamQuestion'] = ResolversParentTypes['ExamQuestion']> = ResolversObject<{
   answers?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   area?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  domain?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   questionText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
