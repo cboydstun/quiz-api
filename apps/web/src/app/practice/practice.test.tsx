@@ -130,6 +130,7 @@ describe("the published practice pages", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
     expect(links).toContain("/quiz?domain=Regulations");
+    expect(links).toContain("/flash-cards?domain=Regulations");
   });
 
   it("404s a slug that matches no domain", async () => {

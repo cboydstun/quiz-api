@@ -6,12 +6,14 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   lastDeckDomain,
   readDeck,
   saveDeck,
   type Deck,
 } from "@/lib/deck-session";
+import { FLASH_CARDS_INTRO } from "@/lib/quiz-intro";
 import { useBankText, useLocale } from "@/lib/i18n/use-locale";
 import {
   Alert,
@@ -134,7 +136,9 @@ export default function FlashCardsPage() {
     () => (owner ? lastDeckDomain(owner) : null),
     [owner],
   );
-  const domain = picked ?? lastDomain ?? ALL;
+  // ?domain=Regulations is how the practice pages link to one topic's deck.
+  const linked = useSearchParams().get("domain");
+  const domain = picked ?? linked ?? lastDomain ?? ALL;
   // The deck of the topic just left stays in state until the new one is dealt.
   const deck = dealt?.domain === domain ? dealt : null;
   const queue = deck?.queue ?? NOTHING;
@@ -275,15 +279,13 @@ export default function FlashCardsPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
         <div>
           <Label tag="///" className="mb-4">
-            {t("Recall Drill")}
+            {t(FLASH_CARDS_INTRO.kicker)}
           </Label>
           <h1 className="m-0 text-2xl font-medium tracking-tight text-bone-100">
-            {t("Flash Cards")}
+            {t(FLASH_CARDS_INTRO.title)}
           </h1>
           <p className="m-0 mt-3 max-w-[52ch] text-sm leading-normal text-mute-400">
-            {t(
-              "Answer in your head, turn the card over, then say whether you knew it. The ones you missed come back.",
-            )}
+            {t(FLASH_CARDS_INTRO.body)}
           </p>
         </div>
         {domains.length > 0 && (
@@ -292,7 +294,12 @@ export default function FlashCardsPage() {
             label={t("Topic")}
             className="w-full sm:w-[280px]"
             value={domain}
-            onChange={(e) => setPicked(e.target.value)}
+            onChange={(e) => {
+              setPicked(e.target.value);
+              // Or the topic linked to would come back with a refresh.
+              if (linked)
+                window.history.replaceState(null, "", window.location.pathname);
+            }}
           >
             <option value={ALL}>{t("All")}</option>
             {domains.map((d) => (

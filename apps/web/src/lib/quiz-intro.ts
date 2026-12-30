@@ -10,3 +10,10 @@ export const QUIZ_INTRO = {
   title: "Part 107 practice test",
   body: "Questions drawn at random from the full bank, graded at the end, with every answer explained. No account needed.",
 } as const satisfies Record<string, Message>;
+
+/** The same for /flash-cards. */
+export const FLASH_CARDS_INTRO = {
+  kicker: "Recall Drill",
+  title: "Part 107 flash cards",
+  body: "Answer in your head, turn the card over, then say whether you knew it. The ones you missed come back.",
+} as const satisfies Record<string, Message>;

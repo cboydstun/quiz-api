@@ -100,6 +100,7 @@ const readout = (label: string) =>
 
 // Leaves a shuffle in the order it was given.
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   Object.assign(auth, { user: OPERATOR, loading: false, error: null });
   vi.spyOn(Math, "random").mockReturnValue(0.999);
 });
@@ -236,6 +237,17 @@ describe("FlashCardsPage — keyboard", () => {
 });
 
 describe("FlashCardsPage — domain filter", () => {
+  it("opens on the topic it was linked to, until another is picked", async () => {
+    window.history.replaceState(null, "", "/flash-cards?domain=Weather");
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("Minimum flight visibility?");
+    expect(screen.getByLabelText("Topic")).toHaveValue("Weather");
+    await user.selectOptions(screen.getByLabelText("Topic"), "Regulations");
+    await screen.findByText("Maximum altitude for a small UA?");
+    expect(window.location.search).toBe("");
+  });
+
   it("refetches for the chosen domain and restarts the session", async () => {
     const user = userEvent.setup();
     const { operations } = renderPage();
