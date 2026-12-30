@@ -1,5 +1,6 @@
 "use client";
 
+import { messageFrom } from "@/lib/errors";
 import React, { useCallback, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -245,7 +246,15 @@ const MainContent: React.FC<MainContentProps> = ({
   switch (activeTab) {
     case "users":
       if (usersLoading) return <Spinner label="Loading operators" />;
-      if (usersError) return <Alert tone="abort">{usersError.message}</Alert>;
+      if (usersError)
+        return (
+          <Alert tone="abort">
+            {messageFrom(
+              usersError,
+              "Operators could not be loaded. Try again shortly.",
+            )}
+          </Alert>
+        );
       return <UserManagement user={user} usersData={usersData} {...props} />;
     case "questions":
       return <QuestionManagement user={user} {...props} />;
@@ -317,7 +326,7 @@ const ManagementPage: React.FC = () => {
     }
 
     try {
-      const { data } = await createQuestion({
+      const { data, error } = await createQuestion({
         variables: {
           input: {
             prompt: readField("prompt"),
@@ -332,7 +341,7 @@ const ManagementPage: React.FC = () => {
         },
       });
       if (!data?.createQuestion) {
-        notify("error", "Error adding question");
+        notify("error", messageFrom(error, "Error adding question"));
         return;
       }
       notify("success", "Question added successfully");
@@ -349,7 +358,7 @@ const ManagementPage: React.FC = () => {
     updatedQuestion: Question,
   ) => {
     try {
-      const { data } = await updateQuestion({
+      const { data, error } = await updateQuestion({
         variables: {
           questionId,
           input: {
@@ -365,7 +374,7 @@ const ManagementPage: React.FC = () => {
         },
       });
       if (!data?.updateQuestion) {
-        notify("error", "Failed to update question");
+        notify("error", messageFrom(error, "Failed to update question"));
         return;
       }
       notify("success", "Question updated successfully");
@@ -385,12 +394,14 @@ const ManagementPage: React.FC = () => {
       onConfirm: async () => {
         setConfirmation(null);
         try {
-          const { data } = await deleteQuestion({ variables: { questionId } });
+          const { data, error } = await deleteQuestion({
+            variables: { questionId },
+          });
           if (data?.deleteQuestion) {
             refetchQuestions();
             notify("success", "Question deleted successfully");
           } else {
-            notify("error", "Failed to delete question");
+            notify("error", messageFrom(error, "Failed to delete question"));
           }
         } catch (err) {
           console.error("Error deleting question:", err);
@@ -402,7 +413,7 @@ const ManagementPage: React.FC = () => {
 
   const handleRegisterUser = async (newUser: NewUser) => {
     try {
-      const { data } = await registerUser({
+      const { data, error } = await registerUser({
         variables: {
           input: {
             username: newUser.username,
@@ -416,16 +427,11 @@ const ManagementPage: React.FC = () => {
         notify("success", "User registered successfully");
         refetchUsers();
       } else {
-        notify("error", "Failed to register user");
+        notify("error", messageFrom(error, "Failed to register user"));
       }
     } catch (err) {
-      if (err instanceof Error) {
-        notify("error", `Error registering user: ${err.message}`);
-        console.error("Detailed error:", err);
-      } else {
-        notify("error", "An unknown error occurred");
-        console.error("Unknown error:", err);
-      }
+      console.error("Error registering user:", err);
+      notify("error", "Failed to register user");
     }
   };
 
@@ -446,11 +452,11 @@ const ManagementPage: React.FC = () => {
 
   const handleChangeUserRole = async (userId: string, newRole: Role) => {
     try {
-      const { data } = await changeUserRole({
+      const { data, error } = await changeUserRole({
         variables: { userId, newRole },
       });
       if (!data?.changeUserRole) {
-        notify("error", "Error changing user role");
+        notify("error", messageFrom(error, "Error changing user role"));
         return;
       }
       await refetchUsers();
@@ -469,12 +475,12 @@ const ManagementPage: React.FC = () => {
       onConfirm: async () => {
         setConfirmation(null);
         try {
-          const { data } = await deleteUser({ variables: { userId } });
+          const { data, error } = await deleteUser({ variables: { userId } });
           if (data?.deleteUser) {
             await refetchUsers();
             notify("success", "User deleted successfully");
           } else {
-            notify("error", "Failed to delete user");
+            notify("error", messageFrom(error, "Failed to delete user"));
           }
         } catch (err) {
           notify("error", "Error deleting user");

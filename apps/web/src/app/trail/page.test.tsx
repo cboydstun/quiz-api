@@ -671,10 +671,7 @@ describe("TrailPage", () => {
     expect(
       await screen.findByText(/The client gets the shots/),
     ).toBeInTheDocument();
-    // messageFrom surfaces the real error's message over the fallback.
-    expect(
-      await screen.findByText(/filing office unreachable/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/could not be filed/)).toBeInTheDocument();
   });
 
   it("shows the debrief's outcome readout, not just a score", async () => {

@@ -1,4 +1,4 @@
-import type { ReactNode, SelectHTMLAttributes } from "react";
+import { useId, type ReactNode, type SelectHTMLAttributes } from "react";
 import { cn } from "../cn";
 
 export interface SelectProps extends Omit<
@@ -36,6 +36,11 @@ export function Select({
   children,
   ...rest
 }: SelectProps) {
+  // A label only names its field through an id, so one is always there.
+  const fallbackId = useId();
+  const fieldId = id ?? fallbackId;
+  const hintId = `${fieldId}-hint`;
+
   return (
     <div className={cn("group", !bare && "mb-5", className)}>
       {label && (
@@ -46,7 +51,7 @@ export function Select({
         // is what actually conveys the requirement.
         <div className="mb-2 flex items-center gap-1">
           <label
-            htmlFor={id}
+            htmlFor={fieldId}
             className={cn(
               "label-mono transition-fast",
               error
@@ -64,7 +69,8 @@ export function Select({
         </div>
       )}
       <select
-        id={id}
+        id={fieldId}
+        aria-describedby={hint ? hintId : undefined}
         required={required}
         aria-invalid={error || undefined}
         className={cn(
@@ -82,6 +88,7 @@ export function Select({
       </select>
       {hint && (
         <div
+          id={hintId}
           className={cn(
             "mt-2 font-mono text-3xs uppercase tracking-label",
             error ? "text-abort" : "text-mute-500",
