@@ -10,6 +10,13 @@ export {
   type TrailLegPlan,
 } from "./trail/route";
 export { dealAnswers } from "./answer-order";
+export {
+  EXAM_AREAS,
+  EXAM_ITEMS,
+  EXAM_MINUTES,
+  EXAM_PASS_PERCENT,
+  type ExamAreaPlan,
+} from "./exam";
 export * from "./errors";
 export { signToken, verifyToken, type TokenPayload } from "./auth/jwt";
 export { hashPassword, verifyPassword } from "./auth/password";

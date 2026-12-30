@@ -224,6 +224,17 @@ Keep it per tab: on a shared computer `localStorage` would give one student's ru
 to the next. `saveRun` is one statement and safe to repeat, because response ids
 are derived from the run, the account and the question.
 
+`/exam` is a full-length practice exam. Its length, clock, pass mark and topic
+mix come from the FAA test provider's bulletin and live in
+`packages/graphql/src/exam.ts`; the older percentages in the FAA's Airman
+Certification Standards are out of date. An exam in progress is in
+`sessionStorage` (`src/lib/exam-session.ts`). `practiceExam` serves no prompt,
+because most prompts recite the rule being asked about.
+
+Never serve `questions.answers` in stored order to someone answering: half the
+bank is stored with the right answer first. `dealAnswers`
+(`packages/graphql/src/answer-order.ts`) shuffles them.
+
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule.
 

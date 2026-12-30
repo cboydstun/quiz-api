@@ -84,6 +84,20 @@ export type DomainAccuracy = {
   domain: Scalars['String']['output'];
 };
 
+/**
+ * A question in a practice exam. No prompt or hint: the real test has neither,
+ * and most prompts recite the rule being asked about.
+ */
+export type ExamQuestion = {
+  __typename?: 'ExamQuestion';
+  answers: Array<Scalars['String']['output']>;
+  /** The FAA content area it counts towards. */
+  area: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  points: Scalars['Int']['output'];
+  questionText: Scalars['String']['output'];
+};
+
 export type GoogleAuthUrl = {
   __typename?: 'GoogleAuthUrl';
   url: Scalars['String']['output'];
@@ -279,6 +293,18 @@ export type MutationUpdateUsernameArgs = {
   username: Scalars['String']['input'];
 };
 
+export type PracticeExam = {
+  __typename?: 'PracticeExam';
+  minutes: Scalars['Int']['output'];
+  passPercent: Scalars['Int']['output'];
+  questions: Array<ExamQuestion>;
+  /**
+   * How many questions stand in for an area the bank could not fill. 0 when the
+   * mix matches the FAA's published one.
+   */
+  standIns: Scalars['Int']['output'];
+};
+
 /**
  * A question published as reference content on /practice/[domain]. Carries the
  * answer and the explanation because the whole purpose is to be readable — and
@@ -317,6 +343,11 @@ export type Query = {
    * this is non-null, and the unique index refuses to record a second one.
    */
   myTrailRun?: Maybe<TrailRun>;
+  /**
+   * A full-length exam in the FAA's published mix, without the answer key.
+   * Public, like sampleQuestions. Grade it with gradeAnswers.
+   */
+  practiceExam: PracticeExam;
   /**
    * Questions published as study content for one domain, with answers and
    * explanations. Public and stable in order — these back server-rendered pages
@@ -693,6 +724,7 @@ export type ResolversTypes = ResolversObject<{
   CreateUserInput: CreateUserInput;
   DailyTrail: ResolverTypeWrapper<DailyTrail>;
   DomainAccuracy: ResolverTypeWrapper<DomainAccuracy>;
+  ExamQuestion: ResolverTypeWrapper<ExamQuestion>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   GoogleAuthUrl: ResolverTypeWrapper<GoogleAuthUrl>;
   GradedAnswer: ResolverTypeWrapper<GradedAnswer>;
@@ -703,6 +735,7 @@ export type ResolversTypes = ResolversObject<{
   LeaderboardResponse: ResolverTypeWrapper<LeaderboardResponse>;
   LeaderboardUser: ResolverTypeWrapper<LeaderboardUser>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  PracticeExam: ResolverTypeWrapper<PracticeExam>;
   PublishedQuestion: ResolverTypeWrapper<PublishedQuestion>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Question: ResolverTypeWrapper<QuestionModel>;
@@ -730,6 +763,7 @@ export type ResolversParentTypes = ResolversObject<{
   CreateUserInput: CreateUserInput;
   DailyTrail: DailyTrail;
   DomainAccuracy: DomainAccuracy;
+  ExamQuestion: ExamQuestion;
   Float: Scalars['Float']['output'];
   GoogleAuthUrl: GoogleAuthUrl;
   GradedAnswer: GradedAnswer;
@@ -739,6 +773,7 @@ export type ResolversParentTypes = ResolversObject<{
   LeaderboardResponse: LeaderboardResponse;
   LeaderboardUser: LeaderboardUser;
   Mutation: Record<PropertyKey, never>;
+  PracticeExam: PracticeExam;
   PublishedQuestion: PublishedQuestion;
   Query: Record<PropertyKey, never>;
   Question: QuestionModel;
@@ -772,6 +807,14 @@ export type DomainAccuracyResolvers<ContextType = GraphQLContext, ParentType ext
   answered?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   correct?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   domain?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type ExamQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ExamQuestion'] = ResolversParentTypes['ExamQuestion']> = ResolversObject<{
+  answers?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  area?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  points?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  questionText?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type GoogleAuthUrlResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['GoogleAuthUrl'] = ResolversParentTypes['GoogleAuthUrl']> = ResolversObject<{
@@ -821,6 +864,13 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   updateUsername?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateUsernameArgs, 'username'>>;
 }>;
 
+export type PracticeExamResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PracticeExam'] = ResolversParentTypes['PracticeExam']> = ResolversObject<{
+  minutes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  passPercent?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  questions?: Resolver<Array<ResolversTypes['ExamQuestion']>, ParentType, ContextType>;
+  standIns?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
 export type PublishedQuestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PublishedQuestion'] = ResolversParentTypes['PublishedQuestion']> = ResolversObject<{
   answers?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   correctAnswer?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -837,6 +887,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   getLeaderboard?: Resolver<ResolversTypes['LeaderboardResponse'], ParentType, ContextType, Partial<QueryGetLeaderboardArgs>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   myTrailRun?: Resolver<Maybe<ResolversTypes['TrailRun']>, ParentType, ContextType>;
+  practiceExam?: Resolver<ResolversTypes['PracticeExam'], ParentType, ContextType>;
   publishedQuestions?: Resolver<Array<ResolversTypes['PublishedQuestion']>, ParentType, ContextType, RequireFields<QueryPublishedQuestionsArgs, 'domain'>>;
   question?: Resolver<Maybe<ResolversTypes['Question']>, ParentType, ContextType, RequireFields<QueryQuestionArgs, 'id'>>;
   questionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType, Partial<QueryQuestionCountArgs>>;
@@ -940,12 +991,14 @@ export type Resolvers<ContextType = GraphQLContext> = ResolversObject<{
   AuthPayload?: AuthPayloadResolvers<ContextType>;
   DailyTrail?: DailyTrailResolvers<ContextType>;
   DomainAccuracy?: DomainAccuracyResolvers<ContextType>;
+  ExamQuestion?: ExamQuestionResolvers<ContextType>;
   GoogleAuthUrl?: GoogleAuthUrlResolvers<ContextType>;
   GradedAnswer?: GradedAnswerResolvers<ContextType>;
   LeaderboardEntry?: LeaderboardEntryResolvers<ContextType>;
   LeaderboardResponse?: LeaderboardResponseResolvers<ContextType>;
   LeaderboardUser?: LeaderboardUserResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
+  PracticeExam?: PracticeExamResolvers<ContextType>;
   PublishedQuestion?: PublishedQuestionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Question?: QuestionResolvers<ContextType>;

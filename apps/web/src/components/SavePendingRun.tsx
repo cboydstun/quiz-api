@@ -2,43 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  CombinedGraphQLErrors,
-  gql,
-  type TypedDocumentNode,
-} from "@apollo/client";
+import { CombinedGraphQLErrors } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
-import type { TrailRunRecord } from "@/app/trail/types";
 import { Alert, Button } from "@/components/ds";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackEvent } from "@/lib/analytics";
+import { SAVE_RUN } from "@/lib/grading";
 import {
   clearPendingRun,
   PENDING_RUN_EVENT,
   readPendingRuns,
-  type RunAnswer,
 } from "@/lib/pending-run";
-
-const SAVE_RUN: TypedDocumentNode<SaveRunResult, SaveRunVars> = gql`
-  mutation SaveRun($input: SaveRunInput!) {
-    saveRun(input: $input) {
-      saved
-      correct
-      points
-    }
-  }
-`;
-
-interface SaveRunResult {
-  saveRun: { saved: boolean; correct: number; points: number } | null;
-}
-interface SaveRunVars {
-  input: {
-    runId: string;
-    answers: RunAnswer[];
-    trail: TrailRunRecord | null;
-  };
-}
 
 interface Outcome {
   /** Whose it is. Nobody else is shown it. */

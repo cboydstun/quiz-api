@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asc, eq, isNotNull, sql } from "drizzle-orm";
+import { asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { questions, users } from "@quiz/db";
 import type { Resolvers } from "../generated/types";
 import {
@@ -9,6 +9,7 @@ import {
   QUESTION_EDITOR_ROLES,
 } from "../auth/guards";
 import { dealAnswers } from "../answer-order";
+import { drawExam, EXAM_MINUTES, EXAM_PASS_PERCENT } from "../exam";
 import { PUBLIC_RULE } from "../rate-limit";
 import { badInput, notFound } from "../errors";
 import type { QuestionModel } from "../models";
@@ -111,6 +112,53 @@ export const questionResolvers: Resolvers = {
         ...row,
         answers: dealAnswers(row.answers, row.id, run),
       }));
+    },
+
+    /**
+     * Two reads: the draw needs every question's domain, but only the sixty
+     * drawn need their text.
+     */
+    practiceExam: async (_parent, _args, context) => {
+      await requireWithinRateLimit(context, "exam", PUBLIC_RULE);
+
+      const pool = await context.db
+        .select({ id: questions.id, domain: questions.domain })
+        .from(questions)
+        .where(isNotNull(questions.domain))
+        .orderBy(sql`random()`);
+      const { drawn, standIns } = drawExam(pool);
+
+      const rows = drawn.length
+        ? await context.db
+            .select({
+              id: questions.id,
+              questionText: questions.questionText,
+              answers: questions.answers,
+              points: questions.points,
+            })
+            .from(questions)
+            .where(
+              inArray(
+                questions.id,
+                drawn.map((item) => item.id),
+              ),
+            )
+            // Again, so the areas are mixed and stand-ins are not all last.
+            .orderBy(sql`random()`)
+        : [];
+
+      const areaOf = new Map(drawn.map((item) => [item.id, item.area]));
+      const run = randomUUID();
+      return {
+        minutes: EXAM_MINUTES,
+        passPercent: EXAM_PASS_PERCENT,
+        standIns,
+        questions: rows.map((row) => ({
+          ...row,
+          answers: dealAnswers(row.answers, row.id, run),
+          area: areaOf.get(row.id)!,
+        })),
+      };
     },
 
     /**

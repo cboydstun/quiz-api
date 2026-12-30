@@ -52,7 +52,7 @@ describe("Navbar", () => {
   it("hides the bar's Create Account with a variant, not a bare hidden", () => {
     render(<Navbar links={LINKS} />);
     const link = screen.getByRole("link", { name: /create account/i });
-    expect(link).toHaveClass("max-lg:hidden");
+    expect(link).toHaveClass("max-xl:hidden");
     expect(link).not.toHaveClass("hidden");
   });
 

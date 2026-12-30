@@ -21,6 +21,7 @@ export type ShareCard =
       /** A slug, not a name: only the server can say what domain it is. */
       domainSlug?: string;
     }
+  | { kind: "exam"; correct: number; total: number }
   | {
       kind: "trail";
       date: string;
@@ -36,11 +37,13 @@ export type ShareDifficulty = "EASY" | "MEDIUM" | "HARD";
 
 const QUIZ =
   /^quiz-(\d{1,3})-(\d{1,3})-(easy|medium|hard)(?:-([a-z0-9]+(?:-[a-z0-9]+)*))?$/;
+const EXAM = /^exam-(\d{1,2})-(\d{1,2})$/;
 const TRAIL =
   /^trail-(\d{4}-\d{2}-\d{2})-(\d)-(\d)-(\d{1,2})-(\d{1,2})-(arrived|down)$/;
 const RECORD = /^record-(\d{1,7})-(\d{1,7})-(\d{1,7})$/;
 
 const MAX_QUIZ_ITEMS = 200;
+const MAX_EXAM_ITEMS = 60;
 const MAX_LEGS = 8;
 const MAX_SLUG_LENGTH = 60;
 
@@ -50,6 +53,8 @@ export function encodeShare(card: ShareCard): string {
       const base = `quiz-${card.correct}-${card.total}-${card.difficulty.toLowerCase()}`;
       return card.domainSlug ? `${base}-${card.domainSlug}` : base;
     }
+    case "exam":
+      return `exam-${card.correct}-${card.total}`;
     case "trail":
       return [
         "trail",
@@ -81,6 +86,14 @@ export function parseShare(value: string): ShareCard | null {
       difficulty: quiz[3]!.toUpperCase() as ShareDifficulty,
       ...(slug ? { domainSlug: slug } : {}),
     };
+  }
+
+  const exam = EXAM.exec(value);
+  if (exam) {
+    const correct = Number(exam[1]);
+    const total = Number(exam[2]);
+    if (total < 1 || total > MAX_EXAM_ITEMS || correct > total) return null;
+    return { kind: "exam", correct, total };
   }
 
   const trail = TRAIL.exec(value);
@@ -142,6 +155,8 @@ export function shareText(card: ShareCard): string {
   switch (card.kind) {
     case "quiz":
       return `I scored ${card.correct}/${card.total} (${percent(card)}%) on a ${card.difficulty} Part 107 practice run.`;
+    case "exam":
+      return `I scored ${card.correct}/${card.total} (${percent(card)}%) on a full-length Part 107 practice exam.`;
     case "trail":
       return card.completed
         ? `I flew all ${card.legs} legs of the ${card.date} Part 107 trail, ${card.correct}/${card.total} correct.`
@@ -156,6 +171,8 @@ export function shareHeadline(card: ShareCard): string {
   switch (card.kind) {
     case "quiz":
       return `${card.correct}/${card.total} on a ${card.difficulty} Part 107 run`;
+    case "exam":
+      return `${card.correct}/${card.total} on a Part 107 practice exam`;
     case "trail":
       return card.completed
         ? `Arrived: ${card.legs} of ${card.legs} legs on the Part 107 trail`
@@ -189,6 +206,19 @@ export function shareStats(card: ShareCard): ShareStat[] {
         accuracy,
         { label: "Difficulty", value: card.difficulty },
       ];
+    case "exam": {
+      // On the count: 69.5% rounds to the pass mark without reaching it.
+      const passed = card.correct * 100 >= 70 * card.total;
+      return [
+        { label: "Score", value: `${card.correct} / ${card.total}` },
+        { ...accuracy, tone: passed ? "go" : "abort" },
+        {
+          label: "Result",
+          value: passed ? "Pass" : "Fail",
+          tone: passed ? "go" : "abort",
+        },
+      ];
+    }
     case "trail":
       return [
         { label: "Reached", value: `${card.legsReached} / ${card.legs}` },

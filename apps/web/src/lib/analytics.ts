@@ -22,6 +22,8 @@ export type AnalyticsEvent =
   | "quiz_start"
   | "quiz_complete"
   | "quiz_signup_prompt"
+  | "exam_start"
+  | "exam_complete"
   | "trail_start"
   | "trail_end"
   | "share_click"

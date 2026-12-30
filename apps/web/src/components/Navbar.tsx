@@ -22,6 +22,7 @@ import {
 const PUBLIC_LINKS: NavLinkSpec[] = [
   { href: "/", label: "Overview" },
   { href: "/quiz", label: "Evaluation" },
+  { href: "/exam", label: "Exam" },
   { href: "/trail", label: "Trail" },
   { href: "/study-materials", label: "Study Materials" },
   { href: "/leaderboard", label: "Standings" },
