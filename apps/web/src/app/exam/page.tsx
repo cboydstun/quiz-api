@@ -366,6 +366,7 @@ function Sitting({ exam }: { exam: ExamSession }) {
           onToggleOriginal={toggleOriginal}
           selected={answers[question.id]}
           onSelect={choose}
+          onEnter={index < last ? () => goTo(index + 1) : undefined}
           footer={
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button
