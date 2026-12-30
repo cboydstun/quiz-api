@@ -1,13 +1,13 @@
 /**
- * Answers are entered as a single comma-separated field in both the create form
- * and the inline table editor. Those two used to disagree — the create form
- * split on "," and trimmed, the editor split on the literal ", " — so editing a
- * question saved with "a,b" collapsed it to one answer. Both call this now.
+ * Answers are typed one to a line. They used to be separated by commas, which a
+ * third of the bank has inside an answer: opening one of those to fix a typo
+ * cut it into pieces.
  */
 export const splitAnswers = (value: string): string[] =>
-  value
-    .split(",")
-    .map((answer) => answer.trim())
-    .filter((answer) => answer.length > 0);
+  cleanAnswers(value.split("\n"));
 
-export const joinAnswers = (answers: string[]): string => answers.join(", ");
+/** What is saved: the editor keeps blank lines while somebody is typing. */
+export const cleanAnswers = (answers: string[]): string[] =>
+  answers.map((answer) => answer.trim()).filter(Boolean);
+
+export const joinAnswers = (answers: string[]): string => answers.join("\n");

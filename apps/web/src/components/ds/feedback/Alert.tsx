@@ -83,7 +83,7 @@ export function Alert({
           type="button"
           onClick={onDismiss}
           aria-label={t("Dismiss message")}
-          className="label-mono text-mute-500 transition-fast hover:text-bone-100 focus-signal cursor-pointer"
+          className="label-mono text-mute-400 transition-fast hover:text-bone-100 focus-signal cursor-pointer"
         >
           {t("Clear")}
         </button>

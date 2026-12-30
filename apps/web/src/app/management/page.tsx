@@ -13,7 +13,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useAuth } from "@/contexts/AuthContext";
 import Banner, { type BannerKind } from "@/components/Banner";
 import { Alert, Label, Spinner } from "@/components/ds";
-import { splitAnswers } from "@/lib/questions";
+import { cleanAnswers, splitAnswers } from "@/lib/questions";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
   USER_ADMIN_ROLES,
@@ -364,7 +364,7 @@ const ManagementPage: React.FC = () => {
           input: {
             prompt: updatedQuestion.prompt,
             questionText: updatedQuestion.questionText,
-            answers: updatedQuestion.answers,
+            answers: cleanAnswers(updatedQuestion.answers),
             correctAnswer: updatedQuestion.correctAnswer,
             hint: updatedQuestion.hint ?? "",
             explanation: updatedQuestion.explanation ?? "",
@@ -496,11 +496,7 @@ const ManagementPage: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col lg:flex-row border-t border-line-hairline">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} user={user} />
-      {/*
-        Offset matches Sidebar's fixed 264px rail exactly. It used to be
-        ml-64 (256px), which left an 8px sliver of content under the rail.
-      */}
-      <div className="min-w-0 grow px-4 py-10 sm:px-8 lg:ml-[264px]">
+      <div className="min-w-0 grow px-4 py-10 sm:px-8">
         <Label tag="///" className="mb-6">
           Control
         </Label>
