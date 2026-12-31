@@ -18,6 +18,7 @@
     "db:migrate": "pnpm --filter @quiz/db migrate",
     "migrate:mongo": "dotenv -e .env -- tsx scripts/migrate-mongo.ts",
     "seed:questions": "dotenv -e .env.local -- tsx scripts/seed-questions.ts",
+    "correct:questions": "dotenv -e .env.local -- tsx scripts/correct-questions.ts",
     "typecheck:scripts": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
