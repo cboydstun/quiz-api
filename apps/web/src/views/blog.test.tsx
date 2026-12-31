@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { TEST_OFFERS } from "@/test-utils/offers";
 
 const post = {
   slug: "night-flying",
@@ -33,7 +34,17 @@ const { findPost, listPosts, redirect, notFound } = vi.hoisted(() => ({
   }),
 }));
 vi.mock("@/lib/server/blog", () => ({ findPost, listPosts }));
-vi.mock("next/navigation", () => ({ redirect, notFound }));
+vi.mock("next/navigation", () => ({
+  redirect,
+  notFound,
+  usePathname: () => "/blog/night-flying",
+}));
+vi.mock("@/lib/offers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/offers")>();
+  const offersFor: typeof actual.offersFor = (placement, options) =>
+    actual.offersFor(placement, options, TEST_OFFERS);
+  return { ...actual, offersFor };
+});
 
 import { blogIndexMetadata, BlogIndexView } from "./BlogIndexView";
 import { blogPostMetadata, BlogPostView } from "./BlogPostView";
@@ -72,6 +83,17 @@ describe("a post", () => {
       "href",
       "/practice/regulations",
     );
+  });
+
+  it("ends with one offer, after the site's own practice", async () => {
+    render(await BlogPostView({ slug: post.slug, locale: "en" }));
+    const offers = screen.getAllByRole("link", { name: /^view at/i });
+    expect(offers).toHaveLength(1);
+    expect(
+      screen
+        .getByRole("link", { name: "Full Practice Exam" })
+        .compareDocumentPosition(offers[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("sends a Spanish reader to the English when that is all there is", async () => {

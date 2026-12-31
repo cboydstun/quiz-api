@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { buttonClass, Label } from "@/components/ds";
 import Markdown from "@/components/Markdown";
+import { Offers } from "@/components/Offers";
 import { blogMetadata, formatPostDate, inLocale } from "@/lib/blog";
 import { LOCALES, localePath, type Locale } from "@/lib/i18n/locale";
 import { translator } from "@/lib/i18n/translate";
@@ -114,6 +115,8 @@ export async function BlogPostView({
           </Link>
         </div>
       </div>
+
+      <Offers placement="blog" className="mt-8" />
     </article>
   );
 }

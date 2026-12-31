@@ -15,6 +15,7 @@ vi.mock("@/lib/offers", async (importOriginal) => {
   };
 });
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/gear",
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },

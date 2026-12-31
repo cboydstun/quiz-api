@@ -1,5 +1,6 @@
 /**
- * Affiliate offers. Adding one is an edit to OFFERS and nothing else.
+ * Affiliate offers. Adding one is an edit to OFFERS, and its blurb in Spanish
+ * and Chinese (`i18n/es.ts`, `i18n/zh.ts`).
  *
  * `url` is the link the program issued. While it is null the offer renders
  * nowhere, so an entry can wait here for approval. Link straight to the
@@ -11,7 +12,12 @@
 export type OfferCategory = "course" | "book" | "drone" | "insurance";
 
 export type OfferPlacement =
-  "quiz_results" | "trail_debrief" | "practice" | "study_materials" | "gear";
+  | "quiz_results"
+  | "trail_debrief"
+  | "practice"
+  | "study_materials"
+  | "blog"
+  | "gear";
 
 export interface Offer {
   id: string;
@@ -37,6 +43,7 @@ export const OFFERS: Offer[] = [
       "trail_debrief",
       "practice",
       "study_materials",
+      "blog",
       "gear",
     ],
   },
@@ -47,7 +54,7 @@ export const OFFERS: Offer[] = [
     title: "ASA Remote Pilot Test Prep",
     blurb: "A printed question bank and study reference.",
     url: null,
-    placements: ["practice", "study_materials", "gear"],
+    placements: ["practice", "study_materials", "blog", "gear"],
   },
 ];
 
@@ -60,7 +67,7 @@ export function hasLiveOffers(catalog: Offer[] = OFFERS): boolean {
 
 /**
  * The live offers for one placement. A finished run gets a single offer: a
- * course if it was failed, equipment if it was passed.
+ * course if it was failed, equipment if it was passed. A blog post gets one too.
  */
 export function offersFor(
   placement: OfferPlacement,
@@ -79,6 +86,8 @@ export function offersFor(
     case "practice":
     case "study_materials":
       return only(STUDY);
+    case "blog":
+      return only(STUDY).slice(0, 1);
     case "quiz_results":
     case "trail_debrief":
       return only(passed ? EQUIPMENT : ["course"]).slice(0, 1);

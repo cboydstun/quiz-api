@@ -5,6 +5,7 @@ const everywhere: Offer["placements"] = [
   "trail_debrief",
   "practice",
   "study_materials",
+  "blog",
   "gear",
 ];
 

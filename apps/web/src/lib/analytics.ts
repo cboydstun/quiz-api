@@ -30,6 +30,7 @@ export type AnalyticsEvent =
   | "trail_end"
   | "share_click"
   | "run_saved"
+  | "offer_view"
   | "affiliate_click"
   | "sign_up"
   | "login";
