@@ -1053,7 +1053,7 @@ describe.each([
       </Provider>,
     );
     await user.click(await screen.findByRole("button", { name: easy }));
-    expect(screen.getByText(translated)).toBeVisible();
+    expect(await screen.findByText(translated)).toBeVisible();
     await user.click(screen.getByLabelText(bank[answers[0]!]!));
 
     await user.click(screen.getByRole("button", { name: english }));

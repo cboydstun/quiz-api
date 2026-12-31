@@ -59,5 +59,19 @@ afterEach(() => {
   Object.values(routerMock).forEach((fn) => fn.mockClear());
 });
 
+/** jsdom has none. This one sees nothing; a test that cares stubs its own. */
+window.IntersectionObserver = class {
+  readonly root = null;
+  readonly rootMargin = "";
+  readonly scrollMargin = "";
+  readonly thresholds = [];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
+
 // jsdom has no layout, so it only prints that scrolling is not implemented.
 window.scrollTo = () => {};

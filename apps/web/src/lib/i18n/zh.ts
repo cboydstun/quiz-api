@@ -664,4 +664,14 @@ export const ZH: Record<Message, string> = {
   "There are {n} you have not answered. They come first in your next run.":
     "还有 {n} 道题没有答过，它们会在下次练习中最先出现。",
   "Page Not Found": "页面不存在",
+  "Affiliate links": "推广链接",
+  "We may earn a commission if you buy.": "如果您购买，我们可能会获得佣金。",
+  Course: "课程",
+  Book: "书籍",
+  Drone: "无人机",
+  Insurance: "保险",
+  "View at {merchant}": "前往 {merchant} 查看",
+  "An online course for the Part 107 knowledge test.":
+    "面向 Part 107 知识考试的在线课程。",
+  "A printed question bank and study reference.": "纸质题库和学习参考书。",
 };

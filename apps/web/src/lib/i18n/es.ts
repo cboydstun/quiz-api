@@ -701,4 +701,16 @@ export const ES = {
   "There are {n} you have not answered. They come first in your next run.":
     "Hay {n} que no ha respondido. Saldrán primero en su próxima práctica.",
   "Page Not Found": "Página no encontrada",
+  "Affiliate links": "Enlaces de afiliado",
+  "We may earn a commission if you buy.":
+    "Podemos recibir una comisión si compra.",
+  Course: "Curso",
+  Book: "Libro",
+  Drone: "Dron",
+  Insurance: "Seguro",
+  "View at {merchant}": "Ver en {merchant}",
+  "An online course for the Part 107 knowledge test.":
+    "Un curso en línea para el examen de conocimientos de la Parte 107.",
+  "A printed question bank and study reference.":
+    "Un banco de preguntas impreso y material de consulta.",
 } as const satisfies Record<string, string>;

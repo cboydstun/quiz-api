@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { TEST_OFFERS } from "@/test-utils/offers";
 import type { Offer } from "@/lib/offers";
+import { setPathname } from "../../vitest.setup";
 
 let catalog: Offer[] = TEST_OFFERS;
 vi.mock("@/lib/offers", async (importOriginal) => {
@@ -20,6 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
   delete window.gtag;
 });
@@ -28,6 +30,35 @@ const fromClassroom = () =>
   vi
     .spyOn(document, "referrer", "get")
     .mockReturnValue("https://classroom.google.com/");
+
+/** Puts whatever is being watched on, or off, the screen. */
+function stubScreen() {
+  const watched = new Map<Element, (visible: boolean) => void>();
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      seen: Element[] = [];
+      constructor(private report: IntersectionObserverCallback) {}
+      observe(element: Element) {
+        this.seen.push(element);
+        watched.set(element, (isIntersecting) =>
+          this.report(
+            [{ isIntersecting } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          ),
+        );
+      }
+      disconnect() {
+        this.seen.forEach((element) => watched.delete(element));
+      }
+    },
+  );
+  return {
+    watched,
+    show: (visible: boolean) =>
+      act(() => [...watched.values()].forEach((report) => report(visible))),
+  };
+}
 
 describe("Offers", () => {
   it("discloses the commission before the first link", () => {
@@ -71,6 +102,47 @@ describe("Offers", () => {
       category: "course",
       placement: "quiz_results",
     });
+  });
+
+  it("reports an offer as seen once, and only when it is on screen", () => {
+    const { show, watched } = stubScreen();
+    window.gtag = vi.fn();
+    const { rerender } = render(<Offers placement="blog" />);
+
+    show(false);
+    expect(window.gtag).not.toHaveBeenCalled();
+    show(true);
+    rerender(<Offers placement="blog" className="mt-8" />);
+    show(true);
+    expect(window.gtag).toHaveBeenCalledTimes(1);
+    expect(window.gtag).toHaveBeenCalledWith("event", "offer_view", {
+      offer: "test-course",
+      category: "course",
+      placement: "blog",
+    });
+    expect(watched.size).toBe(0);
+  });
+
+  it("watches nothing on a visit from Google Classroom", () => {
+    const { watched } = stubScreen();
+    fromClassroom();
+    render(<Offers placement="blog" />);
+    expect(watched.size).toBe(0);
+  });
+
+  it("is in the page's language, but for Amazon's required wording", () => {
+    setPathname("/es/practice/regulations");
+    render(<Offers placement="practice" />);
+
+    expect(screen.getByText(/podemos recibir una comisión/i)).toBeVisible();
+    expect(screen.getByText("Curso")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Ver en Course Co" }),
+    ).toBeVisible();
+    expect(screen.getByText(/as an amazon associate/i)).toHaveAttribute(
+      "lang",
+      "en",
+    );
   });
 
   it("renders nothing when no offer is live", () => {

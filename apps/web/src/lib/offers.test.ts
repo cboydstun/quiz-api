@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEST_OFFERS } from "@/test-utils/offers";
+import { ES } from "./i18n/es";
 import { hasLiveOffers, OFFERS, offersFor } from "./offers";
 
 const ids = (offers: { id: string }[]) => offers.map((offer) => offer.id);
@@ -30,6 +31,12 @@ describe("offersFor", () => {
     ]);
   });
 
+  it("gives a post one study offer, never equipment", () => {
+    expect(ids(offersFor("blog", {}, TEST_OFFERS))).toEqual(["test-course"]);
+    const equipment = TEST_OFFERS.filter((o) => o.category === "drone");
+    expect(offersFor("blog", {}, equipment)).toEqual([]);
+  });
+
   it("lists everything on the gear page", () => {
     expect(offersFor("gear", {}, TEST_OFFERS)).toHaveLength(3);
   });
@@ -44,6 +51,15 @@ describe("offersFor", () => {
 });
 
 describe("the shipped catalog", () => {
+  // `zh.ts` has the same keys, or it does not compile.
+  it("has every blurb translated", () => {
+    expect(
+      OFFERS.map((offer) => offer.blurb).filter(
+        (blurb) => !Object.hasOwn(ES, blurb),
+      ),
+    ).toEqual([]);
+  });
+
   it("has unique ids and only https links", () => {
     expect(new Set(ids(OFFERS)).size).toBe(OFFERS.length);
     for (const { url } of OFFERS) {

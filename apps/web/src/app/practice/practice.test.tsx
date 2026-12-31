@@ -21,6 +21,7 @@ const notFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
 vi.mock("next/navigation", async () => ({
+  usePathname: () => "/practice",
   notFound: () => notFound(),
 }));
 
