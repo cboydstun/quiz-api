@@ -20,9 +20,9 @@ it("leaves no page setting its preview by hand", () => {
       /^\s*openGraph:/m.test(readFileSync(join(src, file), "utf8")),
     );
   expect(byHand.sort()).toEqual([
-    "app/blog/[slug]/page.tsx",
     "app/layout.tsx",
     "lib/i18n/metadata.ts",
+    "views/BlogPostView.tsx",
     "views/ShareView.tsx",
   ]);
 });

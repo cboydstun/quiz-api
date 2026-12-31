@@ -1,13 +1,15 @@
 import Link from "next/link";
 import ReactMarkdown, { type Components } from "react-markdown";
+import { localePath, type Locale } from "@/lib/i18n/locale";
 
 /**
  * A blog post's body. Raw HTML in it is shown as text and unsafe link targets
  * are dropped, which are react-markdown's defaults: do not add rehype-raw.
  *
- * The page's own title is the h1, so a heading in the text starts at h2.
+ * The page's own title is the h1, so a heading in the text starts at h2. Links
+ * to the site are written as English addresses in either language.
  */
-const COMPONENTS: Components = {
+const TEXT: Components = {
   h1: ({ children }) => <Heading>{children}</Heading>,
   h2: ({ children }) => <Heading>{children}</Heading>,
   h3: ({ children }) => (
@@ -36,11 +38,14 @@ const COMPONENTS: Components = {
       {children}
     </pre>
   ),
-  a: ({ href = "", children }) => {
+};
+
+const link = (locale: Locale): Components["a"] =>
+  function PostLink({ href = "", children }) {
     const style =
       "text-bone-100 underline underline-offset-4 transition-fast hover:text-signal";
     return href.startsWith("/") && !href.startsWith("//") ? (
-      <Link href={href} className={style}>
+      <Link href={localePath(href, locale)} className={style}>
         {children}
       </Link>
     ) : (
@@ -48,7 +53,11 @@ const COMPONENTS: Components = {
         {children}
       </a>
     );
-  },
+  };
+
+const COMPONENTS: Record<Locale, Components> = {
+  en: { ...TEXT, a: link("en") },
+  es: { ...TEXT, a: link("es") },
 };
 
 function Heading({ children }: { children?: React.ReactNode }) {
@@ -59,10 +68,16 @@ function Heading({ children }: { children?: React.ReactNode }) {
   );
 }
 
-export default function Markdown({ children }: { children: string }) {
+export default function Markdown({
+  children,
+  locale = "en",
+}: {
+  children: string;
+  locale?: Locale;
+}) {
   return (
     <div className="max-w-[68ch] wrap-break-word text-base leading-loose text-mute-400">
-      <ReactMarkdown components={COMPONENTS}>{children}</ReactMarkdown>
+      <ReactMarkdown components={COMPONENTS[locale]}>{children}</ReactMarkdown>
     </div>
   );
 }

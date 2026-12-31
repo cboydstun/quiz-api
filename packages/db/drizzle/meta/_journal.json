@@ -43,6 +43,13 @@
       "when": 1798654569338,
       "tag": "0005_slim_pandemic",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798677460484,
+      "tag": "0006_quick_mathemanic",
+      "breakpoints": true
     }
   ]
 }

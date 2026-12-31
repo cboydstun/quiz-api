@@ -18,6 +18,9 @@ const post = (title: string, publishAt: string | null) => ({
   title,
   description: `About ${title}`,
   body: "## Heading\n\nSome **text**.",
+  titleEs: title === "Live" ? "En vivo" : null,
+  descriptionEs: title === "Live" ? "Sobre esto" : null,
+  bodyEs: title === "Live" ? "## Encabezado" : null,
   publishAt,
 });
 const posts = [
@@ -156,6 +159,65 @@ describe("BlogManagement", () => {
     expect(
       await screen.findByRole("button", { name: "New Post" }),
     ).toBeVisible();
+  });
+
+  it("keeps both languages while switching, and saves them together", async () => {
+    const { sent } = show();
+    await userEvent.click(
+      (await row("Draft")).getByRole("button", { name: "Edit" }),
+    );
+    await userEvent.type(screen.getByLabelText("Title"), "!");
+    await userEvent.click(screen.getByRole("button", { name: "Spanish" }));
+    expect(screen.getByLabelText("Title")).toHaveValue("");
+    await userEvent.type(screen.getByLabelText("Title"), "Borrador");
+    await userEvent.type(screen.getByLabelText("Description"), "Uno");
+    await userEvent.type(screen.getByLabelText("Text, in Markdown"), "Texto");
+    await userEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByLabelText("Title")).toHaveValue("Draft!");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(sent("SaveBlogPost")).toMatchObject([
+        {
+          input: {
+            title: "Draft!",
+            titleEs: "Borrador",
+            descriptionEs: "Uno",
+            bodyEs: "Texto",
+          },
+        },
+      ]),
+    );
+    expect(await screen.findByText("Post saved.")).toBeVisible();
+  });
+
+  it("asks for a look at the Spanish when only the English changed", async () => {
+    show();
+    await userEvent.click(
+      (await row("Live")).getByRole("button", { name: "Edit" }),
+    );
+    await userEvent.type(screen.getByLabelText("Title"), "!");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/check that the Spanish/)).toBeVisible();
+  });
+
+  it("leaves the Spanish alone when saving text stored before there was any", async () => {
+    sessionStorage.setItem(
+      "blog-draft",
+      JSON.stringify({
+        id: "Live",
+        slug: "live",
+        title: "Live",
+        description: "d",
+        body: "b",
+        live: true,
+        changed: true,
+      }),
+    );
+    const { sent } = show();
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent("SaveBlogPost")).toHaveLength(1));
+    const { input } = sent("SaveBlogPost")[0] as { input: object };
+    expect(JSON.parse(JSON.stringify(input))).not.toHaveProperty("titleEs");
   });
 
   it("previews the text, and locks a live post's address", async () => {

@@ -12,15 +12,20 @@ export interface PostSummary {
   slug: string;
   title: string;
   description: string;
+  /** Null, with the rest of the Spanish, on a post that has none. */
+  titleEs: string | null;
+  descriptionEs: string | null;
   publishAt: Date;
   updatedAt: Date;
 }
-export type Post = PostSummary & { body: string };
+export type Post = PostSummary & { body: string; bodyEs: string | null };
 
 const SUMMARY = {
   slug: blogPosts.slug,
   title: blogPosts.title,
   description: blogPosts.description,
+  titleEs: blogPosts.titleEs,
+  descriptionEs: blogPosts.descriptionEs,
   publishAt: blogPosts.publishAt,
   updatedAt: blogPosts.updatedAt,
 };
@@ -46,7 +51,7 @@ export const findPost = cache(async (slug: string): Promise<Post | null> => {
   if (!/^[a-z0-9-]{1,100}$/.test(slug)) return null;
   return withTimeout(async () => {
     const [row] = await getDb()
-      .select({ ...SUMMARY, body: blogPosts.body })
+      .select({ ...SUMMARY, body: blogPosts.body, bodyEs: blogPosts.bodyEs })
       .from(blogPosts)
       .where(
         and(eq(blogPosts.slug, slug), lte(blogPosts.publishAt, new Date())),

@@ -34,22 +34,33 @@ export type BlogPost = {
   __typename?: 'BlogPost';
   /** Markdown. */
   body: Scalars['String']['output'];
+  bodyEs?: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
+  descriptionEs?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   /** ISO 8601. Null is a draft; in the future it is queued; otherwise live. */
   publishAt?: Maybe<Scalars['String']['output']>;
   slug: Scalars['String']['output'];
   title: Scalars['String']['output'];
+  /** The Spanish version. All three are null when there is none. */
+  titleEs?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['String']['output'];
 };
 
 export type BlogPostInput = {
   body: Scalars['String']['input'];
+  bodyEs?: InputMaybe<Scalars['String']['input']>;
   description: Scalars['String']['input'];
+  descriptionEs?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   /** Made from the title when left out. */
   slug?: InputMaybe<Scalars['String']['input']>;
   title: Scalars['String']['input'];
+  /**
+   * The Spanish version: all three, or all empty to remove it. Left out, it stays
+   * as it is.
+   */
+  titleEs?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateQuestionInput = {
@@ -941,11 +952,14 @@ export type AuthPayloadResolvers<ContextType = GraphQLContext, ParentType extend
 
 export type BlogPostResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['BlogPost'] = ResolversParentTypes['BlogPost']> = ResolversObject<{
   body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  bodyEs?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  descriptionEs?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   publishAt?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  titleEs?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 

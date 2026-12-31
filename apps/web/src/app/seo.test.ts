@@ -18,8 +18,17 @@ vi.mock("@/lib/server/blog", () => ({
   listPosts: async () => [
     {
       slug: "remote-id-basics",
+      titleEs: null,
+      descriptionEs: null,
       publishAt: new Date("2026-12-01T14:00:00Z"),
       updatedAt: new Date("2026-12-02T14:00:00Z"),
+    },
+    {
+      slug: "in-both",
+      titleEs: "En los dos",
+      descriptionEs: "Sobre esto",
+      publishAt: new Date("2026-11-01T14:00:00Z"),
+      updatedAt: new Date("2026-11-02T14:00:00Z"),
     },
   ],
 }));
@@ -132,4 +141,7 @@ it("lists the blog once there is a post on it", async () => {
   const urls = entries.map(({ url }) => new URL(url).pathname);
   expect(urls).toContain("/blog");
   expect(urls).toContain("/blog/remote-id-basics");
+  expect(urls).toContain("/es/blog");
+  expect(urls).toContain("/es/blog/in-both");
+  expect(urls).not.toContain("/es/blog/remote-id-basics");
 });

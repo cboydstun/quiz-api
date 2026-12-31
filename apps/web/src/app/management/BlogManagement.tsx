@@ -25,6 +25,9 @@ interface BlogPost {
   title: string;
   description: string;
   body: string;
+  titleEs: string | null;
+  descriptionEs: string | null;
+  bodyEs: string | null;
   publishAt: string | null;
 }
 
@@ -35,6 +38,9 @@ const POST_FIELDS = gql`
     title
     description
     body
+    titleEs
+    descriptionEs
+    bodyEs
     publishAt
   }
 `;
@@ -57,6 +63,9 @@ const SAVE_POST: TypedDocumentNode<
       title: string;
       description: string;
       body: string;
+      titleEs?: string | null;
+      descriptionEs?: string | null;
+      bodyEs?: string | null;
     };
   }
 > = gql`
@@ -101,12 +110,23 @@ const DELETE_POST: TypedDocumentNode<
   }
 `;
 
-type Draft = Omit<BlogPost, "id" | "publishAt"> & {
-  id?: string;
-  live: boolean;
-  /** Something was typed that is not saved. */
-  changed?: boolean;
-};
+/** What each language has its own version of, by the name of its field. */
+const FIELDS = {
+  en: { title: "title", description: "description", body: "body" },
+  es: { title: "titleEs", description: "descriptionEs", body: "bodyEs" },
+} as const;
+type Language = keyof typeof FIELDS;
+const LANGUAGES = { en: "English", es: "Spanish" } as const;
+
+type Draft = Pick<BlogPost, "slug" | "title" | "description" | "body"> &
+  // Missing from a draft stored before there was Spanish. Sent as missing, so
+  // that saving it leaves the post's Spanish alone.
+  Partial<Pick<BlogPost, "titleEs" | "descriptionEs" | "bodyEs">> & {
+    id?: string;
+    live: boolean;
+    /** Something was typed that is not saved. */
+    changed?: boolean;
+  };
 const EMPTY: Draft = {
   slug: "",
   title: "",
@@ -170,6 +190,7 @@ export default function BlogManagement() {
     }
   }, [draft]);
   const [preview, setPreview] = useState(false);
+  const [language, setLanguage] = useState<Language>("en");
   const [dating, setDating] = useState<{ post: BlogPost; at: string } | null>(
     null,
   );
@@ -214,14 +235,32 @@ export default function BlogManagement() {
     event.preventDefault();
     if (!draft) return;
     const { id, slug, title, description, body } = draft;
+    const { titleEs, descriptionEs, bodyEs } = draft;
+    const before = data?.blogPosts?.find((post) => post.id === id);
+    const differs = (lang: Language) =>
+      Object.values(FIELDS[lang]).some(
+        (field) => (draft[field] ?? "") !== (before?.[field] ?? ""),
+      );
+    const outdated = before?.titleEs && differs("en") && !differs("es");
     const saved = await act(
       () =>
         savePost({
           variables: {
-            input: { id, slug, title, description, body },
+            input: {
+              id,
+              slug,
+              title,
+              description,
+              body,
+              titleEs,
+              descriptionEs,
+              bodyEs,
+            },
           },
         }),
-      "Post saved.",
+      outdated
+        ? "Post saved. The English changed, so check that the Spanish still says the same."
+        : "Post saved.",
     );
     if (saved) setDraft(null);
   };
@@ -231,6 +270,7 @@ export default function BlogManagement() {
 
   const edit = (post: BlogPost) => {
     setPreview(false);
+    setLanguage("en");
     setDraft({ ...post, live: stateOf(post) === "live" });
   };
 
@@ -281,21 +321,45 @@ export default function BlogManagement() {
   );
 
   if (draft) {
+    const fields = FIELDS[language];
+    const description = draft[fields.description] ?? "";
+    const text = draft[fields.body] ?? "";
+    // The server insists on all of the Spanish or none of it.
+    const required = language === "en";
     const set =
-      (field: "title" | "slug" | "description" | "body") =>
+      (field: Exclude<keyof Draft, "id" | "live" | "changed">) =>
       (e: { target: { value: string } }) =>
         setDraft({ ...draft, [field]: e.target.value, changed: true });
     return (
       <div>
         <Panel label={draft.id ? "Edit Post" : "New Post"} padding="lg">
           <form onSubmit={save}>
+            <div role="group" aria-label="Language" className="mb-5 flex gap-2">
+              {(["en", "es"] as const).map((lang) => (
+                <Button
+                  key={lang}
+                  size="sm"
+                  variant={lang === language ? "primary" : "ghost"}
+                  aria-pressed={lang === language}
+                  onClick={() => setLanguage(lang)}
+                >
+                  {LANGUAGES[lang]}
+                </Button>
+              ))}
+            </div>
+            {language === "es" && (
+              <p className="mt-0 mb-5 max-w-[60ch] text-sm leading-normal text-mute-400">
+                Comes out with the English, at /es/blog/. Leave all three fields
+                empty for an English-only post.
+              </p>
+            )}
             <TextField
               id="post-title"
               label="Title"
-              required
+              required={required}
               maxLength={120}
-              value={draft.title}
-              onChange={set("title")}
+              value={draft[fields.title] ?? ""}
+              onChange={set(fields.title)}
             />
             <TextField
               id="post-slug"
@@ -312,11 +376,11 @@ export default function BlogManagement() {
             <TextField
               id="post-description"
               label="Description"
-              required
+              required={required}
               maxLength={300}
-              hint={`For search results. ${draft.description.length} characters, best under 160`}
-              value={draft.description}
-              onChange={set("description")}
+              hint={`For search results. ${description.length} characters, best under 160`}
+              value={description}
+              onChange={set(fields.description)}
             />
             <div className="mb-2 flex items-center justify-between gap-4">
               <label htmlFor="post-body" className="label-mono text-mute-500">
@@ -340,15 +404,15 @@ export default function BlogManagement() {
                   e.stopPropagation();
                 }}
               >
-                <Markdown>{draft.body}</Markdown>
+                <Markdown locale={language}>{text}</Markdown>
               </div>
             ) : (
               <textarea
                 id="post-body"
-                required
+                required={required}
                 rows={22}
-                value={draft.body}
-                onChange={set("body")}
+                value={text}
+                onChange={set(fields.body)}
                 className="mb-5 block w-full border border-line-hairline bg-ink-950 px-3.5 py-3 font-mono text-sm leading-normal text-bone-100 outline-hidden transition-fast focus:border-signal focus:shadow-glow-focus"
               />
             )}
@@ -392,6 +456,7 @@ export default function BlogManagement() {
           size="sm"
           onClick={() => {
             setPreview(false);
+            setLanguage("en");
             setDraft(EMPTY);
           }}
         >
@@ -418,6 +483,9 @@ export default function BlogManagement() {
                       {when(post.publishAt)}
                     </span>
                   )}
+                  <span className="font-mono text-2xs tracking-mono text-mute-500">
+                    {post.titleEs ? "EN + ES" : "EN ONLY"}
+                  </span>
                 </div>
                 <h2 className="m-0 mb-1 text-md font-medium text-bone-100">
                   {post.title}
