@@ -1,6 +1,6 @@
 [
   {
-    "prompt": "Introduction, Page 1: The Federal Aviation Administration (FAA) has published the Remote Pilot – Small Unmanned Aircraft Systems (sUAS) Study Guide to assist in the preparation for the Remote Pilot Certificate with an sUAS rating. This study guide is comprehensive and covers various aspects of unmanned aircraft operations. It states: 'The Federal Aviation Administration (FAA) has published the Remote Pilot – Small Unmanned Aircraft Systems (sUAS) Study Guide to communicate the knowledge areas you need to study to prepare to take the Remote Pilot Certificate with an sUAS rating airman knowledge test.' The guide is designed to be a key resource for aspiring remote pilots, providing essential information on regulations, operating procedures, and safety considerations.",
+    "prompt": "Preface, page i: The Federal Aviation Administration (FAA) has published the Remote Pilot – Small Unmanned Aircraft Systems (sUAS) Study Guide to assist in the preparation for the Remote Pilot Certificate with an sUAS rating. This study guide is comprehensive and covers various aspects of unmanned aircraft operations. It states: 'The Federal Aviation Administration (FAA) has published the Remote Pilot – Small Unmanned Aircraft Systems (sUAS) Study Guide to communicate the knowledge areas you need to study to prepare to take the Remote Pilot Certificate with an sUAS rating airman knowledge test.' The guide is designed to be a key resource for aspiring remote pilots, providing essential information on regulations, operating procedures, and safety considerations.",
     "questionText": "What is the primary purpose of the Remote Pilot – Small Unmanned Aircraft Systems Study Guide?",
     "answers": [
       "To provide entertainment for aspiring pilots",
@@ -14,7 +14,7 @@
     "explanation": "The guide exists to set out the knowledge areas the Remote Pilot Certificate with an sUAS rating is tested on. It is a syllabus rather than a training course — it tells you what you are expected to know, and deliberately does not stand in for hands-on practice with an aircraft."
   },
   {
-    "prompt": "Introduction, Page 1: The FAA encourages feedback on the Remote Pilot – Small Unmanned Aircraft Systems Study Guide to improve its content and usefulness. The guide provides specific instructions for submitting comments: 'This Remote Pilot – Small Unmanned Aircraft Systems Study Guide is available for download from faa.gov. Please send comments regarding this document to afs630comments@faa.gov.' This feedback mechanism is important as it allows the FAA to continually refine and update the study guide based on user input and changing industry needs. The FAA values the input of remote pilots and other stakeholders in the UAS community to ensure that the study guide remains a relevant and effective resource.",
+    "prompt": "Preface, page i: The FAA encourages feedback on the Remote Pilot – Small Unmanned Aircraft Systems Study Guide to improve its content and usefulness. The guide provides specific instructions for submitting comments: 'This Remote Pilot – Small Unmanned Aircraft Systems Study Guide is available for download from faa.gov. Please send comments regarding this document to afs630comments@faa.gov.' This feedback mechanism is important as it allows the FAA to continually refine and update the study guide based on user input and changing industry needs. The FAA values the input of remote pilots and other stakeholders in the UAS community to ensure that the study guide remains a relevant and effective resource.",
     "questionText": "How can individuals send comments regarding the Remote Pilot – Small Unmanned Aircraft Systems Study Guide?",
     "answers": [
       "By mail to the FAA headquarters",
@@ -23,7 +23,7 @@
       "By calling the FAA hotline"
     ],
     "correctAnswer": "By email to afs630comments@faa.gov",
-    "hint": "The introduction provides an email address for sending comments about the document.",
+    "hint": "The preface provides an email address for sending comments about the document.",
     "points": 1,
     "explanation": "The guide names a specific address, afs630comments@faa.gov, for feedback on its content. It is worth noting that the FAA publishes distinct channels for distinct purposes — general enquiries, comments on a document, and regulatory filings do not share a route."
   },
@@ -39,7 +39,7 @@
     "correctAnswer": "1-866-TELL-FAA",
     "hint": "The introduction provides a specific toll-free number for contacting the FAA.",
     "points": 2,
-    "explanation": "1-866-TELL-FAA, available around the clock. The mnemonic is the point: the FAA publishes it in letter form precisely so it can be recalled without a reference, which is what a 24-hour line is for."
+    "explanation": "1-866-TELL-FAA (1-866-835-5322) is the toll-free number the FAA publishes on its website and in the study guide. The letters spell the number out on a phone keypad: TELL-FAA is 835-5322."
   },
   {
     "prompt": "Introduction, Page 1: The FAA maintains a comprehensive website that serves as a central repository for aviation-related information, regulations, and resources. The study guide directs users to this official website: 'To visit the FAA's website, go to www.faa.gov.' This website is a crucial resource for pilots, operators, and anyone involved in aviation. It provides access to a wide range of information including regulations, advisory circulars, airman certification details, airport data, and much more. The website is regularly updated to reflect the latest changes in aviation policies and procedures, making it an essential tool for staying current with FAA requirements and guidelines. For remote pilots, the website offers specific sections dedicated to unmanned aircraft systems, including registration requirements, operational guidelines, and educational resources.",
@@ -56,21 +56,21 @@
     "explanation": "www.faa.gov — a .gov domain, which is the reliable tell. Regulations, advisory circulars, airworthiness directives and current chart products are all published there, and anything material to an operation should be checked against that source rather than a third-party summary."
   },
   {
-    "prompt": "Introduction, Page 1: The FAA provides a variety of reference materials to support both student and advanced pilots. These resources are crucial for understanding regulations, procedures, and best practices in aviation. The study guide mentions: 'FAA Reference Material: The FAA provides a variety of important reference material for the student, as well as the advanced civil aviation pilot. In addition to the regulations provided online by the FAA, several other publications are available to the user. Almost all reference material is available online at www.faa.gov in downloadable format. Commercial aviation publishers also provide published and online reference material to further aid the aviation pilot.' Some of the key references include the Aeronautical Information Manual (AIM), Advisory Circulars (ACs), and the Pilot's Handbook of Aeronautical Knowledge. These materials cover a wide range of topics from basic flight information to advanced operational procedures and are regularly updated to reflect changes in aviation practices and regulations.",
-    "questionText": "Which of the following is NOT listed as FAA reference material in the introduction?",
+    "prompt": "Introduction, Page 1: The FAA provides a variety of reference materials to support both student and advanced pilots. These resources are crucial for understanding regulations, procedures, and best practices in aviation. The study guide mentions: 'FAA Reference Material: The FAA provides a variety of important reference material for the student, as well as the advanced civil aviation pilot. In addition to the regulations provided online by the FAA, several other publications are available to the user. Almost all reference material is available online at www.faa.gov in downloadable format. Commercial aviation publishers also provide published and online reference material to further aid the aviation pilot.' The guide lists the Aeronautical Information Manual (AIM), Handbooks, Advisory Circulars (ACs), Airman Certification Standards, and 14 CFR part 107.",
+    "questionText": "Which of the following is NOT listed as FAA reference material in the introduction to the FAA's Remote Pilot study guide?",
     "answers": [
       "Aeronautical Information Manual (AIM)",
       "Advisory Circulars (ACs)",
-      "Pilot's Handbook of Aeronautical Knowledge",
+      "Airman Certification Standards",
       "Drone Pilot's Handbook"
     ],
     "correctAnswer": "Drone Pilot's Handbook",
     "hint": "The introduction lists several reference materials, but a 'Drone Pilot's Handbook' is not among them.",
     "points": 2,
-    "explanation": "There is no \"Drone Pilot's Handbook\" in the FAA library. The genuine references are the Aeronautical Information Manual, the Advisory Circulars, and the Pilot's Handbook of Aeronautical Knowledge — the last of which covers weather, airspace and aerodynamics for pilots generally, unmanned included."
+    "explanation": "The study guide lists the Aeronautical Information Manual, FAA handbooks, Advisory Circulars, the Airman Certification Standards, and 14 CFR part 107. It does not list a \"Drone Pilot's Handbook\"."
   },
   {
-    "prompt": "Chapter 1: Applicable Regulations, Page 3: Understanding and complying with the appropriate regulations is crucial for safe and legal operation of small unmanned aircraft systems. The study guide emphasizes the importance of familiarity with specific parts of the Code of Federal Regulations (CFR) and related advisory circulars. It states: 'Be familiar with 14 CFR part 107 and all parts referenced in part 107, as well as AC 107-2.' Part 107 is the primary regulation governing small UAS operations for commercial and recreational purposes. It covers various aspects of UAS operations including pilot certification, aircraft requirements, and operational limitations. The advisory circular AC 107-2 provides additional guidance and clarification on the interpretation and application of the rules outlined in Part 107. Thorough knowledge of these regulations is essential for remote pilots to ensure compliance and maintain safety in the national airspace system.",
+    "prompt": "Chapter 1: Applicable Regulations: Understanding and complying with the appropriate regulations is crucial for safe and legal operation of small unmanned aircraft systems. Remote pilots should be familiar with 14 CFR part 107, the parts it references, and the current advisory circular, AC 107-2A, which replaced the original AC 107-2 in 2021. Part 107 is the primary regulation for civil small UAS operations, including commercial work. It covers remote pilot certification, operating limitations, operations over people, and waivers. It does not apply to aircraft flown under the separate exception for limited recreational operations in 49 U.S.C. 44809.",
     "questionText": "What part of the Code of Federal Regulations (CFR) primarily governs small UAS operations?",
     "answers": [
       "Part 61",
@@ -81,21 +81,21 @@
     "correctAnswer": "Part 107",
     "hint": "Part 107 is specifically designed for small UAS operations.",
     "points": 1,
-    "explanation": "Part 107 of 14 CFR. The others govern different populations: part 61 covers pilot certification for manned flight, part 91 general operating rules, and part 135 commuter and on-demand operations. Part 107 is self-contained, though it borrows individual provisions such as the substance rules in 91.17."
+    "explanation": "Part 107 of 14 CFR. The others govern different populations: part 61 covers pilot certification for manned flight, part 91 general operating rules, and part 135 commuter and on-demand operations. Part 107 also relies on other parts: registration is in part 48, remote identification in part 89, and the alcohol and drug rules in 91.17 and 91.19."
   },
   {
-    "prompt": "Chapter 1: Applicable Regulations, Page 3: In addition to the primary regulations found in 14 CFR Part 107, the FAA provides supplementary guidance through Advisory Circulars (ACs). These documents offer detailed explanations, best practices, and interpretations of the regulations. The study guide specifically mentions one important advisory circular: 'Be familiar with 14 CFR part 107 and all parts referenced in part 107, as well as AC 107-2.' Advisory Circular 107-2 is a comprehensive document that provides guidance on the implementation of Part 107. It covers topics such as remote pilot certification, registration requirements, operational limitations, and waivers. This AC is regularly updated to reflect changes in regulations and industry practices, making it an essential reference for remote pilots to stay current with FAA expectations and requirements. Understanding both the regulations in Part 107 and the guidance in AC 107-2 is crucial for ensuring safe and compliant UAS operations.",
-    "questionText": "What document is recommended to be familiar with in addition to 14 CFR part 107?",
+    "prompt": "Chapter 1: Applicable Regulations: In addition to the regulations in 14 CFR part 107, the FAA publishes guidance in Advisory Circulars (ACs). The circular for part 107 is AC 107-2A, Small Unmanned Aircraft System (Small UAS), dated February 1, 2021. It cancelled the original AC 107-2 from 2016 and added guidance on Remote ID, operations over people and night operations. It also covers remote pilot certification, registration, operating limitations and waivers. An advisory circular explains ways to comply with the rule; the regulation itself remains the requirement.",
+    "questionText": "Which current advisory circular should a remote pilot be familiar with in addition to 14 CFR part 107?",
     "answers": [
       "AC 107-1",
-      "AC 107-2",
+      "AC 107-2A",
       "AC 107-3",
       "AC 61-23"
     ],
-    "correctAnswer": "AC 107-2",
-    "hint": "Advisory Circular 107-2 provides guidance for small UAS operations.",
+    "correctAnswer": "AC 107-2A",
+    "hint": "The current circular is the 2021 revision that cancelled AC 107-2.",
     "points": 2,
-    "explanation": "AC 107-2, the advisory circular that accompanies the rule. The regulation says what is required; the AC explains how the FAA expects it to be met, which is where much of the practical guidance on maintenance, CRM and emergency planning actually lives."
+    "explanation": "AC 107-2A, issued in 2021, which cancelled the original AC 107-2. The regulation says what is required; the AC explains how the FAA expects it to be met, which is where much of the practical guidance on maintenance, CRM and emergency planning actually lives."
   },
   {
     "prompt": "Chapter 2: Airspace Classification, Operating Requirements, and Flight Restrictions, Page 5: Understanding airspace classification is crucial for safe and legal UAS operations. The National Airspace System (NAS) is divided into different categories and types to facilitate air traffic control and ensure safety for all aircraft. The study guide provides an overview of this classification: 'The two categories of airspace are: regulatory and nonregulatory. Within these two categories, there are four types: controlled, uncontrolled, special use, and other airspace.' This classification system helps define the rules and requirements for operating in different parts of the airspace. Regulatory airspace is governed by specific regulations and often requires ATC clearance for entry, while nonregulatory airspace may have recommended procedures but fewer strict requirements. Understanding these categories is essential for remote pilots to determine where they can legally and safely operate their UAS.",
@@ -109,10 +109,10 @@
     "correctAnswer": "Two",
     "hint": "The airspace is divided into regulatory and nonregulatory categories.",
     "points": 2,
-    "explanation": "Two at the top level — controlled and uncontrolled — which then subdivide. Keeping the two-tier structure straight is what makes the classes navigable: the question of whether you need ATC authorization is decided at the controlled/uncontrolled level before any letter is involved."
+    "explanation": "Two: regulatory and nonregulatory. Regulatory airspace covers Class A, B, C, D and E plus restricted and prohibited areas; nonregulatory covers military operations areas, warning areas, alert areas, controlled firing areas and national security areas. Within those two categories are four types: controlled, uncontrolled, special use and other airspace."
   },
   {
-    "prompt": "Chapter 2: Airspace Classification, Operating Requirements, and Flight Restrictions, Page 5: The National Airspace System (NAS) is structured to accommodate various types of aircraft operations and ensure safety. The study guide outlines the main types of airspace: 'The two categories of airspace are: regulatory and nonregulatory. Within these two categories, there are four types: controlled, uncontrolled, special use, and other airspace.' Controlled airspace is actively managed by air traffic control and includes Class A, B, C, D, and E airspace. Uncontrolled airspace, also known as Class G, has no ATC authority. Special use airspace includes areas with restrictions on aircraft operations, such as prohibited or restricted areas. Other airspace encompasses areas that don't fit into the previous categories, like military operations areas or temporary flight restrictions. Remote pilots must understand these airspace types to determine where they can operate, what restrictions apply, and what procedures they need to follow in different areas.",
+    "prompt": "Chapter 2: Airspace Classification, Operating Requirements, and Flight Restrictions, Page 5: The National Airspace System (NAS) is structured to accommodate various types of aircraft operations and ensure safety. The study guide outlines the main types of airspace: 'The two categories of airspace are: regulatory and nonregulatory. Within these two categories, there are four types: controlled, uncontrolled, special use, and other airspace.' Controlled airspace is actively managed by air traffic control and includes Class A, B, C, D, and E airspace. Uncontrolled airspace, also known as Class G, has no ATC authority. Special use airspace includes areas with restrictions on aircraft operations, such as prohibited areas, restricted areas and military operations areas. Other airspace encompasses areas that don't fit into the previous categories, like military training routes or temporary flight restrictions. Remote pilots must understand these airspace types to determine where they can operate, what restrictions apply, and what procedures they need to follow in different areas.",
     "questionText": "What are the four types of airspace?",
     "answers": [
       "Controlled, uncontrolled, special use, and other airspace",
@@ -126,7 +126,7 @@
     "explanation": "Controlled, uncontrolled, special use, and other airspace. The four are not a hierarchy by altitude or by user — they are different kinds of designation, and they overlap: special use airspace such as a restricted area can sit inside controlled airspace and carries its own rules on top."
   },
   {
-    "prompt": "Chapter 2: Airspace Classification, Page 5: Class B airspace is one of the most restrictive and complex airspace classifications in the National Airspace System. It is designed to provide the highest level of safety around the nation's busiest airports. The study guide describes Class B airspace as follows: 'Class B airspace is generally airspace from the surface to 10,000 feet mean sea level (MSL) surrounding the nation's busiest airports in terms of airport operations or passenger enplanements. The configuration of each Class B airspace area is individually tailored, consists of a surface area and two or more layers (some Class B airspace areas resemble upside-down wedding cakes), and is designed to contain all published instrument procedures once an aircraft enters the airspace.' This airspace requires explicit ATC clearance for all aircraft operations, including UAS. The complex structure of Class B airspace, often compared to an inverted wedding cake, is designed to accommodate the high volume of air traffic around major airports while ensuring separation between aircraft at different stages of arrival and departure.",
+    "prompt": "Chapter 2: Airspace Classification, Page 5: Class B airspace is one of the most restrictive and complex airspace classifications in the National Airspace System. It is designed to provide the highest level of safety around the nation's busiest airports. The study guide describes Class B airspace as follows: 'Class B airspace is generally airspace from the surface to 10,000 feet mean sea level (MSL) surrounding the nation's busiest airports in terms of airport operations or passenger enplanements. The configuration of each Class B airspace area is individually tailored, consists of a surface area and two or more layers (some Class B airspace areas resemble upside-down wedding cakes), and is designed to contain all published instrument procedures once an aircraft enters the airspace.' Manned aircraft need an ATC clearance to enter, and a remote pilot operating under part 107 needs prior ATC authorization. The complex structure of Class B airspace, often compared to an inverted wedding cake, is designed to accommodate the high volume of air traffic around major airports while ensuring separation between aircraft at different stages of arrival and departure.",
     "questionText": "Which class of airspace typically extends from the surface to 10,000 feet MSL surrounding the nation's busiest airports?",
     "answers": [
       "Class A",
@@ -140,7 +140,7 @@
     "explanation": "Class B, drawn around the busiest airports and often described as an inverted wedding cake — it reaches the surface at the centre and steps outward in shelves as it rises. Class A is high-altitude en-route airspace and has no surface component at all."
   },
   {
-    "prompt": "Chapter 2: Airspace Classification, Page 6: Class D airspace is a critical component of the controlled airspace system, typically surrounding smaller airports with operational control towers. The study guide provides important information about operating in Class D airspace: 'Class D airspace is generally airspace from the surface to 2,500 feet above the airport elevation (charted in MSL) surrounding those airports that have an operational control tower. The configuration of each Class D airspace area is individually tailored and when instrument procedures are published, the airspace is normally designed to contain the procedures. Arrival extensions for instrument approach procedures (IAPs) may be Class D or Class E airspace. A remote pilot must receive ATC authorization before operating in Class D airspace.' This requirement for ATC authorization is crucial for UAS operators to understand. It means that before conducting any UAS operations within Class D airspace, the remote pilot must contact the controlling authority (usually the tower) and obtain explicit permission. This process helps ensure the safety of all aircraft operating in the vicinity of the airport by allowing ATC to maintain awareness and separation of UAS from other air traffic.",
+    "prompt": "Chapter 2: Airspace Classification, Page 6: Class D airspace is a critical component of the controlled airspace system, typically surrounding smaller airports with operational control towers. The study guide provides important information about operating in Class D airspace: 'Class D airspace is generally airspace from the surface to 2,500 feet above the airport elevation (charted in MSL) surrounding those airports that have an operational control tower. The configuration of each Class D airspace area is individually tailored and when instrument procedures are published, the airspace is normally designed to contain the procedures. Arrival extensions for instrument approach procedures (IAPs) may be Class D or Class E airspace. A remote pilot must receive ATC authorization before operating in Class D airspace.' This requirement for ATC authorization is crucial for UAS operators to understand. It means that before conducting any UAS operations within Class D airspace, the remote pilot must obtain prior authorization through the FAA's LAANC service or FAADroneZone, not by calling the tower. This process helps ensure the safety of all aircraft operating in the vicinity of the airport by allowing ATC to maintain awareness and separation of UAS from other air traffic.",
     "questionText": "In which class of airspace does a remote pilot need ATC authorization before operating?",
     "answers": [
       "Class G",
@@ -168,7 +168,7 @@
     "explanation": "Uncontrolled airspace. \"Uncontrolled\" describes the absence of ATC separation service, not an absence of rules: part 107's altitude, visibility, cloud clearance and visual line of sight requirements all apply in Class G exactly as they do elsewhere."
   },
   {
-    "prompt": "Chapter 2: Special Use Airspace, Page 6-7: The study guide introduces the concept of special use airspace: 'Special use airspace or special area of operation (SAO) is the designation for airspace in which certain activities must be confined, or where limitations may be imposed on aircraft operations that are not part of those activities. Certain special use airspace areas can create limitations on the mixed use of airspace. The special use airspace depicted on instrument charts includes the area name or number, effective altitude, time and weather conditions of operation, the controlling agency, and the chart panel location.' Understanding special use airspace is crucial for remote pilots to avoid restricted areas and ensure compliance with airspace regulations. The study guide then lists several types of special use airspace, including prohibited areas, restricted areas, warning areas, military operation areas (MOAs), alert areas, and controlled firing areas (CFAs).",
+    "prompt": "Chapter 2: Special Use Airspace, Page 6-7: The study guide introduces the concept of special use airspace: 'Special use airspace or special area of operation (SAO) is the designation for airspace in which certain activities must be confined, or where limitations may be imposed on aircraft operations that are not part of those activities. Certain special use airspace areas can create limitations on the mixed use of airspace. The special use airspace depicted on instrument charts includes the area name or number, effective altitude, time and weather conditions of operation, the controlling agency, and the chart panel location.' Understanding special use airspace is crucial for remote pilots to avoid restricted areas and ensure compliance with airspace regulations. The study guide then lists several types of special use airspace, including prohibited areas, restricted areas, warning areas, military operation areas (MOAs), alert areas, and controlled firing areas (CFAs). The current Aeronautical Information Manual (3-4-1) also classes national security areas (NSAs) as special use airspace.",
     "questionText": "What is the primary purpose of designating special use airspace?",
     "answers": [
       "To provide additional landing areas for aircraft",
@@ -221,7 +221,7 @@
     "correctAnswer": "With an 'R' followed by a number",
     "hint": "The study guide states that restricted areas are charted with an 'R' followed by a number.",
     "points": 2,
-    "explanation": "An R followed by a number. Restricted does not mean prohibited — entry is possible when the area is not active or with permission from the controlling agency — which is exactly why it has its own letter rather than sharing P."
+    "explanation": "An R followed by a number. Flight in a restricted area is limited rather than wholly prohibited, because the activity inside can be hazardous to other aircraft. Under 107.45 a remote pilot needs permission from the using or controlling agency to operate in a restricted area, and the same rule covers prohibited areas."
   },
   {
     "prompt": "Chapter 2: Special Use Airspace - Warning Areas, Page 8: The study guide describes warning areas: 'Warning areas are similar in nature to restricted areas; however, the United States government does not have sole jurisdiction over the airspace. A warning area is airspace of defined dimensions, extending from 3 NM outward from the coast of the United States, containing activity that may be hazardous to nonparticipating aircraft. The purpose of such areas is to warn nonparticipating pilots of the potential danger. A warning area may be located over domestic or international waters or both. The airspace is designated with a *W* followed by a number (e.g., W-237).' Understanding warning areas is important for remote pilots operating near coastal areas to ensure they avoid potentially hazardous activities.",
@@ -277,24 +277,24 @@
     "correctAnswer": "CFAs must suspend activities when an aircraft approaches the area",
     "hint": "The study guide states that CFA activities must be suspended when an aircraft might be approaching the area.",
     "points": 3,
-    "explanation": "A CFA suspends its activity when an approaching aircraft is detected, which is why it alone is not charted — there is nothing for a pilot to avoid, because the activity stops rather than the aircraft diverting. Every other special use area appears on the chart precisely because avoidance is the pilot's job."
+    "explanation": "A CFA suspends its activity as soon as a spotter aircraft, radar or a ground lookout shows that an aircraft might be approaching. That is why CFAs are not charted: the activity stops, so the aircraft does not have to change its path. Permanent special use airspace of every other type is charted. Temporary MOAs and temporary restricted areas are not, so check the FAA's notices for those."
   },
   {
-    "prompt": "Chapter 2: Other Airspace Areas, Page 9-10: The study guide introduces the concept of 'Other Airspace Areas': 'Other airspace areas is a general term referring to the majority of the remaining airspace. It includes: Local airport advisory (LAA), Military training route (MTR), Temporary flight restriction (TFR), Parachute jump aircraft operations, Published VFR routes, Terminal radar service area (TRSA), National security area (NSA), Air Defense Identification Zones (ADIZ) land and water based and need for Defense VFR (DVFR) flight plan to operate VFR in this airspace, Flight Restricted Zones (FRZ) in vicinity of Capitol and White House, Wildlife Areas/Wilderness Areas/National Parks and request to operate above 2,000 AGL, National Oceanic and Atmospheric Administration (NOAA) Marine Areas off the coast with requirement to operate above 2,000 AGL, Tethered Balloons for observation and weather recordings that extend on cables up to 60,000.' Understanding these various types of other airspace areas is crucial for remote pilots to navigate safely and legally in the National Airspace System.",
-    "questionText": "Which of the following is NOT listed as an 'Other Airspace Area' in the study guide?",
+    "prompt": "Chapter 2: Other Airspace Areas: 'Other airspace areas' is a general term for the majority of the remaining airspace. It includes local airport advisory (LAA), military training routes (MTR), temporary flight restrictions (TFR), parachute jump aircraft operations, published VFR routes and terminal radar service areas (TRSA). The FAA's 2016 study guide also listed national security areas (NSA) here, but the current Aeronautical Information Manual classes them as special use airspace. Understanding these areas is crucial for remote pilots to navigate safely and legally in the National Airspace System.",
+    "questionText": "Which of the following is NOT an 'Other Airspace Area'?",
     "answers": [
       "Local airport advisory (LAA)",
       "Temporary flight restriction (TFR)",
       "Military operation area (MOA)",
-      "National security area (NSA)"
+      "Parachute jump aircraft operations"
     ],
     "correctAnswer": "Military operation area (MOA)",
     "hint": "Military operation areas (MOAs) are listed under Special Use Airspace, not Other Airspace Areas.",
     "points": 3,
-    "explanation": "An MOA is special use airspace, not an \"other airspace area\" — the two are separate top-level categories. Local airport advisories, TFRs and national security areas all sit under \"other\", which is the catch-all for designations that are neither a lettered class nor special use."
+    "explanation": "An MOA is special use airspace, not an \"other airspace area\". The two are separate types. Local airport advisories, TFRs and parachute jump aircraft operations all sit under \"other\", which is the catch-all for designations that are neither a lettered class nor special use."
   },
   {
-    "prompt": "Chapter 2: Other Airspace Areas - Local Airport Advisory (LAA), Page 10: The study guide describes Local Airport Advisory (LAA) service: 'An advisory service provided by Flight Service facilities, which are located on the landing airport, using a discrete ground-to-air frequency or the tower frequency when the tower is closed. LAA services include local airport advisories, automated weather reporting with voice broadcasting, and a continuous Automated Surface Observing System (ASOS)/Automated Weather Observing Station (AWOS) data display, other continuous direct reading instruments, or manual observations available to the specialist.' Understanding LAA services is important for remote pilots operating near airports without control towers or when tower services are not available.",
+    "prompt": "Chapter 2: Other Airspace Areas - Local Airport Advisory (LAA), Page 10: The study guide describes Local Airport Advisory (LAA) service: 'An advisory service provided by Flight Service facilities, which are located on the landing airport, using a discrete ground-to-air frequency or the tower frequency when the tower is closed. LAA services include local airport advisories, automated weather reporting with voice broadcasting, and a continuous Automated Surface Observing System (ASOS)/Automated Weather Observing Station (AWOS) data display, other continuous direct reading instruments, or manual observations available to the specialist.' Today LAA is available only in Alaska, at airports where a Flight Service Station is located on the field and no control tower is operating.",
     "questionText": "What services are included in Local Airport Advisory (LAA)?",
     "answers": [
       "Air traffic control and ground control",
@@ -305,7 +305,7 @@
     "correctAnswer": "Local airport advisories and automated weather reporting",
     "hint": "The study guide states that LAA services include local airport advisories and automated weather reporting.",
     "points": 2,
-    "explanation": "LAA is an advisory service from a Flight Service facility: local airport advisories together with automated weather reporting. Advisory is the operative word — no clearances, no separation, and nothing to do with ground services like fuel or maintenance."
+    "explanation": "LAA is an advisory service from a Flight Service facility, now available only in Alaska: local airport advisories together with automated weather reporting. Advisory is the operative word — no clearances, no separation, and nothing to do with ground services like fuel or maintenance."
   },
   {
     "prompt": "Chapter 2: Other Airspace Areas - Military Training Routes (MTRs), Page 10: The study guide explains Military Training Routes (MTRs): 'MTRs are routes used by military aircraft to maintain proficiency in tactical flying. These routes are usually established below 10,000 feet MSL for operations at speeds in excess of 250 knots. Some route segments may be defined at higher altitudes for purposes of route continuity. Routes are identified as IFR (IR), and VFR (VR), followed by a number. MTRs with no segment above 1,500 feet AGL are identified by four number characters (e.g., IR1206, VR1207). MTRs that include one or more segments above 1,500 feet AGL are identified by three number characters (e.g., IR206, VR207).' Understanding MTRs is crucial for remote pilots to avoid conflicts with high-speed, low-altitude military aircraft operations.",
@@ -314,7 +314,7 @@
       "By four number characters",
       "By three number characters",
       "By two letter characters",
-      "By a combination of letters and numbers"
+      "By five number characters"
     ],
     "correctAnswer": "By three number characters",
     "hint": "The study guide states that MTRs that include one or more segments above 1,500 feet AGL are identified by three number characters.",
@@ -336,16 +336,16 @@
     "explanation": "An FDC NOTAM — flight data centre. TFRs appear around wildfires, disaster sites, sporting events and VIP movements, which means they can be issued after you planned the flight and before you arrive. None of the weather products carry them."
   },
   {
-    "prompt": "Chapter 2: Other Airspace Areas - Temporary Flight Restrictions (TFR), Page 11: The study guide emphasizes the importance of checking for TFRs before flight: 'Since the events of September 11, 2001, the use of TFRs has become much more common. There have been a number of incidents of aircraft incursions into TFRs that have resulted in pilots undergoing security investigations and certificate suspensions. It is a pilot's responsibility to be aware of TFRs in their proposed area of flight. One way to check is to visit the FAA website, www.tfr.faa.gov, and verify that there is not a TFR in the area.' This information underscores the critical nature of TFR awareness for all pilots, including remote pilots.",
+    "prompt": "Chapter 2: Other Airspace Areas - Temporary Flight Restrictions (TFR), Page 11: The study guide emphasizes the importance of checking for TFRs before flight: 'Since the events of September 11, 2001, the use of TFRs has become much more common. There have been a number of incidents of aircraft incursions into TFRs that have resulted in pilots undergoing security investigations and certificate suspensions. It is a pilot's responsibility to be aware of TFRs in their proposed area of flight.' One way to check is to visit the FAA's TFR website, tfr.faa.gov, and verify that there is not a TFR in the area. The study guide prints an older form of the address, www.tfr.faa.gov. This information underscores the critical nature of TFR awareness for all pilots, including remote pilots.",
     "questionText": "What is a recommended way for pilots to check for Temporary Flight Restrictions (TFRs)?",
     "answers": [
       "Call the nearest airport tower",
       "Check the weather forecast",
-      "Visit the FAA website at www.tfr.faa.gov",
+      "Visit the FAA website at tfr.faa.gov",
       "Look for signs posted at the launch site"
     ],
-    "correctAnswer": "Visit the FAA website at www.tfr.faa.gov",
-    "hint": "The study guide recommends visiting the FAA website at www.tfr.faa.gov to check for TFRs.",
+    "correctAnswer": "Visit the FAA website at tfr.faa.gov",
+    "hint": "The FAA publishes current TFRs on its own website, tfr.faa.gov.",
     "points": 2,
     "explanation": "tfr.faa.gov publishes them, and it is worth checking on the day rather than in advance — a TFR issued for a VIP visit or a fire can appear with very little notice. Nothing at the launch site will tell you one exists."
   },
@@ -361,7 +361,7 @@
     "correctAnswer": "In the Chart Supplement U.S. and on sectional charts for frequently used sites",
     "hint": "The study guide states that parachute jump aircraft operations are published in the Chart Supplement U.S. and frequently used sites are depicted on sectional charts.",
     "points": 2,
-    "explanation": "The Chart Supplement U.S. lists them, and frequently used sites are also printed on sectional charts. Worth knowing where they are: jumpers descend under canopy through altitudes a small unmanned aircraft may be occupying, and they cannot manoeuvre to avoid you."
+    "explanation": "The Chart Supplement U.S. lists them, and frequently used sites are also printed on sectional charts. Worth knowing where they are: jumpers descend under canopy through altitudes a small unmanned aircraft may be occupying, and they may not see you or be able to avoid you."
   },
   {
     "prompt": "Chapter 2: Other Airspace Areas - Published VFR Routes, Page 11: The study guide briefly describes Published VFR Routes: 'Published VFR routes are for transitioning around, under, or through some complex airspace. Terms such as VFR flyway, VFR corridor, Class B airspace VFR transition route, and terminal area VFR route have been applied to such routes. These routes are generally found on VFR terminal area planning charts.' Understanding these routes is important for remote pilots operating in or near complex airspace to ensure they stay clear of areas designated for manned aircraft VFR transitions.",
@@ -375,7 +375,7 @@
     "correctAnswer": "For transitioning around, under, or through complex airspace",
     "hint": "The study guide states that Published VFR routes are for transitioning around, under, or through some complex airspace.",
     "points": 2,
-    "explanation": "They give VFR traffic a defined way around, under or through complex airspace without needing a clearance into it. For a remote pilot the practical consequence is that manned traffic concentrates along them, so one crossing your site raises the traffic density above what the airspace class alone suggests."
+    "explanation": "They give VFR traffic a defined way around, under or through complex airspace. A clearance is not needed for a VFR flyway or corridor, but a VFR transition route through Class B does need one. For a remote pilot the practical consequence is that manned traffic concentrates along them, so one crossing your site raises the traffic density above what the airspace class alone suggests."
   },
   {
     "prompt": "Chapter 2: Other Airspace Areas - Terminal Radar Service Areas (TRSAs), Page 11: Terminal Radar Service Areas (TRSAs) are airspace designations where participating pilots can receive additional radar services. The purpose of this service is to provide separation between all IFR operations and participating VFR aircraft. The primary airport(s) within the TRSA become(s) Class D airspace. The remaining portion of the TRSA overlies other controlled airspace, which is normally Class E airspace beginning at 700 or 1,200 feet and established to transition to/from the en route/terminal environment. TRSAs are depicted on VFR sectional charts and terminal area charts with a solid black line and altitudes for each segment. The Class D portion is charted with a blue segmented line. Participation in TRSA services is voluntary; however, pilots operating under VFR are encouraged to contact the radar approach control and take advantage of TRSA service.",
@@ -392,7 +392,7 @@
     "explanation": "To separate IFR traffic from VFR aircraft that choose to take part. Participation is voluntary, which is what distinguishes a TRSA from Class B or C — it is a service offered rather than an airspace requirement imposed."
   },
   {
-    "prompt": "Chapter 2: Other Airspace Areas - National Security Areas (NSAs), Page 11-12: National Security Areas (NSAs) consist of airspace of defined vertical and lateral dimensions established at locations where there is a requirement for increased security and safety of ground facilities. Flight in NSAs may be temporarily prohibited by regulation under the provisions of Title 14 of the Code of Federal Regulations (14 CFR) part 99, and prohibitions are disseminated via NOTAM. Pilots are requested to voluntarily avoid flying through these depicted areas.",
+    "prompt": "AIM 3-4-8, National Security Areas: National Security Areas (NSAs) are special use airspace of defined vertical and lateral dimensions, established where ground facilities need increased security and safety. Pilots are requested to voluntarily avoid flying through a depicted NSA. When more security is needed, flight may be temporarily prohibited under 14 CFR 99.7, and the prohibition is disseminated via NOTAM.\n\nSource: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap3_section_4.html",
     "questionText": "How are pilots notified of flight prohibitions in National Security Areas (NSAs)?",
     "answers": [
       "Through permanent markings on sectional charts",
@@ -445,10 +445,10 @@
     "correctAnswer": "A systematic approach to risk assessment and stress management",
     "hint": "ADM involves a systematic approach to risk assessment and stress management in aviation.",
     "points": 2,
-    "explanation": "A systematic approach to assessing risk and managing stress, applied before and during a flight. The name is often misread as something automated — it is the opposite: a deliberate human process, used precisely where automation offers no help."
+    "explanation": "ADM is a systematic approach to the mental process pilots use to consistently determine the best course of action in the circumstances. Assessing risk and managing stress are part of it. The name is often misread as something automated, but it is a deliberate human process."
   },
   {
-    "prompt": "Chapter 2: Visual Flight Rules (VFR) Terms & Symbols, Page 12-13: Remote pilots need to be familiar with the following information from the FAA Aeronautical Chart User's Guide website: All information on the VFR Terms tab and the following sections under 'VFR Aeronautical Chart Symbols' on the VFR Symbols tab: Airports, Airspace Information, Navigational and Procedural Information, Chart Limits, Culture, Hydrography, and Relief. Understanding these terms and symbols is crucial for interpreting aeronautical charts and operating safely within the National Airspace System.",
+    "prompt": "FAA Aeronautical Chart Users' Guide, VFR Sectional and Terminal Area Charts: The guide groups its VFR chart symbols into these sections: Airports, Radio Aids to Navigation, Airspace Information, Navigational and Procedural Information, Culture, Hydrography, and Relief.\n\nSource: https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/",
     "questionText": "Which of the following is NOT listed as a section of VFR Aeronautical Chart Symbols that remote pilots need to be familiar with?",
     "answers": [
       "Airports",
@@ -533,17 +533,17 @@
   },
   {
     "prompt": "Chapter 3a: Aviation Weather Sources - Aviation Routine Weather Report (METAR), Page 15-16: A METAR is an observation of current surface weather reported in a standard international format. METARs are issued on a regularly scheduled basis unless significant weather changes have occurred. A special METAR (SPECI) can be issued at any time between routine METAR reports. The information in a METAR includes type of report, station identifier, date and time, modifier, wind, visibility, runway visual range, weather phenomena, sky condition, temperature/dew point, altimeter setting, and remarks.",
-    "questionText": "What does METAR stand for?",
+    "questionText": "What does the FAA call the report abbreviated METAR?",
     "answers": [
-      "Meteorological Terminal Air Report",
+      "Aviation Routine Weather Report",
       "Military Emergency Transmission and Response",
       "Modern Equipment for Tracking Atmospheric Readings",
       "Measured Environmental Conditions and Radar"
     ],
-    "correctAnswer": "Meteorological Terminal Air Report",
-    "hint": "METAR stands for Meteorological Terminal Air Report.",
+    "correctAnswer": "Aviation Routine Weather Report",
+    "hint": "It is the routine report of current surface weather at an airport.",
     "points": 2,
-    "explanation": "Meteorological Terminal Air Report — an observation of current surface weather in a standard international format. Because the format is international, the same report can be read at any airport in the world, which is why it is terse and coded rather than written out."
+    "explanation": "Aviation Routine Weather Report — an observation of current surface weather in a standard international format. Because the format is international, the same report can be read at any airport in the world, which is why it is terse and coded rather than written out."
   },
   {
     "prompt": "Chapter 3a: Aviation Weather Sources - Aviation Routine Weather Report (METAR), Page 16: In a METAR report, the wind is reported with five digits (14021KT) unless the speed is greater than 99 knots, in which case the wind is reported with six digits. The first three digits indicate the direction the true wind is blowing from in tens of degrees. If the wind is variable, it is reported as 'VRB.' The last two digits indicate the speed of the wind in knots unless the wind is greater than 99 knots, in which case it is indicated by three digits. If the winds are gusting, the letter 'G' follows the wind speed (G26KT). After the letter 'G,' the peak gust recorded is provided.",
@@ -599,7 +599,7 @@
     "correctAnswer": "With a three-digit number in hundreds of feet AGL",
     "hint": "Cloud base heights are reported with a three-digit number in hundreds of feet AGL.",
     "points": 2,
-    "explanation": "Three digits in hundreds of feet, above ground level. So 025 is 2,500 feet AGL. Reading it as feet directly is the classic error, and it matters under part 107, where the 500-foot cloud clearance requirement is measured against exactly this figure."
+    "explanation": "Three digits in hundreds of feet, above ground level. So 025 is 2,500 feet AGL. Reading it as feet directly is the classic error. Under part 107 the aircraft must stay at least 500 feet below the cloud itself, so a reported base helps you plan, but the cloud over your own site is what counts."
   },
   {
     "prompt": "Chapter 3a: Aviation Weather Sources - METAR, Page 17: In a METAR, the temperature and dew point are always given in degrees Celsius (C) or (18/17). Temperatures below 0 °C are preceded by the letter 'M' to indicate minus. The altimeter setting is reported as inches of mercury ('Hg) in a four-digit number group (A2970). It is always preceded by the letter 'A.' Rising or falling pressure may also be denoted in the 'Remarks' sections as 'PRESRR' or 'PRESFR,' respectively.",
@@ -613,21 +613,21 @@
     "correctAnswer": "Preceded by the letter 'M'",
     "hint": "Temperatures below 0 °C are preceded by the letter 'M' to indicate minus.",
     "points": 2,
-    "explanation": "With a leading M for minus, as in M05 for five below. The format avoids the minus sign because the report is transmitted through systems where a stray hyphen is easily lost — and a dropped sign would turn ten below into ten above."
+    "explanation": "With a leading M for minus, as in M05 for five below. The same prefix is used for the dew point, so M05/M10 means a temperature of minus 5 and a dew point of minus 10, both in degrees Celsius."
   },
   {
-    "prompt": "Chapter 3a: Aviation Weather Sources - Aviation Forecasts, Page 18: Observed weather condition reports are often used in the creation of forecasts for the same area. A variety of different forecast products are produced and designed to be used in the preflight planning stage. The printed forecasts that pilots need to be familiar with are the terminal aerodrome forecast (TAF), aviation area forecast (FA), inflight weather advisories (Significant Meteorological Information (SIGMET), Airman's Meteorological Information (AIRMET)), and the winds and temperatures aloft forecast (FB).",
-    "questionText": "Which of the following is NOT mentioned as a type of aviation forecast pilots should be familiar with?",
+    "prompt": "Chapter 3a: Aviation Weather Sources - Aviation Forecasts: Observed weather condition reports are often used in the creation of forecasts for the same area. A variety of different forecast products are produced and designed to be used in the preflight planning stage. Those that pilots need to be familiar with include the terminal aerodrome forecast (TAF), the Graphical Forecasts for Aviation (GFA), inflight weather advisories (Significant Meteorological Information (SIGMET), Airman's Meteorological Information (AIRMET)), and the winds and temperatures aloft forecast (FB). The GFA replaced the text area forecast (FA), which is now issued only for Alaska.",
+    "questionText": "Which of the following is NOT an aviation forecast product?",
     "answers": [
       "Terminal aerodrome forecast (TAF)",
-      "Aviation area forecast (FA)",
+      "Graphical Forecasts for Aviation (GFA)",
       "Winds and temperatures aloft forecast (FB)",
       "Pilot weather report (PIREP)"
     ],
     "correctAnswer": "Pilot weather report (PIREP)",
-    "hint": "PIREP is not mentioned in the list of forecast products pilots need to be familiar with.",
+    "hint": "One of these is an observation made by a pilot in flight.",
     "points": 2,
-    "explanation": "A PIREP is a report, not a forecast — it is an observation passed on by a pilot who has just flown through the conditions. The forecast products are the TAF, the area forecast, and winds and temperatures aloft."
+    "explanation": "A PIREP is a report, not a forecast — it is an observation passed on by a pilot who has just flown through the conditions. The forecast products are the TAF, the Graphical Forecasts for Aviation, and winds and temperatures aloft."
   },
   {
     "prompt": "Chapter 3a: Aviation Weather Sources - Terminal Aerodrome Forecasts (TAF), Page 18: A TAF is a report established for the five statute mile radius around an airport. TAF reports are usually given for larger airports. Each TAF is valid for a 24 or 30-hour time period and is updated four times a day at 0000Z, 0600Z, 1200Z, and 1800Z. The TAF utilizes the same descriptors and abbreviations as used in the METAR report. These weather reports can be beneficial to the remote pilot for flight planning purposes.",
@@ -672,7 +672,7 @@
     "explanation": "P6SM, where P means \"plus\". Six statute miles is the ceiling of the scale rather than a measurement: beyond it the difference stops mattering for the decisions the forecast supports, so it is not resolved further."
   },
   {
-    "prompt": "Chapter 3a: Aviation Weather Sources - Terminal Aerodrome Forecasts (TAF), Page 19: The forecast change group in a TAF is used for any significant weather change forecast to occur during the TAF time period. The expected conditions and time period are included in this group. This information may be shown as from (FM), and temporary (TEMPO). 'FM' is used when a rapid and significant change, usually within an hour, is expected. 'TEMPO' is used for temporary fluctuations of weather, expected to last less than 1 hour. 'PROB30' is used to describe a 30% probability of thunderstorms and precipitation occurring in the coming hours. This forecast is not used for the first 6 hours of the 24-hour forecast.",
+    "prompt": "Chapter 3a: Aviation Weather Sources - Terminal Aerodrome Forecasts (TAF), Page 19: The forecast change group in a TAF is used for any significant weather change forecast to occur during the TAF time period. The expected conditions and time period are included in this group. This information may be shown as from (FM), and temporary (TEMPO). 'FM' is used when a rapid and significant change, usually within an hour, is expected. 'TEMPO' is used for temporary fluctuations of weather, expected to last less than 1 hour. 'PROB30' is used to describe a 30% probability of thunderstorms and precipitation occurring in the coming hours.",
     "questionText": "What does 'TEMPO' indicate in a TAF?",
     "answers": [
       "A permanent change in weather conditions",
@@ -686,10 +686,10 @@
     "explanation": "Temporary fluctuations expected to last under an hour, in conditions otherwise as forecast. TEMPO is the group that catches people out — it describes something real that is expected to occur, so a TEMPO for conditions below your minimums is a reason to reconsider, not a footnote."
   },
   {
-    "prompt": "Chapter 3a: Aviation Weather Sources - Convective Significant Meteorological Information (WST), Page 19: Convective SIGMETs are issued for severe thunderstorms with surface winds greater than 50 knots, hail at the surface greater than or equal to ¾ inch in diameter, or tornadoes. They are also issued to advise pilots of embedded thunderstorms, lines of thunderstorms, or thunderstorms with heavy or greater precipitation that affect 40 percent or more of a 3,000 square mile or greater region. A remote pilot will find these weather alerts helpful for flight planning.",
+    "prompt": "Chapter 3a: Aviation Weather Sources - Convective Significant Meteorological Information (WST), Page 19, updated from AIM 7-1-6: Convective SIGMETs are issued for severe thunderstorms with surface winds greater than or equal to 50 knots, hail at the surface greater than or equal to ¾ inch in diameter, or tornadoes. They are also issued to advise pilots of embedded thunderstorms, lines of thunderstorms, or thunderstorms with heavy or greater precipitation that affect 40 percent or more of a 3,000 square mile or greater region. A remote pilot will find these weather alerts helpful for flight planning.",
     "questionText": "For which of the following conditions are Convective SIGMETs NOT issued?",
     "answers": [
-      "Severe thunderstorms with surface winds greater than 50 knots",
+      "Severe thunderstorms with surface winds of 50 knots or greater",
       "Hail at the surface greater than or equal to ¾ inch in diameter",
       "Tornadoes",
       "Light rain showers affecting a small area"
@@ -697,7 +697,7 @@
     "correctAnswer": "Light rain showers affecting a small area",
     "hint": "Convective SIGMETs are issued for severe weather conditions, not for light rain showers affecting a small area.",
     "points": 2,
-    "explanation": "Light rain over a small area does not meet any threshold. A Convective SIGMET is reserved for severe thunderstorms with surface winds above 50 knots, hail three-quarters of an inch or larger, tornadoes, and embedded or line thunderstorms — the conditions that endanger aircraft rather than merely inconvenience them."
+    "explanation": "Light rain over a small area does not meet any threshold. A Convective SIGMET is issued for severe thunderstorms with surface winds of 50 knots or more, hail three-quarters of an inch or larger, or tornadoes, and for embedded thunderstorms, lines of thunderstorms, and thunderstorms with heavy precipitation over a large area."
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Introduction, Page 21: This chapter discusses the factors that affect aircraft performance, which include the aircraft weight, atmospheric conditions, runway environment, and the fundamental physical laws governing the forces acting on an aircraft. Since the characteristics of the atmosphere have a major effect on performance, it is necessary to review two dominant factors—pressure and temperature.",
@@ -742,7 +742,7 @@
     "explanation": "High elevation, low pressure and high temperature — all three thinning the air in the same direction. It is the classic hot-day-at-altitude combination, and it can leave an aircraft that flies perfectly at sea level struggling to climb at all."
   },
   {
-    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Effects of Pressure on Density, Page 22: Since air is a gas, it can be compressed or expanded. When air is compressed, a greater amount of air can occupy a given volume. Conversely, when pressure on a given volume of air is decreased, the air expands and occupies a greater space. That is, the original column of air at a lower pressure contains a smaller mass of air. In other words, the density is decreased. In fact, density is directly proportional to pressure. If the pressure is doubled, the density is doubled, and if the pressure is lowered, so is the density. This statement is true only at a constant temperature.",
+    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Effects of Pressure on Density, Page 21: Since air is a gas, it can be compressed or expanded. When air is compressed, a greater amount of air can occupy a given volume. Conversely, when pressure on a given volume of air is decreased, the air expands and occupies a greater space. That is, the original column of air at a lower pressure contains a smaller mass of air. In other words, the density is decreased. In fact, density is directly proportional to pressure. If the pressure is doubled, the density is doubled, and if the pressure is lowered, so is the density. This statement is true only at a constant temperature.",
     "questionText": "How does air pressure relate to air density at a constant temperature?",
     "answers": [
       "They are inversely proportional",
@@ -756,7 +756,7 @@
     "explanation": "Directly: compress air and you pack more molecules into the same volume. So higher pressure means denser air and better performance, which is why a falling barometer degrades an aircraft's climb even before any weather arrives."
   },
   {
-    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Effects of Temperature on Density, Page 22: Increasing the temperature of a substance decreases its density. Conversely, decreasing the temperature increases the density. Thus, the density of air varies inversely with temperature. This statement is true only at a constant pressure. In the atmosphere, both temperature and pressure decrease with altitude and have conflicting effects upon density. However, the fairly rapid drop in pressure as altitude is increased usually has the dominant effect. Hence, pilots can expect the density to decrease with altitude.",
+    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Effects of Temperature on Density, Page 21: Increasing the temperature of a substance decreases its density. Conversely, decreasing the temperature increases the density. Thus, the density of air varies inversely with temperature. This statement is true only at a constant pressure. In the atmosphere, both temperature and pressure decrease with altitude and have conflicting effects upon density. However, the fairly rapid drop in pressure as altitude is increased usually has the dominant effect. Hence, pilots can expect the density to decrease with altitude.",
     "questionText": "How does temperature affect air density at a constant pressure?",
     "answers": [
       "Increasing temperature increases density",
@@ -826,7 +826,7 @@
     "explanation": "Because it happens close to the ground, where there is no height to trade for recovery. A sudden change in speed or direction that would be manageable at altitude arrives with no room underneath it, and small unmanned aircraft spend their whole flight in that layer."
   },
   {
-    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Low-Level Wind Shear, Page 24: The most severe type of low-level wind shear, a microburst, is associated with convective precipitation into dry air at cloud base. Microburst activity may be indicated by an intense rain shaft at the surface but virga at cloud base and a ring of blowing dust is often the only visible clue. A typical microburst has a horizontal diameter of 1–2 miles and a nominal depth of 1,000 feet. The lifespan of a microburst is about 5–15 minutes during which time it can produce downdrafts of up to 6,000 feet per minute (fpm) and headwind losses of 30–90 knots, seriously degrading performance.",
+    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Low-Level Wind Shear, Page 24, updated from the Aviation Weather Handbook (FAA-H-8083-28B), section 22.7.3: The most severe type of low-level wind shear, a microburst, is associated with convective precipitation into dry air at cloud base. Microburst activity may be indicated by an intense rain shaft at the surface but virga at the cloud base and/or a ring of blowing dust is sometimes the only visible clue. A typical microburst has a horizontal diameter of less than 2.5 miles and a nominal depth of 1,000 feet. The lifespan of a microburst is about 5–15 minutes during which time it can produce downdrafts of up to 6,000 feet per minute (fpm) and headwind losses of 30–90 knots, seriously degrading performance.",
     "questionText": "What is the typical lifespan of a microburst?",
     "answers": [
       "1-2 minutes",
@@ -837,7 +837,7 @@
     "correctAnswer": "5-15 minutes",
     "hint": "The lifespan of a microburst is about 5–15 minutes.",
     "points": 3,
-    "explanation": "5 to 15 minutes — brief enough that it can develop and dissipate entirely within one flight, and short enough that it may never appear in a forecast. That transience is what makes it dangerous: the hazard arrives faster than any product will warn you about it."
+    "explanation": "5 to 15 minutes, so one can form and die out within a single flight. Some airports have systems that detect microbursts and warn pilots through controllers, but do not count on a warning at your site. Watch for heavy rain shafts, virga or a ring of blowing dust."
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Atmospheric Stability, Page 24: The stability of the atmosphere depends on its ability to resist vertical motion. A stable atmosphere makes vertical movement difficult, and small vertical disturbances dampen out and disappear. In an unstable atmosphere, small vertical air movements tend to become larger, resulting in turbulent airflow and convective activity. Instability can lead to significant turbulence, extensive vertical clouds, and severe weather.",
@@ -879,7 +879,7 @@
     "correctAnswer": "When temperature increases with altitude",
     "hint": "A temperature inversion exists when the temperature of the air rises with altitude.",
     "points": 2,
-    "explanation": "A layer where temperature rises with altitude instead of falling. It caps vertical motion, so the air beneath becomes very stable — and everything in it stays there. Smooth flying, but haze, smoke and poor visibility collect under the inversion."
+    "explanation": "A layer where temperature rises with altitude instead of falling. The layer is very stable, so it acts as a lid and traps haze, smoke and fog below it. Air inside the layer is usually smooth, but strong wind shear can occur across it."
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Temperature/Dew Point Relationship, Page 25: The relationship between dew point and temperature defines the concept of relative humidity. The dew point, given in degrees, is the temperature at which the air can hold no more moisture. When the temperature of the air is reduced to the dew point, the air is completely saturated and moisture begins to condense out of the air in the form of fog, dew, frost, clouds, rain, or snow.",
@@ -911,7 +911,7 @@
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Clouds, Page 25: Since rising air currents cause cumulonimbus clouds, they are extremely turbulent and pose a significant hazard to flight safety. For example, if a small UA enters a thunderstorm, the small UA could experience updrafts and downdrafts that exceed 3,000 fpm. In addition, thunderstorms can produce large hailstones, damaging lightning, tornadoes, and large quantities of water, all of which are potentially hazardous to an aircraft.",
-    "questionText": "What is the maximum speed of updrafts and downdrafts that a small UA might experience in a thunderstorm?",
+    "questionText": "How strong can the updrafts and downdrafts in a thunderstorm be?",
     "answers": [
       "1,000 fpm",
       "2,000 fpm",
@@ -921,7 +921,7 @@
     "correctAnswer": "More than 3,000 fpm",
     "hint": "The passage states that updrafts and downdrafts can exceed 3,000 fpm in a thunderstorm.",
     "points": 2,
-    "explanation": "More than 3,000 feet per minute — far beyond the climb or descent authority of any small unmanned aircraft. That is the point of the figure: inside a thunderstorm the aircraft goes where the air goes, and nothing on the control station changes that."
+    "explanation": "More than 3,000 feet per minute, which is about 34 miles per hour straight up or down. Many small unmanned aircraft cannot climb or descend fast enough to overcome that. Stay well away from thunderstorms."
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Standing Lenticular Altocumulus Clouds, Page 25: Standing lenticular altocumulus clouds are formed on the crests of waves created by barriers in the wind flow. The clouds show little movement, hence the name standing. Wind, however, can be quite strong blowing through such clouds. They are characterized by their smooth, polished edges. The presence of these clouds is a good indication of very strong turbulence and should be avoided.",
@@ -955,7 +955,7 @@
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Fronts, Page 26: As air masses move out of their source regions, they come in contact with other air masses of different properties. The zone between two different air masses is a frontal zone or front. Across this zone, temperature, humidity and wind often change rapidly over short distances.",
     "questionText": "What is a frontal zone or front?",
     "answers": [
-      "A area of uniform weather conditions",
+      "An area of uniform weather conditions",
       "The center of a high pressure system",
       "The zone between two different air masses",
       "A region of constant temperature and humidity"
@@ -967,7 +967,7 @@
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Mountain Flying, Page 26: When planning a flight over mountainous terrain, gather as much preflight information as possible on cloud reports, wind direction, wind speed, and stability of air. Satellites often help locate mountain waves. Adequate information may not always be available, so remain alert for signposts in the sky. Wind at mountain top level in excess of 25 knots suggests some turbulence. Wind in excess of 40 knots across a mountain barrier dictates caution. Stratified clouds mean stable air. Standing lenticular and/or rotor clouds suggest a mountain wave; expect turbulence many miles to the lee of mountains and relative smooth flight on the windward side. Convective clouds on the windward side of mountains mean unstable air; expect turbulence in close proximity to and on either side of the mountain.",
-    "questionText": "What wind speed at mountain top level suggests some turbulence?",
+    "questionText": "Wind at mountain top level above what speed suggests some turbulence?",
     "answers": [
       "10 knots",
       "25 knots",
@@ -977,7 +977,7 @@
     "correctAnswer": "25 knots",
     "hint": "Wind at mountain top level in excess of 25 knots suggests some turbulence.",
     "points": 2,
-    "explanation": "25 knots at ridge level is the point at which some turbulence should be expected; 40 knots and above suggests severe. The relevant wind is the one at the peaks, not at the surface where you are standing — the two can differ enormously."
+    "explanation": "Above 25 knots at mountain top level, expect some turbulence. Above 40 knots across a mountain barrier, caution is called for. The wind that matters is the one at the peaks, not at the surface where you are standing. The two can differ enormously."
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - Structural Icing, Page 26: Two conditions are necessary for structural icing in flight: 1. The aircraft must be flying through visible water such as rain or cloud droplets 2. The temperature at the point where the moisture strikes the aircraft must be 0° C or colder. Aerodynamic cooling can lower temperature of an airfoil to 0° C even though the ambient temperature is a few degrees warmer.",
@@ -1022,18 +1022,18 @@
     "explanation": "The updraft. Every thunderstorm begins as a cumulus cloud being built by rising air, and in this first stage there is no precipitation yet — the updraft is still strong enough to hold everything aloft. Lightning and heavy rain belong to the stage that follows."
   },
   {
-    "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - The Mature Stage, Page 27: Precipitation beginning to fall from the cloud base is your signal that a downdraft has developed and a cell has entered the mature stage. Cold rain in the downdraft retards compressional heating, and the downdraft remains cooler than surrounding air. Therefore, its downward speed is accelerated and may exceed 2,500 feet per minute. The down rushing air spreads outward at the surface producing strong, gusty surface winds, a sharp temperature drop, and a rapid rise in pressure. The surface wind surge is a 'plow wind' and its leading edge is the 'first gust.' Meanwhile, updrafts reach a maximum with speeds possibly exceeding 6,000 feet per minute. Updrafts and downdrafts in close proximity create strong vertical shear and a very turbulent environment. All thunderstorm hazards reach their greatest intensity during the mature stage.",
+    "prompt": "Aviation Weather Handbook (FAA-H-8083-28B), section 22.3, and study guide, page 27: A cell moves into the mature stage when its precipitation reaches the surface, which shows that a downdraft has developed. Cold rain in the downdraft retards compressional heating, and the downdraft remains cooler than surrounding air. Therefore, its downward speed is accelerated and may exceed 2,500 feet per minute. The down rushing air spreads outward at the surface producing strong, gusty surface winds, a sharp temperature drop, and a rapid rise in pressure. The surface wind surge is a 'plow wind' and its leading edge is the 'first gust.' Meanwhile, updrafts reach a maximum with speeds possibly exceeding 6,000 feet per minute. Updrafts and downdrafts in close proximity create strong vertical shear and a very turbulent environment. All thunderstorm hazards reach their greatest intensity during the mature stage.",
     "questionText": "What signals that a thunderstorm cell has entered the mature stage?",
     "answers": [
       "Formation of cumulus clouds",
-      "Precipitation beginning to fall from the cloud base",
+      "Precipitation reaching the surface",
       "Dissipation of the cloud",
       "Increase in temperature at ground level"
     ],
-    "correctAnswer": "Precipitation beginning to fall from the cloud base",
-    "hint": "Precipitation beginning to fall from the cloud base signals that a downdraft has developed and a cell has entered the mature stage.",
+    "correctAnswer": "Precipitation reaching the surface",
+    "hint": "Look for the sign that a downdraft has formed beside the updraft.",
     "points": 3,
-    "explanation": "Rain beginning to fall from the cloud base. It is the visible proof that a downdraft has formed alongside the updraft, and the mature stage is the most violent — updraft and downdraft side by side is what produces the worst turbulence and the strongest surface gusts."
+    "explanation": "Precipitation reaching the surface. The Aviation Weather Handbook marks the change at that moment. Falling rain drags air down with it, so a strong downdraft forms beside the updraft. Hazards peak toward the end of this stage."
   },
   {
     "prompt": "Chapter 3b: Effects of Weather on Small Unmanned Aircraft Performance - The Dissipating Stage, Page 27: Downdrafts characterize the dissipating stage of the thunderstorm cell as shown in figure 3-4 and the storm dies rapidly. When rain has ended and downdrafts have abated, the dissipating stage is complete. When all cells of the thunderstorm have completed this stage, only harmless cloud remnants remain.",
@@ -1075,7 +1075,7 @@
     "correctAnswer": "The greatest horizontal distance at which prominent objects can be viewed with the naked eye",
     "hint": "Visibility refers to the greatest horizontal distance at which prominent objects can be viewed with the naked eye.",
     "points": 2,
-    "explanation": "The greatest horizontal distance at which prominent objects can be seen and identified with the naked eye. Horizontal is the operative word, and \"naked eye\" links it directly to part 107, whose 3 statute mile minimum is measured from the control station under exactly this definition."
+    "explanation": "The greatest horizontal distance at which prominent objects can be seen with the naked eye. That is the general weather definition. Part 107 uses its own for the 3 statute mile minimum: the average slant distance from the control station at which prominent unlighted objects can be seen and identified by day, and prominent lighted objects by night."
   },
   {
     "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Introduction, Page 29: Before any flight, the remote pilot-in-command (PIC) should verify the aircraft is correctly loaded by determining the weight and balance condition of the aircraft. An aircraft's weight and balance restrictions established by the manufacturer or the builder should be closely followed. Compliance with the manufacturer's weight and balance limits is critical to flight safety. The remote PIC must consider the consequences of an overweight aircraft if an emergency condition arises.",
@@ -1089,14 +1089,14 @@
     "correctAnswer": "To ensure flight safety and comply with manufacturer's limits",
     "hint": "Compliance with the manufacturer's weight and balance limits is critical to flight safety.",
     "points": 2,
-    "explanation": "Because both safety and the manufacturer's limits depend on it. An aircraft loaded outside its envelope handles differently — often subtly, until it is asked for a manoeuvre it can no longer deliver. Part 107 imposes no weight-and-balance paperwork; the requirement comes from physics and the manufacturer."
+    "explanation": "Because both safety and the manufacturer's limits depend on it. An aircraft loaded outside its envelope handles differently — often subtly, until it is asked for a manoeuvre it can no longer deliver. Part 107 sets no weight-and-balance form, but 107.49(e) requires the remote PIC to ensure that anything attached or carried does not adversely affect flight characteristics or controllability."
   },
   {
     "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Introduction, Page 29: Although a maximum gross takeoff weight may be specified, the aircraft may not always safely take off with this load under all conditions. Conditions that affect takeoff and climb performance, such as high elevations, high air temperatures, and high humidity (high density altitudes) may require a reduction in weight before flight is attempted. Other factors to consider prior to takeoff are runway/launch area length, surface, slope, surface wind, and the presence of obstacles. These factors may require a reduction in weight prior to flight.",
     "questionText": "Which of the following conditions might require a reduction in aircraft weight before takeoff?",
     "answers": [
       "Low elevation and cool temperatures",
-      "Short runway and calm winds",
+      "Long runway and a steady headwind",
       "High elevation and high air temperatures",
       "Smooth runway surface and no obstacles"
     ],
@@ -1131,7 +1131,7 @@
     "correctAnswer": "Relocate or shed some weight before flight",
     "hint": "If the CG is not within allowable limits, it's necessary to relocate or shed some weight before flight.",
     "points": 2,
-    "explanation": "Move the load or take some off before flying. CG limits are not a large-aircraft concern — a small multirotor with a gimbal mounted too far forward is trimmed nose-down for the whole flight, which costs endurance and control authority in exactly the conditions where both matter."
+    "explanation": "Move the load or take some off before flying. CG limits are not only for large aircraft. A multirotor with a gimbal mounted too far forward must run its front motors harder for the whole flight, which costs endurance and control margin."
   },
   {
     "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Weight, Page 29: Gravity is the pulling force that tends to draw all bodies to the center of the earth. The CG may be considered as a point at which all the weight of the aircraft is concentrated. If the aircraft were supported at its exact CG, it would balance in any attitude. It will be noted that CG is of major importance in a small UA, for its position has a great bearing upon stability. The allowable location of the CG is determined by the general design of each particular aircraft. The designers determine how far the center of pressure (CP) will travel. It is important to understand that an aircraft's weight is concentrated at the CG and the aerodynamic forces of lift occur at the CP.",
@@ -1159,7 +1159,7 @@
     "correctAnswer": "It decreases",
     "hint": "If lift becomes less than weight, the vertical speed will decrease.",
     "points": 2,
-    "explanation": "Vertical speed decreases — the aircraft descends, or climbs less quickly. Lift and weight are the vertical pair, and whichever is larger sets the direction. The practical case for a small unmanned aircraft is a battery sagging under load: thrust falls, lift with it, and the aircraft begins to settle."
+    "explanation": "Vertical speed decreases: a climb slows, and level flight becomes a descent. When lift equals weight, vertical speed stays the same. On a small unmanned aircraft, a weak battery can reduce the upward force and make the aircraft settle."
   },
   {
     "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Stability, Page 30: Stability is the inherent quality of an aircraft to correct for conditions that may disturb its equilibrium and to return to or to continue on the original flight path. It is primarily an aircraft design characteristic. Stability in an aircraft affects two areas significantly: Maneuverability—the quality of an aircraft that permits it to be maneuvered easily and to withstand the stresses imposed by maneuvers. It is governed by the aircraft's weight, inertia, size and location of flight controls, structural strength, and powerplant. It too is an aircraft design characteristic. Controllability—the capability of an aircraft to respond to the pilot's control, especially with regard to flight path and attitude. It is the quality of the aircraft's response to the pilot's control application when maneuvering the aircraft, regardless of its stability characteristics.",
@@ -1246,8 +1246,8 @@
     "explanation": "Compromised structure and degraded performance in nearly every respect — higher takeoff speed, longer takeoff run, reduced climb, shorter range, lower cruising speed and reduced manoeuvrability. Nothing about overloading improves anything; the trade is entirely one-way."
   },
   {
-    "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Weight Control, Page 32: Weight is the force with which gravity attracts a body toward the center of the Earth. It is a product of the mass of a body and the acceleration acting on the body. Weight is a major factor in aircraft construction and operation and demands respect from all pilots. The force of gravity continuously attempts to pull an aircraft down toward Earth. The force of lift is the only force that counteracts weight and sustains an aircraft in flight. The amount of lift produced by an airfoil is limited by the airfoil design, AOA, airspeed, and air density. To assure that the lift generated is sufficient to counteract weight, loading an aircraft beyond the manufacturer's recommended weight must be avoided. If the weight is greater than the lift generated, the aircraft may be incapable of flight.",
-    "questionText": "What is the only force that counteracts an aircraft's weight during flight?",
+    "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Weight Control, Page 32: Weight is the force with which gravity attracts a body toward the center of the Earth. It is a product of the mass of a body and the acceleration acting on the body. Weight is a major factor in aircraft construction and operation and demands respect from all pilots. The force of gravity continuously attempts to pull an aircraft down toward Earth. In steady, level flight, lift counteracts weight and sustains the aircraft. The amount of lift produced by an airfoil is limited by the airfoil design, AOA, airspeed, and air density. To assure that the lift generated is sufficient to counteract weight, loading an aircraft beyond the manufacturer's recommended weight must be avoided. If the weight is greater than the lift generated, the aircraft may be incapable of flight.",
+    "questionText": "In steady, level flight, which force counteracts an aircraft's weight?",
     "answers": [
       "Thrust",
       "Drag",
@@ -1255,9 +1255,9 @@
       "Gravity"
     ],
     "correctAnswer": "Lift",
-    "hint": "The passage states that the force of lift is the only force that counteracts weight and sustains an aircraft in flight.",
+    "hint": "In level flight, this force acts upward and equals the aircraft's weight.",
     "points": 2,
-    "explanation": "Lift. Thrust opposes drag along the flight path; lift alone opposes weight. Keeping the two pairs distinct is what makes the rest of the aerodynamics legible — adding power to an overloaded aircraft helps only insofar as it lets the aircraft generate more lift."
+    "explanation": "Lift. In steady, level flight, lift equals weight and thrust equals drag. In a climb or in slow flight, part of the thrust also points upward and helps support the aircraft. On a multirotor, the upward force from the propellers does the work of lift."
   },
   {
     "prompt": "Chapter 4: Small Unmanned Aircraft Loading - Effects of Weight, Page 33: Any item aboard an aircraft that increases the total weight is undesirable for performance. Manufacturers attempt to make an aircraft as light as possible without sacrificing strength or safety. The pilot should always be aware of the consequences of overloading. An overloaded aircraft may not be able to leave the ground, or if it does become airborne, it may exhibit unexpected and unusually poor flight characteristics. If not properly loaded, the initial indication of poor performance usually takes place during takeoff.",
@@ -1313,7 +1313,7 @@
     "correctAnswer": "Ensuring the aircraft is in a safe operating condition",
     "hint": "A remote pilot must ensure that the aircraft is in a safe operating condition before flight.",
     "points": 2,
-    "explanation": "Ensuring the aircraft is in a condition for safe operation. It is the one duty that cannot be delegated to a crew member or traded against time pressure, and it is where most in-flight emergencies are actually prevented — before anything is airborne."
+    "explanation": "107.15(a) requires the remote pilot in command to check, before each flight, that the system is in a condition for safe operation. Others may help, but the responsibility stays with the remote pilot in command."
   },
   {
     "prompt": "Chapter 5: Emergency Procedures - Inflight Emergency, Page 35: Before every flight, a remote pilot will conduct a preflight inspection of the aircraft. If any irregularities are found in the inspection, they must be corrected before the small UA is operated. Some small UA manufacturers will provide the remote pilot with preflight inspection items. For those small UAs that do not have a manufacturer checklist, the remote pilot should develop a checklist that will provide enough information that the aircraft will be operated in a safe condition.",
@@ -1358,17 +1358,17 @@
     "explanation": "Everyone involved — visual observers and non-certificated persons manipulating the controls included. The briefing has to reach whoever will need to act, and certification status has no bearing on whether someone is standing in the middle of the operation when it goes wrong."
   },
   {
-    "prompt": "Chapter 5: Emergency Procedures, Page 35: For more information about emergencies, refer to 14 CFR part 107 and AC 107-2.",
+    "prompt": "Study guide (FAA-G-8082-22), page 35, updated: For more information about emergencies, refer to 14 CFR part 107 and AC 107-2A. The guide names AC 107-2, which AC 107-2A replaced in 2021.\n\nSource: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_107-2A.pdf",
     "questionText": "Where can additional information about emergency procedures for small UA operations be found?",
     "answers": [
       "Only in the manufacturer's manual",
-      "In 14 CFR part 107 and AC 107-2",
+      "In 14 CFR part 107 and AC 107-2A",
       "Exclusively in online forums",
       "In the local airport's guidelines"
     ],
-    "correctAnswer": "In 14 CFR part 107 and AC 107-2",
-    "hint": "The passage directs readers to 14 CFR part 107 and AC 107-2 for more information about emergencies.",
+    "correctAnswer": "In 14 CFR part 107 and AC 107-2A",
+    "hint": "The passage directs readers to 14 CFR part 107 and AC 107-2A for more information about emergencies.",
     "points": 1,
-    "explanation": "14 CFR part 107 and AC 107-2 — the rule and its advisory circular. The manufacturer's manual covers the aircraft rather than the operation, and it is the pairing of regulation with FAA guidance that carries the practical detail on emergency planning."
+    "explanation": "14 CFR part 107 and AC 107-2A — the rule and its advisory circular. The manufacturer's manual covers the aircraft rather than the operation, and it is the pairing of regulation with FAA guidance that carries the practical detail on emergency planning."
   }
 ]

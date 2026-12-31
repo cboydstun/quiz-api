@@ -35,6 +35,7 @@ pnpm typecheck      # all packages
 pnpm db:generate    # drizzle-kit generate after a schema change
 pnpm db:migrate     # apply migrations to whatever DATABASE_URL points at
 pnpm migrate:mongo  # one-off Mongo import
+pnpm correct:questions <file.json>   # reviewed fixes to live questions; reports only without --apply
 
 pnpm --filter @quiz/graphql codegen   # regenerate resolver types after an SDL change
 pnpm --filter @quiz/graphql test      # backend tests only
