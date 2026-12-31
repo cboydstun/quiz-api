@@ -101,7 +101,14 @@ describe("sitemap.xml", () => {
   it("includes the routes an anonymous visitor can actually use", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
 
-    for (const route of ["/", "/quiz", "/practice", "/leaderboard"]) {
+    for (const route of [
+      "/",
+      "/quiz",
+      "/practice",
+      "/practice-test",
+      "/es/practice-test",
+      "/leaderboard",
+    ]) {
       expect(urls).toContain(`https://example.test${route}`);
     }
   });

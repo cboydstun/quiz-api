@@ -43,6 +43,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Daily, genuinely: the route is replotted at 00:00 UTC.
     { url: `${origin}/trail`, changeFrequency: "daily", priority: 0.9 },
     { url: `${origin}/flash-cards`, changeFrequency: "weekly", priority: 0.9 },
+    {
+      url: `${origin}/practice-test`,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
     { url: `${origin}/practice`, changeFrequency: "weekly", priority: 0.9 },
     {
       url: `${origin}/study-materials`,
@@ -79,6 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/exam",
     "/flash-cards",
     "/practice",
+    "/practice-test",
     "/trail",
     "/leaderboard",
     "/study-materials",

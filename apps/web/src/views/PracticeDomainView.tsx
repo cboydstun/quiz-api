@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { linkPreview } from "@/lib/i18n/metadata";
+import { linkPreview, pageTitle } from "@/lib/i18n/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
@@ -7,15 +7,17 @@ import { Offers } from "@/components/Offers";
 import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
 import { spanishMetadata } from "@/lib/i18n/metadata";
 import { translateName, translator } from "@/lib/i18n/translate";
-import { publisher, serializeJsonLd } from "@/lib/json-ld";
+import { quizJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import { inLocale } from "@/lib/blog";
 import { listDomains, listPublishedQuestions } from "@/lib/server/bank";
-import { bankTranslator } from "@/lib/server/bank-text";
+import { listPostsAbout } from "@/lib/server/blog";
+import { orNull } from "@/lib/server/cache";
+import { translateQuestion } from "@/lib/server/bank-text";
 import {
   domainSlug,
   practicePages,
   practicePath,
   QUESTIONS_PER_PAGE,
-  siteOrigin,
 } from "@/lib/site";
 
 /**
@@ -34,16 +36,22 @@ async function resolveDomain(slug: string): Promise<string | null> {
   );
 }
 
+const titleCase = (text: string) =>
+  text.replace(
+    /(^|[ -])(?!and )([a-z])/g,
+    (_, gap: string, letter: string) => gap + letter.toUpperCase(),
+  );
+
 /** What the page is called in search results and in its structured data. */
 function describe(domain: string, locale: Locale) {
   const name = translateName(domain, locale);
   return locale === "es"
     ? {
-        title: `${name}: preguntas de práctica Part 107`,
+        title: `${name}: preguntas Part 107`,
         description: `Preguntas de práctica sobre ${name.toLowerCase()} para el examen de piloto remoto de la FAA (Part 107), en español, con la respuesta correcta y una explicación.`,
       }
     : {
-        title: `${name} — Part 107 Practice Questions`,
+        title: `${titleCase(name)}: Part 107 Questions and Answers`,
         description: `Part 107 practice questions on ${name.toLowerCase()} for the FAA remote pilot knowledge test, each with the correct answer and an explanation.`,
       };
 }
@@ -70,7 +78,7 @@ export async function practiceDomainMetadata(
   const path = practicePath(slug, page);
   if (locale === "es") return spanishMetadata(path, title, description);
   return {
-    title,
+    title: pageTitle(title),
     description,
     alternates: alternatesFor(path, locale),
     ...linkPreview({
@@ -97,20 +105,18 @@ export async function PracticeDomainView({
 
   const t = translator(locale);
   const name = translateName(domain, locale);
-  const tr = bankTranslator(locale);
   const all = await listPublishedQuestions(domain);
   const pages = practicePages(all.length);
   if (page > pages) notFound();
   const first = (page - 1) * QUESTIONS_PER_PAGE;
   const questions = all
     .slice(first, first + QUESTIONS_PER_PAGE)
-    .map((question) => ({
-      ...question,
-      questionText: tr(question.questionText),
-      answers: question.answers.map(tr),
-      correctAnswer: tr(question.correctAnswer),
-      explanation: question.explanation && tr(question.explanation),
-    }));
+    .map((question) => translateQuestion(question, locale));
+  // Only a way further, so the page stands without them.
+  const posts = ((await orNull(listPostsAbout(slug))) ?? []).flatMap((post) => {
+    const text = inLocale(post, locale);
+    return text ? [{ slug: post.slug, title: text.title }] : [];
+  });
   const runHref = localePath(
     `/quiz?domain=${encodeURIComponent(domain)}`,
     locale,
@@ -120,39 +126,13 @@ export async function PracticeDomainView({
     locale,
   );
 
-  /**
-   * Structured data, which tells a crawler what the page is. It earns no special
-   * result in Google: that takes `eduQuestionType: "Flashcard"`, and Google
-   * rules out pages of multiple-choice questions, so do not relabel these.
-   */
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Quiz",
+  const jsonLd = quizJsonLd({
     name: describe(domain, locale).title,
-    inLanguage: locale,
-    educationalLevel: "Professional certification",
-    about: {
-      "@type": "Thing",
-      name: `FAA Part 107 ${name}`,
-    },
-    publisher: publisher(),
-    url: `${siteOrigin()}${localePath(practicePath(slug, page), locale)}`,
-    hasPart: questions.map((question) => ({
-      "@type": "Question",
-      eduQuestionType: "Multiple choice",
-      name: question.questionText,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: question.correctAnswer,
-        ...(question.explanation
-          ? { comment: { "@type": "Comment", text: question.explanation } }
-          : {}),
-      },
-      suggestedAnswer: question.answers
-        .filter((answer) => answer !== question.correctAnswer)
-        .map((answer) => ({ "@type": "Answer", text: answer })),
-    })),
-  };
+    about: `FAA Part 107 ${name}`,
+    path: localePath(practicePath(slug, page), locale),
+    locale,
+    questions,
+  });
 
   return (
     <div className="mx-auto max-w-mid px-4 py-16 sm:px-8">
@@ -190,6 +170,12 @@ export async function PracticeDomainView({
           className={buttonClass({ variant: "outline", size: "md" })}
         >
           {t("Flash Cards")}
+        </Link>
+        <Link
+          href={localePath("/practice-test", locale)}
+          className={buttonClass({ variant: "outline", size: "md" })}
+        >
+          {t("Full test with answers")}
         </Link>
         <Link
           href={localePath("/practice", locale)}
@@ -286,7 +272,35 @@ export async function PracticeDomainView({
             >
               {t("Start a run on {domain}", { domain: name })}
             </Link>
+            <Link
+              href={localePath("/exam", locale)}
+              className={buttonClass({
+                variant: "outline",
+                size: "lg",
+                className: "ml-2 max-md:mt-2 max-md:ml-0",
+              })}
+            >
+              {t("Full Practice Exam")}
+            </Link>
           </div>
+
+          {posts.length > 0 && (
+            <section className="mt-12">
+              <Rule label={t("Read about it")} className="mb-6" />
+              <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <Link
+                      href={localePath(`/blog/${post.slug}`, locale)}
+                      className="text-sm text-bone-100 underline underline-offset-4 transition-fast hover:text-signal"
+                    >
+                      {post.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <Offers placement="practice" className="mt-8" />
         </>

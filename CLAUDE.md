@@ -266,6 +266,11 @@ use `claimedUserId`, which trusts the token unchecked: fine for an order, never 
 An exam question left blank is not recorded, so it still counts as not answered although its
 answer was shown.
 
+`/practice-test` is one exam as a page to read or print, for search engines and
+teachers. `practiceTest` (`src/lib/server/bank.ts`) deals the same questions every
+time, so a printed copy agrees with it. The page titles are each aimed at a different
+search (`titles.test.ts`): `pageTitle()` leaves the site's name off a long one.
+
 Never serve `questions.answers` in stored order to someone answering: half the
 bank is stored with the right answer first. `dealAnswers`
 (`packages/graphql/src/answer-order.ts`) shuffles them.
@@ -289,7 +294,7 @@ answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, trail, shared scores, practice, study, blog, flash cards, standings, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, trail, shared scores, practice, practice test, study, blog, flash cards, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 

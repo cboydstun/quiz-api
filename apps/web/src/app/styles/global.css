@@ -195,6 +195,29 @@
   --grid-line: rgb(20 23 26 / 0.05);
 }
 
+/*
+  On paper: dark on white whatever the theme, since browsers leave backgrounds
+  out and the dark theme's type would vanish.
+*/
+@media print {
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    --color-ink-950: #ffffff;
+    --color-ink-900: #ffffff;
+    --color-ink-800: #ffffff;
+    --color-ink-700: #ffffff;
+    --color-bone-100: #000000;
+    --color-bone-200: #000000;
+    --color-mute-400: #1c1f21;
+    --color-mute-500: #3a3f42;
+    --color-line-hairline: rgb(0 0 0 / 0.3);
+    --color-signal: #000000;
+    --color-go: #000000;
+  }
+}
+
 /* The mono uppercase micro-label used everywhere a small heading used to be. */
 @utility label-mono {
   font-family: var(--font-mono);

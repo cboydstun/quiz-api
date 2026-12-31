@@ -4,7 +4,9 @@ import { expect, it } from "vitest";
 import { metadata as quiz } from "./quiz/layout";
 
 it("gives a shared page its own title, and the picture", () => {
-  expect(quiz.twitter?.title).toBe("Part 107 Practice Test");
+  expect(quiz.twitter?.title).toBe(
+    "Part 107 Quiz: Timed Practice, Answers Explained",
+  );
   expect(quiz.openGraph?.images).toBeTruthy();
   expect(quiz.twitter?.images).toBeTruthy();
 });

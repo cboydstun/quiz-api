@@ -594,7 +594,7 @@ describe("QuizPage", () => {
 
     await user.click(screen.getByRole("button", { name: "New Run" }));
     expect(
-      screen.getByRole("heading", { name: "Part 107 practice test" }),
+      screen.getByRole("heading", { name: "Part 107 quiz" }),
     ).toHaveFocus();
     expect(scrollTo).toHaveBeenCalledTimes(2);
   });
@@ -973,7 +973,7 @@ describe("reviewing past mistakes", () => {
         <QuizPage />
       </Provider>,
     );
-    expect(await screen.findByText("Part 107 practice test")).toBeVisible();
+    expect(await screen.findByText("Part 107 quiz")).toBeVisible();
     expect(screen.queryByLabelText("Class B")).toBeNull();
   });
 

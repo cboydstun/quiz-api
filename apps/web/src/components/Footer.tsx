@@ -24,6 +24,8 @@ const COLUMNS: Column[] = [
     links: [
       { href: "/", label: "Overview" },
       { href: "/quiz", label: "Evaluation" },
+      { href: "/exam", label: "Practice Exam" },
+      { href: "/trail", label: "Trail" },
       { href: "/flash-cards", label: "Flash Cards" },
       { href: "/study-materials", label: "Study Materials" },
     ],
@@ -31,6 +33,7 @@ const COLUMNS: Column[] = [
   {
     title: "Reference",
     links: [
+      { href: "/practice-test", label: "Practice Test" },
       { href: "/practice", label: "Practice Questions" },
       { href: "/study-materials", label: "FAA Part 107" },
       { href: "/blog", label: "Blog" },

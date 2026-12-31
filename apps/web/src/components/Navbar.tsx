@@ -117,7 +117,7 @@ export default function Navbar() {
 
   if (loading) {
     return (
-      <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900">
+      <nav className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900 print:hidden">
         <div className="mx-auto flex h-16 max-w-shell items-center px-4 sm:px-8">
           <Logo />
           <span className="sr-only">{t("Loading")}</span>

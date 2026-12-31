@@ -101,6 +101,12 @@ export async function HomeView({ locale }: { locale: Locale }) {
             >
               {t("Browse Questions")}
             </Link>
+            <Link
+              href={path("/practice-test")}
+              className={buttonClass({ variant: "outline", size: "lg" })}
+            >
+              {t("Full test with answers")}
+            </Link>
           </div>
         </div>
         {/* The seam is the gutter: panels butt together on a 1px hairline. */}
