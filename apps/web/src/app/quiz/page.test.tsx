@@ -13,10 +13,12 @@ import { createRecordingClient } from "@/test-utils/apollo";
 import { forgetRuns } from "@/lib/forget-runs";
 import { readPendingRuns } from "@/lib/pending-run";
 import bankFile from "@/content/bank.es.json";
+import chineseBank from "@/content/bank.zh.json";
 import type { GradedEntry } from "@/lib/grading";
 import QuizPage from "./page";
 
 const bankEs: Record<string, string> = bankFile;
+const bankZh: Record<string, string> = chineseBank;
 
 const nav = vi.hoisted(() => ({ search: "", pathname: "/quiz" }));
 vi.mock("next/navigation", () => ({
@@ -994,16 +996,33 @@ describe("reviewing past mistakes", () => {
   });
 });
 
-describe("in Spanish", () => {
+describe.each([
+  {
+    language: "Spanish",
+    at: "/es/quiz",
+    bank: bankEs,
+    easy: "FÁCIL",
+    english: "Ver en inglés",
+    submit: "Enviar",
+  },
+  {
+    language: "Chinese",
+    at: "/zh/quiz",
+    bank: bankZh,
+    easy: "简单",
+    english: "显示英文",
+    submit: "提交",
+  },
+])("in $language", ({ at, bank, easy, english, submit }) => {
   afterEach(() => {
     nav.pathname = "/quiz";
   });
 
   it("shows the translation, and answers in English", async () => {
     localStorage.setItem("token", "stored");
-    nav.pathname = "/es/quiz";
+    nav.pathname = at;
     // From the bank, so that there is a translation to find.
-    const [text, spanish] = Object.entries(bankEs).find(([en]) =>
+    const [text, translated] = Object.entries(bank).find(([en]) =>
       en.endsWith("?"),
     )!;
     const answers = [
@@ -1033,17 +1052,17 @@ describe("in Spanish", () => {
         <QuizPage />
       </Provider>,
     );
-    await user.click(await screen.findByRole("button", { name: "FÁCIL" }));
-    expect(screen.getByText(spanish)).toBeVisible();
-    await user.click(screen.getByLabelText(bankEs[answers[0]!]!));
+    await user.click(await screen.findByRole("button", { name: easy }));
+    expect(screen.getByText(translated)).toBeVisible();
+    await user.click(screen.getByLabelText(bank[answers[0]!]!));
 
-    await user.click(screen.getByRole("button", { name: "Ver en inglés" }));
+    await user.click(screen.getByRole("button", { name: english }));
     expect(screen.getByText(text)).toBeVisible();
     expect(screen.getByLabelText(answers[0]!)).toBeChecked();
 
-    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    await user.click(screen.getByRole("button", { name: submit }));
     await screen.findByText("0 / 1");
-    expect(screen.getByText(bankEs[answers[1]!]!)).toBeVisible();
+    expect(screen.getByText(bank[answers[1]!]!)).toBeVisible();
     expect(
       operations.find((op) => op.operationName === "SaveRun")!.variables,
     ).toMatchObject({

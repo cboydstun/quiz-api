@@ -3,7 +3,11 @@ import Link from "next/link";
 import { buttonClass, Label, Rule } from "@/components/ds";
 import { PrintButton } from "@/components/PrintButton";
 import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
-import { linkPreview, pageTitle, spanishMetadata } from "@/lib/i18n/metadata";
+import {
+  linkPreview,
+  pageTitle,
+  translatedMetadata,
+} from "@/lib/i18n/metadata";
 import { translator } from "@/lib/i18n/translate";
 import { quizJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { practiceTest } from "@/lib/server/bank";
@@ -24,11 +28,17 @@ const ABOUT = {
     description:
       "Examen de práctica Part 107 gratis en español, para leer o imprimir: 60 preguntas en la distribución de la FAA, con respuestas explicadas y clave.",
   },
-} as const;
+  zh: {
+    title: "Part 107 模拟试卷：60 道题及答案",
+    description:
+      "免费的 Part 107 中文模拟试卷，可在线阅读或打印：60 道题，主题比例与 FAA 公布的一致，每题附解析，末尾有答案表。无需账户。",
+  },
+} as const satisfies Record<Locale, { title: string; description: string }>;
 
 export function practiceTestMetadata(locale: Locale): Metadata {
   const { title, description } = ABOUT[locale];
-  if (locale === "es") return spanishMetadata(PATH, title, description);
+  if (locale !== "en")
+    return translatedMetadata(locale, PATH, title, description);
   return {
     title: pageTitle(title),
     description,

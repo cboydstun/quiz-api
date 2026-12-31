@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "@/lib/site";
-import { alternatesFor, localePath, type Locale } from "./locale";
+import { alternatesFor, LOCALES, localePath, type Locale } from "./locale";
 
 /**
  * How a page looks when its link is shared. Every page that sets either half
@@ -21,12 +21,13 @@ export function linkPreview({
   type?: "website" | "article";
   locale?: Locale;
 }): Pick<Metadata, "openGraph" | "twitter"> {
-  const picture = locale === "es" ? "/es/opengraph-image" : "/opengraph-image";
+  const picture =
+    locale === "en" ? "/opengraph-image" : `/${locale}/opengraph-image`;
   return {
     openGraph: {
       type,
       siteName: SITE_NAME,
-      locale: locale === "es" ? "es_US" : "en_US",
+      locale: LOCALES[locale].ogLocale,
       title,
       description,
       url,
@@ -54,8 +55,9 @@ export function pageTitle(title: string): NonNullable<Metadata["title"]> {
     : title;
 }
 
-/** Metadata for a Spanish page. */
-export function spanishMetadata(
+/** Metadata for a page in a language other than English. */
+export function translatedMetadata(
+  locale: Exclude<Locale, "en">,
   path: string,
   title: string,
   description: string,
@@ -63,12 +65,12 @@ export function spanishMetadata(
   return {
     title: pageTitle(title),
     description,
-    alternates: alternatesFor(path, "es"),
+    alternates: alternatesFor(path, locale),
     ...linkPreview({
       title,
       description,
-      url: localePath(path, "es"),
-      locale: "es",
+      url: localePath(path, locale),
+      locale,
     }),
   };
 }

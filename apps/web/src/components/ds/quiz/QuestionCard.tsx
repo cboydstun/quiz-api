@@ -59,7 +59,7 @@ export function QuestionCard({
   children,
 }: QuestionCardProps) {
   const { t } = useLocale();
-  // The original wording is English inside a page marked as Spanish.
+  // The original wording is English inside a page marked as another language.
   const lang = original ? "en" : undefined;
   const pct = Math.round((index / total) * 100);
   const headingId = useId();
@@ -190,7 +190,7 @@ export function QuestionCard({
           {original !== null && (
             <div className="mb-6">
               <Button variant="ghost" size="sm" onClick={onToggleOriginal}>
-                {t(original ? "Show in Spanish" : "Show in English")}
+                {t(original ? "Show Translation" : "Show in English")}
               </Button>
             </div>
           )}

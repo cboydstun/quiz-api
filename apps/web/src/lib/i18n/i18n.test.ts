@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import bankFile from "@/content/bank.es.json";
+import chineseBank from "@/content/bank.zh.json";
 import story from "@/content/trail.es.json";
+import chineseStory from "@/content/trail.zh.json";
 import {
   BEATS,
   MISSIONS,
@@ -11,9 +13,12 @@ import {
 import { TERRAIN } from "../../../../../packages/graphql/src/trail/route";
 import { ES } from "./es";
 import { alternatesFor, localeOf, localePath, switchLanguage } from "./locale";
-import { translateName, translator } from "./translate";
+import { DICTIONARIES, translateName, translator } from "./translate";
 
-const bank: Record<string, string> = bankFile;
+const banks: [string, Record<string, string>][] = [
+  ["Spanish", bankFile],
+  ["Chinese", chineseBank],
+];
 const seeds = ["seed-questions.json", "seed-questions-authored.json"].flatMap(
   (file) =>
     JSON.parse(
@@ -51,18 +56,57 @@ describe("addresses", () => {
     ["/exam", "/es/exam"],
     ["/gear", "/es"],
   ])("switching language on %s goes to %s", (from, to) => {
-    expect(switchLanguage(from)).toBe(to);
+    expect(switchLanguage(from, from.startsWith("/es") ? "en" : "es")).toBe(to);
+  });
+
+  it.each([
+    ["/", "/zh"],
+    ["/?a=1", "/zh?a=1"],
+    ["/quiz?domain=Regulations", "/zh/quiz?domain=Regulations"],
+    ["/share/quiz-8-10-hard", "/zh/share/quiz-8-10-hard"],
+    // Posts have no Chinese.
+    ["/blog", "/blog"],
+    ["/blog/remote-id-basics", "/blog/remote-id-basics"],
+    ["/gear", "/gear"],
+  ])("%s is %s in Chinese", (href, chinese) => {
+    expect(localePath(href, "zh")).toBe(chinese);
+  });
+
+  it.each([
+    ["/es/quiz", "zh", "/zh/quiz"],
+    ["/zh/quiz", "es", "/es/quiz"],
+    ["/zh/practice/weather-sources/2", "en", "/practice/weather-sources/2"],
+    ["/zh", "en", "/"],
+    ["/es/blog/remote-id-basics", "zh", "/zh"],
+    ["/blog", "zh", "/zh"],
+  ] as const)("switching %s to %s goes to %s", (from, language, to) => {
+    expect(switchLanguage(from, language)).toBe(to);
   });
 
   it("does not take /essay for Spanish", () => {
     expect(localeOf("/essay")).toBe("en");
     expect(localeOf("/es/quiz")).toBe("es");
+    expect(localeOf("/zhuhai")).toBe("en");
+    expect(localeOf("/zh")).toBe("zh");
   });
 
-  it("names both languages from either page", () => {
+  it("names every language from any page", () => {
     const { languages } = alternatesFor("/exam", "en");
     expect(alternatesFor("/exam", "es").languages).toEqual(languages);
-    expect(languages).toMatchObject({ en: "/exam", es: "/es/exam" });
+    expect(languages).toEqual({
+      en: "/exam",
+      es: "/es/exam",
+      "zh-Hans": "/zh/exam",
+      "x-default": "/exam",
+    });
+  });
+
+  it("does not claim a Chinese version of a post", () => {
+    expect(alternatesFor("/blog", "en").languages).toEqual({
+      en: "/blog",
+      es: "/es/blog",
+      "x-default": "/blog",
+    });
   });
 });
 
@@ -70,8 +114,9 @@ describe("the interface text", () => {
   const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
   it("keeps every placeholder", () => {
-    for (const [en, es] of Object.entries(ES))
-      expect(holes(es), en).toEqual(holes(en));
+    for (const dictionary of Object.values(DICTIONARIES))
+      for (const [en, text] of Object.entries(dictionary))
+        expect(holes(text), en).toEqual(holes(en));
   });
 
   it("fills them", () => {
@@ -94,20 +139,23 @@ describe("the interface text", () => {
 });
 
 describe("the trail", () => {
-  it("has every line of its story, and every terrain, in Spanish", () => {
+  it.each([
+    ["Spanish", story],
+    ["Chinese", chineseStory],
+  ])("has every line of its story, and every terrain, in %s", (_, text) => {
     const lines = [
       ...MISSIONS.flat(),
       ...Object.values(BEATS).flat(2),
       ...UNCHARTED,
       ...Object.values(TERRAIN).map(({ terrain }) => terrain),
     ];
-    const known = Object.keys(story);
+    const known = Object.keys(text);
     expect(lines.filter((line) => !known.includes(line))).toEqual([]);
     expect(known.filter((line) => !lines.includes(line))).toEqual([]);
   });
 });
 
-describe("the translated bank", () => {
+describe.each(banks)("the bank in %s", (language, bank) => {
   it("covers every seeded question", () => {
     const missing = seeds.flatMap((q) =>
       [q.prompt, q.questionText, q.hint, q.explanation, ...q.answers].filter(
@@ -128,7 +176,36 @@ describe("the translated bank", () => {
   it("keeps every number", () => {
     const numbers = (text: string) =>
       (text.match(/\d+(?:[.,]\d+)*/g) ?? []).sort();
-    for (const [en, es] of Object.entries(bank))
-      expect(numbers(es), en).toEqual(numbers(en));
+    // Chinese numbers its months, which English names.
+    const months = / ?\b(?:1[0-2]|[1-9]) 月/g;
+    for (const [en, text] of Object.entries(bank))
+      expect(
+        numbers(language === "Chinese" ? text.replace(months, "") : text),
+        en,
+      ).toEqual(numbers(en));
+  });
+});
+
+describe("the bank in Chinese", () => {
+  it("translates what the Spanish one does", () => {
+    expect(Object.keys(chineseBank)).toEqual(Object.keys(bankFile));
+  });
+
+  it("leaves only codes, numbers and addresses as they were", () => {
+    const left = Object.entries(chineseBank).filter(
+      ([, text]) => !/\p{Script=Han}/u.test(text),
+    );
+    for (const [en, text] of left) expect(text).toBe(en);
+    expect(left.filter(([en]) => / [a-z]+ /.test(en))).toEqual([]);
+  });
+
+  it("names the right month", () => {
+    const MONTHS =
+      "January February March April May June July August September October November December".split(
+        " ",
+      );
+    for (const [en, text] of Object.entries(chineseBank))
+      for (const [, month] of text.matchAll(/(?<!\d)(1[0-2]|[1-9]) 月/g))
+        expect(en).toContain(MONTHS[Number(month) - 1]);
   });
 });

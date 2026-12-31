@@ -58,6 +58,7 @@ const link = (locale: Locale): Components["a"] =>
 const COMPONENTS: Record<Locale, Components> = {
   en: { ...TEXT, a: link("en") },
   es: { ...TEXT, a: link("es") },
+  zh: { ...TEXT, a: link("zh") },
 };
 
 function Heading({ children }: { children?: React.ReactNode }) {

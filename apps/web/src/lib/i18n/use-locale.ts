@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { localeOf, localePath } from "./locale";
+import { localeOf, localePath, type Locale } from "./locale";
 import { ES } from "./es";
 import { messageFrom } from "@/lib/errors";
 import { translateName, translator, type Message } from "./translate";
@@ -18,7 +18,7 @@ export function useLocale() {
       path: (href: string) => localePath(href, locale),
       /**
        * Why something failed. The server explains itself in English, so in
-       * Spanish a reason with no translation gives way to the fallback.
+       * another language a reason with no translation gives way to the fallback.
        */
       errorText: (err: unknown, fallback: Message) => {
         const reason = messageFrom(err, fallback);
@@ -33,34 +33,39 @@ export function useLocale() {
 }
 
 type Bank = Record<string, string>;
-let bank: Bank | null = null;
+
+/** Each its own download, and only in its own language. */
+const BANK_FILES: Record<Exclude<Locale, "en">, () => Promise<Bank>> = {
+  es: () => import("@/content/bank.es.json").then((file) => file.default),
+  zh: () => import("@/content/bank.zh.json").then((file) => file.default),
+};
+const banks: Partial<Record<Locale, Bank>> = {};
 
 /**
  * Translates text from the question bank, by its English wording. A question
- * edited since it was translated therefore shows in English, not wrongly in
- * Spanish. Only what is displayed changes: answers are chosen, graded and
+ * edited since it was translated therefore shows in English, not wrongly
+ * translated. Only what is displayed changes: answers are chosen, graded and
  * saved in English.
  *
- * `ready` is false while the file loads, which only happens on Spanish pages.
+ * `ready` is false while the file loads, which never happens on English pages.
  * If it cannot be loaded the questions stay in English.
  */
 export function useBankText() {
   const { locale } = useLocale();
-  const [loaded, setLoaded] = useState<Bank | null>(bank);
+  const [loaded, setLoaded] = useState(banks);
   const [original, setOriginal] = useState(false);
 
   useEffect(() => {
-    if (locale !== "es" || loaded) return;
+    if (locale === "en" || loaded[locale]) return;
     let current = true;
-    import("@/content/bank.es.json")
-      .then((file) => file.default as Bank)
+    BANK_FILES[locale]()
       .catch((err: unknown) => {
         console.error("Error loading the translated bank:", err);
         return {} as Bank;
       })
       .then((next) => {
-        if (Object.keys(next).length > 0) bank = next;
-        if (current) setLoaded(next);
+        if (Object.keys(next).length > 0) banks[locale] = next;
+        if (current) setLoaded((held) => ({ ...held, [locale]: next }));
       });
     return () => {
       current = false;
@@ -68,13 +73,12 @@ export function useBankText() {
   }, [locale, loaded]);
 
   return useMemo(() => {
-    const translated = locale === "es";
+    const translated = locale !== "en";
+    const bank = loaded[locale];
     return {
-      ready: !translated || loaded !== null,
+      ready: !translated || bank !== undefined,
       bankText: (text: string) =>
-        translated && !original && loaded && Object.hasOwn(loaded, text)
-          ? loaded[text]!
-          : text,
+        !original && bank && Object.hasOwn(bank, text) ? bank[text]! : text,
       /** Null on English pages: there is nothing to switch. */
       original: translated ? original : null,
       toggleOriginal: () => setOriginal((value) => !value),

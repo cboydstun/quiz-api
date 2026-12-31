@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LOCALES } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { SITE_NAME } from "@/lib/site";
 import { Logo } from "../core/Logo";
@@ -51,7 +52,7 @@ export function Footer({
   const { locale, t } = useLocale();
   return (
     <footer
-      lang={locale}
+      lang={LOCALES[locale].lang}
       className="border-t border-line-hairline bg-ink-900 font-display print:hidden"
     >
       <div className="mx-auto max-w-shell px-4 sm:px-8 pt-16 pb-8">

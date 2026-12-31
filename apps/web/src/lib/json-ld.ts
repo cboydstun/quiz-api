@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/locale";
+import { LOCALES, type Locale } from "@/lib/i18n/locale";
 import { SITE_NAME, siteOrigin } from "./site";
 
 /**
@@ -49,7 +49,7 @@ export function quizJsonLd({
     "@context": "https://schema.org",
     "@type": "Quiz",
     name,
-    inLanguage: locale,
+    inLanguage: LOCALES[locale].lang,
     educationalLevel: "Professional certification",
     about: { "@type": "Thing", name: about },
     publisher: publisher(),

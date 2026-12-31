@@ -83,7 +83,7 @@ describe("sitemap.xml", () => {
     );
   });
 
-  it("lists every page of a topic, in both languages", async () => {
+  it("lists every page of a topic, in every language", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     const pagesOf = (slug: string) =>
       urls.filter((url) => url.includes(`/practice/${slug}`)).sort();
@@ -93,9 +93,11 @@ describe("sitemap.xml", () => {
       "https://example.test/es/practice/regulations/2",
       "https://example.test/practice/regulations",
       "https://example.test/practice/regulations/2",
+      "https://example.test/zh/practice/regulations",
+      "https://example.test/zh/practice/regulations/2",
     ]);
     // Exactly a hundred fills one page: a second would be a 404.
-    expect(pagesOf("airspace-classification")).toHaveLength(2);
+    expect(pagesOf("airspace-classification")).toHaveLength(3);
   });
 
   it("includes the routes an anonymous visitor can actually use", async () => {
@@ -107,6 +109,7 @@ describe("sitemap.xml", () => {
       "/practice",
       "/practice-test",
       "/es/practice-test",
+      "/zh/practice-test",
       "/leaderboard",
     ]) {
       expect(urls).toContain(`https://example.test${route}`);
@@ -151,4 +154,12 @@ it("lists the blog once there is a post on it", async () => {
   expect(urls).toContain("/es/blog");
   expect(urls).toContain("/es/blog/in-both");
   expect(urls).not.toContain("/es/blog/remote-id-basics");
+  expect(urls).not.toContain("/zh/blog");
+  expect(
+    entries.find(({ url }) => url.endsWith("/zh/exam"))?.alternates?.languages,
+  ).toEqual({
+    en: "https://example.test/exam",
+    es: "https://example.test/es/exam",
+    "zh-Hans": "https://example.test/zh/exam",
+  });
 });

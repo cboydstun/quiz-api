@@ -59,7 +59,7 @@ export const ES = {
   "Try Again": "Reintentar",
   "Not Recorded": "Sin registrar",
   "Show in English": "Ver en inglés",
-  "Show in Spanish": "Ver en español",
+  "Show Translation": "Ver en español",
   "{n} pts": "{n} pts",
   FAULT: "ERROR",
   CAUTION: "PRECAUCIÓN",

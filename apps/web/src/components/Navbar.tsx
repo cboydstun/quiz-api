@@ -17,7 +17,13 @@ import {
   type Theme,
 } from "@/lib/theme";
 import type { Message } from "@/lib/i18n/translate";
-import { chooseLocale, localeOf, switchLanguage } from "@/lib/i18n/locale";
+import {
+  chooseLocale,
+  LOCALES,
+  otherLocales,
+  switchLanguage,
+  type Locale,
+} from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/use-locale";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { isRunActive } from "@/lib/active-run";
@@ -50,7 +56,8 @@ const PUBLIC_LINKS: PageLink[] = [
 
 export default function Navbar() {
   const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  /** The language asked for in the middle of a run. */
+  const [confirming, setConfirming] = useState<Locale | null>(null);
   const { user, logout, loading } = useAuth();
   const theme = useSyncExternalStore<Theme>(
     subscribeTheme,
@@ -77,19 +84,18 @@ export default function Navbar() {
     }));
   }, [isLoggedIn, canAccessManagement, path, t]);
 
-  const otherLanguage = switchLanguage(pathname);
   // At click time: reading the query during render would make every static
   // page wait for the browser.
-  const goToOtherLanguage = () => {
-    chooseLocale(localeOf(otherLanguage));
-    router.push(otherLanguage + window.location.search);
+  const goToLanguage = (to: Locale) => {
+    chooseLocale(to);
+    router.push(switchLanguage(pathname, to) + window.location.search);
   };
-  const handleLanguageClick = (event: MouseEvent) => {
+  const handleLanguageClick = (event: MouseEvent, to: Locale) => {
     // Leave a new tab or window to the browser.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (isRunActive()) setConfirming(true);
-    else goToOtherLanguage();
+    if (isRunActive()) setConfirming(to);
+    else goToLanguage(to);
   };
 
   const handleAuthClick = async () => {
@@ -130,13 +136,13 @@ export default function Navbar() {
     <DsNavbar
       links={links}
       activeHref={pathname}
-      language={{
-        href: otherLanguage,
-        onClick: handleLanguageClick,
-        code: locale === "es" ? "EN" : "ES",
-        name: locale === "es" ? "English" : "Español",
-        lang: locale === "es" ? "en" : "es",
-      }}
+      languages={otherLocales(locale).map((to) => ({
+        href: switchLanguage(pathname, to),
+        onClick: (event) => handleLanguageClick(event, to),
+        code: LOCALES[to].code,
+        name: LOCALES[to].name,
+        lang: LOCALES[to].lang,
+      }))}
       loggedIn={isLoggedIn}
       streakDays={user?.consecutiveLoginDays ?? 0}
       onAuthClick={handleAuthClick}
@@ -147,16 +153,16 @@ export default function Navbar() {
           <ConfirmDialog
             title={t("Change language during this run?")}
             message={t(
-              locale === "es"
+              locale !== "en"
                 ? "Your run will be waiting: press Resume there. To read one question in English, use the button under its answers."
                 : "Your run will be waiting: press Resume there.",
             )}
             confirmLabel={t("Change Language")}
             cancelLabel={t("Cancel")}
-            onCancel={() => setConfirming(false)}
+            onCancel={() => setConfirming(null)}
             onConfirm={() => {
-              setConfirming(false);
-              goToOtherLanguage();
+              setConfirming(null);
+              goToLanguage(confirming);
             }}
           />
         ) : error ? (

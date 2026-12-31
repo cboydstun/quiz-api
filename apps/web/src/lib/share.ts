@@ -150,7 +150,7 @@ export function shareDomain(domain: string | null): { domainSlug?: string } {
   return slug ? { domainSlug: slug } : {};
 }
 
-/** Grouped the same way in both languages: US Spanish uses the comma too. */
+/** Grouped the same way in every language: US Spanish and Chinese do so too. */
 const count = (n: number) => n.toLocaleString("en-US");
 
 function percent(card: ShareCard): number {
@@ -162,56 +162,75 @@ function percent(card: ShareCard): number {
 
 /** What the person sharing says. Prefilled, and theirs to edit. */
 export function shareText(card: ShareCard, locale: Locale = "en"): string {
-  const es = locale === "es";
   const pct = percent(card);
+  const score = "total" in card ? `${card.correct}/${card.total}` : "";
   switch (card.kind) {
     case "quiz":
-      return es
-        ? `Saqué ${card.correct}/${card.total} (${pct} %) en una práctica de la Parte 107.`
-        : `I scored ${card.correct}/${card.total} (${pct}%) on a ${card.difficulty} Part 107 practice run.`;
+      return {
+        en: `I scored ${score} (${pct}%) on a ${card.difficulty} Part 107 practice run.`,
+        es: `Saqué ${score} (${pct} %) en una práctica de la Parte 107.`,
+        zh: `我在 Part 107 练习中答对了 ${score}（${pct}%）。`,
+      }[locale];
     case "exam":
-      return es
-        ? `Saqué ${card.correct}/${card.total} (${pct} %) en un examen de práctica completo de la Parte 107.`
-        : `I scored ${card.correct}/${card.total} (${pct}%) on a full-length Part 107 practice exam.`;
+      return {
+        en: `I scored ${score} (${pct}%) on a full-length Part 107 practice exam.`,
+        es: `Saqué ${score} (${pct} %) en un examen de práctica completo de la Parte 107.`,
+        zh: `我在完整的 Part 107 模拟考试中答对了 ${score}（${pct}%）。`,
+      }[locale];
     case "trail":
-      if (es)
-        return card.completed
-          ? `Volé los ${card.legs} tramos de la ruta de la Parte 107 del ${card.date}, con ${card.correct}/${card.total} correctas.`
-          : `Caí en el tramo ${card.legsReached} de ${card.legs} de la ruta de la Parte 107 del ${card.date}, con ${card.correct}/${card.total} correctas.`;
       return card.completed
-        ? `I flew all ${card.legs} legs of the ${card.date} Part 107 trail, ${card.correct}/${card.total} correct.`
-        : `I went down on leg ${card.legsReached} of ${card.legs} on the ${card.date} Part 107 trail, ${card.correct}/${card.total} correct.`;
+        ? {
+            en: `I flew all ${card.legs} legs of the ${card.date} Part 107 trail, ${score} correct.`,
+            es: `Volé los ${card.legs} tramos de la ruta de la Parte 107 del ${card.date}, con ${score} correctas.`,
+            zh: `我飞完了 ${card.date} Part 107 每日航线的全部 ${card.legs} 个航段，答对 ${score}。`,
+          }[locale]
+        : {
+            en: `I went down on leg ${card.legsReached} of ${card.legs} on the ${card.date} Part 107 trail, ${score} correct.`,
+            es: `Caí en el tramo ${card.legsReached} de ${card.legs} de la ruta de la Parte 107 del ${card.date}, con ${score} correctas.`,
+            zh: `我在 ${card.date} Part 107 每日航线的第 ${card.legsReached} 航段坠落（共 ${card.legs} 段），答对 ${score}。`,
+          }[locale];
     case "record":
-      return es
-        ? `He respondido ${count(card.answered)} preguntas de práctica de la Parte 107 con ${pct} % de precisión.`
-        : `I have answered ${count(card.answered)} Part 107 practice questions at ${pct}% accuracy.`;
+      return {
+        en: `I have answered ${count(card.answered)} Part 107 practice questions at ${pct}% accuracy.`,
+        es: `He respondido ${count(card.answered)} preguntas de práctica de la Parte 107 con ${pct} % de precisión.`,
+        zh: `我已答过 ${count(card.answered)} 道 Part 107 练习题，正确率 ${pct}%。`,
+      }[locale];
   }
 }
 
 /** What the page and the preview card say about it. */
 export function shareHeadline(card: ShareCard, locale: Locale = "en"): string {
-  const es = locale === "es";
   switch (card.kind) {
     case "quiz":
-      return es
-        ? `${card.correct}/${card.total} en una práctica de la Parte 107`
-        : `${card.correct}/${card.total} on a ${card.difficulty} Part 107 run`;
+      return {
+        en: `${card.correct}/${card.total} on a ${card.difficulty} Part 107 run`,
+        es: `${card.correct}/${card.total} en una práctica de la Parte 107`,
+        zh: `Part 107 练习：答对 ${card.correct}/${card.total}`,
+      }[locale];
     case "exam":
-      return es
-        ? `${card.correct}/${card.total} en un examen de práctica de la Parte 107`
-        : `${card.correct}/${card.total} on a Part 107 practice exam`;
+      return {
+        en: `${card.correct}/${card.total} on a Part 107 practice exam`,
+        es: `${card.correct}/${card.total} en un examen de práctica de la Parte 107`,
+        zh: `Part 107 模拟考试：答对 ${card.correct}/${card.total}`,
+      }[locale];
     case "trail":
-      if (es)
-        return card.completed
-          ? `Llegó: ${card.legs} de ${card.legs} tramos en la ruta de la Parte 107`
-          : `Cayó en el tramo ${card.legsReached} de ${card.legs} en la ruta de la Parte 107`;
       return card.completed
-        ? `Arrived: ${card.legs} of ${card.legs} legs on the Part 107 trail`
-        : `Down on leg ${card.legsReached} of ${card.legs} on the Part 107 trail`;
+        ? {
+            en: `Arrived: ${card.legs} of ${card.legs} legs on the Part 107 trail`,
+            es: `Llegó: ${card.legs} de ${card.legs} tramos en la ruta de la Parte 107`,
+            zh: `已抵达：飞完 Part 107 每日航线全部 ${card.legs} 个航段`,
+          }[locale]
+        : {
+            en: `Down on leg ${card.legsReached} of ${card.legs} on the Part 107 trail`,
+            es: `Cayó en el tramo ${card.legsReached} de ${card.legs} en la ruta de la Parte 107`,
+            zh: `在 Part 107 每日航线第 ${card.legsReached} 航段坠落（共 ${card.legs} 段）`,
+          }[locale];
     case "record":
-      return es
-        ? `${percent(card)} % en ${count(card.answered)} preguntas de la Parte 107`
-        : `${percent(card)}% across ${count(card.answered)} Part 107 questions`;
+      return {
+        en: `${percent(card)}% across ${count(card.answered)} Part 107 questions`,
+        es: `${percent(card)} % en ${count(card.answered)} preguntas de la Parte 107`,
+        zh: `${count(card.answered)} 道 Part 107 题目，正确率 ${percent(card)}%`,
+      }[locale];
   }
 }
 

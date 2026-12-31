@@ -58,3 +58,26 @@ it("speaks Spanish, and stays in it", () => {
   );
   expect(screen.getByRole("button", { name: "Entrar" })).toBeVisible();
 });
+
+it("offers each other language, and goes to the one pressed", async () => {
+  nav.pathname = "/es/quiz";
+  setRunActive(true);
+  render(<Navbar />);
+  expect(screen.getByRole("link", { name: "EN: English" })).toHaveAttribute(
+    "href",
+    "/quiz",
+  );
+  await userEvent.click(screen.getByRole("link", { name: "中文: 简体中文" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cambiar idioma" }));
+  expect(routerMock.push).toHaveBeenCalledWith("/zh/quiz?domain=Regulations");
+});
+
+it("speaks Chinese, and stays in it", () => {
+  nav.pathname = "/zh/quiz";
+  render(<Navbar />);
+  expect(screen.getByRole("link", { name: "模拟考试" })).toHaveAttribute(
+    "href",
+    "/zh/exam",
+  );
+  expect(screen.getByRole("navigation")).toHaveAttribute("lang", "zh-Hans");
+});

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { spanishMetadata } from "@/lib/i18n/metadata";
+import { translatedMetadata } from "@/lib/i18n/metadata";
 import { HomeView } from "@/views/HomeView";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ const description =
   "Practique gratis y en español para el examen de piloto remoto de la FAA (Part 107): examen completo, preguntas por tema y respuestas explicadas. Sin crear una cuenta.";
 
 export const metadata: Metadata = {
-  ...spanishMetadata("/", title, description),
+  ...translatedMetadata("es", "/", title, description),
   title: { absolute: title },
 };
 

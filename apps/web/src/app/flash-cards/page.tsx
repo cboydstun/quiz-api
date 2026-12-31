@@ -433,7 +433,7 @@ export default function FlashCardsPage() {
               </Button>
               {original !== null && (
                 <Button variant="ghost" size="sm" onClick={toggleOriginal}>
-                  {t(original ? "Show in Spanish" : "Show in English")}
+                  {t(original ? "Show Translation" : "Show in English")}
                 </Button>
               )}
               <Button variant="ghost" size="sm" onClick={restart}>

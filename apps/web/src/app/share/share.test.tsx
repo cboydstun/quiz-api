@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import SpanishSharePage from "../es/share/[card]/page";
+import ChineseSharePage from "../zh/share/[card]/page";
 import SharePage, { generateMetadata } from "./[card]/page";
 
 const props = (card: string) => ({ params: Promise.resolve({ card }) });
@@ -75,6 +76,15 @@ describe("the shared score page", () => {
     expect(screen.getByRole("link", { name: "Practicar" })).toHaveAttribute(
       "href",
       "/es/quiz?domain=Weather%20sources",
+    );
+  });
+
+  it("is all in Chinese under /zh, and leads on in Chinese", async () => {
+    render(await ChineseSharePage(props("quiz-8-10-hard-weather-sources")));
+    expect(screen.getByText("气象信息来源")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "开始练习" })).toHaveAttribute(
+      "href",
+      "/zh/quiz?domain=Weather%20sources",
     );
   });
 

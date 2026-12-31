@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { buttonClass, Label, Rule, Status } from "@/components/ds";
 import { Offers } from "@/components/Offers";
 import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
-import { spanishMetadata } from "@/lib/i18n/metadata";
+import { translatedMetadata } from "@/lib/i18n/metadata";
 import { translateName, translator } from "@/lib/i18n/translate";
 import { quizJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { inLocale } from "@/lib/blog";
@@ -45,15 +45,20 @@ const titleCase = (text: string) =>
 /** What the page is called in search results and in its structured data. */
 function describe(domain: string, locale: Locale) {
   const name = translateName(domain, locale);
-  return locale === "es"
-    ? {
-        title: `${name}: preguntas Part 107`,
-        description: `Preguntas de práctica sobre ${name.toLowerCase()} para el examen de piloto remoto de la FAA (Part 107), en español, con la respuesta correcta y una explicación.`,
-      }
-    : {
-        title: `${titleCase(name)}: Part 107 Questions and Answers`,
-        description: `Part 107 practice questions on ${name.toLowerCase()} for the FAA remote pilot knowledge test, each with the correct answer and an explanation.`,
-      };
+  return {
+    es: {
+      title: `${name}: preguntas Part 107`,
+      description: `Preguntas de práctica sobre ${name.toLowerCase()} para el examen de piloto remoto de la FAA (Part 107), en español, con la respuesta correcta y una explicación.`,
+    },
+    zh: {
+      title: `${name}：Part 107 练习题及答案`,
+      description: `“${name}”主题的 Part 107 中文练习题，用于准备 FAA 遥控飞行员知识考试，每题都有正确答案和解析。`,
+    },
+    en: {
+      title: `${titleCase(name)}: Part 107 Questions and Answers`,
+      description: `Part 107 practice questions on ${name.toLowerCase()} for the FAA remote pilot knowledge test, each with the correct answer and an explanation.`,
+    },
+  }[locale];
 }
 
 /** Page 1 has the plain address, and only that one. Null is no page at all. */
@@ -76,7 +81,8 @@ export async function practiceDomainMetadata(
   const title = about.title + suffix;
   const description = about.description + suffix;
   const path = practicePath(slug, page);
-  if (locale === "es") return spanishMetadata(path, title, description);
+  if (locale !== "en")
+    return translatedMetadata(locale, path, title, description);
   return {
     title: pageTitle(title),
     description,
