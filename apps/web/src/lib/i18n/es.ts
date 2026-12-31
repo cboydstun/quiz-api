@@ -121,7 +121,7 @@ export const ES = {
   "Loading bank": "Cargando preguntas",
   "Run Configuration": "Configuración",
   "Review your mistakes": "Repase sus errores",
-  "Part 107 practice test": "Práctica de la Parte 107",
+  "Part 107 quiz": "Quiz de la Parte 107",
   "Questions drawn from the full bank, graded at the end, with every answer explained. No account needed. If you are signed in, the ones you have not answered come first.":
     "Preguntas tomadas de todo el banco, calificadas al final, con cada respuesta explicada. No necesita una cuenta. Si ha iniciado sesión, las que no ha respondido salen primero.",
   "The questions you got wrong the last time you answered them.":
@@ -316,6 +316,22 @@ export const ES = {
   "Free Part 107 practice, no account needed.":
     "Práctica gratis de la Parte 107, sin necesidad de una cuenta.",
   "Questions by Topic": "Preguntas por tema",
+
+  // The practice test
+  "Practice Test": "Examen con respuestas",
+  "Part 107 practice test: {n} questions and answers":
+    "Examen de práctica de la Parte 107: {n} preguntas y respuestas",
+  "{n} questions in the mix the FAA publishes for the real test. Read it here or print it: open the answer under each question, or use the key at the end. You need 70% to pass the real one. No account needed.":
+    "{n} preguntas en la distribución que publica la FAA para el examen real. Léalo aquí o imprímalo: abra la respuesta debajo de cada pregunta o use la clave del final. El examen real se aprueba con 70%. No necesita una cuenta.",
+  Print: "Imprimir",
+  "Take It Timed": "Hacerlo con reloj",
+  "Show Answer": "Ver respuesta",
+  "Answer Key": "Clave de respuestas",
+  "These are practice questions, not questions from the FAA test.":
+    "Estas son preguntas de práctica, no preguntas del examen de la FAA.",
+  "Name and date": "Nombre y fecha",
+  "Full test with answers": "Examen completo con respuestas",
+  "Read about it": "Para leer más",
 
   // Practice pages
   "Part 107 practice questions by knowledge area":

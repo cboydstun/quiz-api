@@ -22,14 +22,14 @@ import { PracticeIndexView } from "@/views/PracticeIndexView";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Part 107 Practice Questions by Knowledge Area",
+  title: "Part 107 Practice Questions by Topic",
   description:
     "Free Part 107 practice questions grouped by the twelve FAA knowledge " +
     "areas — regulations, airspace, weather, loading and performance, and " +
     "the rest. Every question with its answer and an explanation.",
   alternates: alternatesFor("/practice", "en"),
   ...linkPreview({
-    title: "Part 107 Practice Questions by Knowledge Area",
+    title: "Part 107 Practice Questions by Topic",
     description:
       "Free Part 107 practice questions grouped by the twelve FAA knowledge " +
       "areas, each with its answer explained.",

@@ -11,6 +11,7 @@ const TRANSLATED = [
   "/quiz",
   "/exam",
   "/practice",
+  "/practice-test",
   "/blog",
   "/trail",
   "/study-materials",

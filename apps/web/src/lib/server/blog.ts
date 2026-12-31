@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, desc, eq, lte } from "drizzle-orm";
+import { and, desc, eq, like, lte } from "drizzle-orm";
 import { blogPosts, getDb } from "@quiz/db";
 import { cached, withTimeout } from "./cache";
 
@@ -40,6 +40,26 @@ export function listPosts(): Promise<PostSummary[]> {
         .orderBy(desc(blogPosts.publishAt));
       return rows as PostSummary[];
     }, "listPosts"),
+  );
+}
+
+/** Live posts that send their reader to this topic's questions, newest first. */
+export function listPostsAbout(topicSlug: string): Promise<PostSummary[]> {
+  return cached(`posts:${topicSlug}`, 60_000, () =>
+    withTimeout(async () => {
+      const rows = await getDb()
+        .select(SUMMARY)
+        .from(blogPosts)
+        .where(
+          and(
+            lte(blogPosts.publishAt, new Date()),
+            like(blogPosts.body, `%](/practice/${topicSlug})%`),
+          ),
+        )
+        .orderBy(desc(blogPosts.publishAt))
+        .limit(5);
+      return rows as PostSummary[];
+    }, "listPostsAbout"),
   );
 }
 

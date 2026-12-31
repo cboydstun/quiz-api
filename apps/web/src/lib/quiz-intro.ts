@@ -7,7 +7,7 @@ import type { Message } from "./i18n/translate";
  */
 export const QUIZ_INTRO = {
   kicker: "Run Configuration",
-  title: "Part 107 practice test",
+  title: "Part 107 quiz",
   body: "Questions drawn from the full bank, graded at the end, with every answer explained. No account needed. If you are signed in, the ones you have not answered come first.",
 } as const satisfies Record<string, Message>;
 

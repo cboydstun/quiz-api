@@ -44,7 +44,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
   title: {
-    default: "Part 107 Practice Test — Free FAA Drone License Quiz",
+    default: "Free Part 107 Practice Tests for the FAA Drone License",
     template: `%s · ${SITE_NAME}`,
   },
   description:
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Part 107 Practice Test — Free FAA Drone License Quiz",
+    title: "Free Part 107 Practice Tests for the FAA Drone License",
     description:
       "Timed Part 107 practice runs across all 12 knowledge areas, with " +
       "every answer explained. No account needed to start.",
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Part 107 Practice Test — Free FAA Drone License Quiz",
+    title: "Free Part 107 Practice Tests for the FAA Drone License",
     description:
       "Timed Part 107 practice runs, every answer explained. No account " +
       "needed to start.",

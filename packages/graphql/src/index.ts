@@ -6,11 +6,13 @@ export {
   trailDateFor,
   TERRAIN,
   TRAIL_LEGS,
+  seededRandom,
   QUESTIONS_PER_LEG,
   type TrailLegPlan,
 } from "./trail/route";
 export { dealAnswers } from "./answer-order";
 export {
+  drawExam,
   EXAM_AREAS,
   EXAM_ITEMS,
   EXAM_MINUTES,

@@ -52,7 +52,7 @@ export function Footer({
   return (
     <footer
       lang={locale}
-      className="border-t border-line-hairline bg-ink-900 font-display"
+      className="border-t border-line-hairline bg-ink-900 font-display print:hidden"
     >
       <div className="mx-auto max-w-shell px-4 sm:px-8 pt-16 pb-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">

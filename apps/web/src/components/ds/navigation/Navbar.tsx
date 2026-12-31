@@ -111,7 +111,7 @@ export function Navbar({
   return (
     <nav
       lang={locale}
-      className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900"
+      className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900 print:hidden"
     >
       <div className="mx-auto flex h-16 w-full max-w-shell items-center justify-between gap-2 px-4 sm:gap-6 sm:px-8">
         <Link

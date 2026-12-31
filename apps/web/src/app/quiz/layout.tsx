@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { linkPreview } from "@/lib/i18n/metadata";
+import { linkPreview, pageTitle } from "@/lib/i18n/metadata";
 import { Suspense } from "react";
 import { alternatesFor } from "@/lib/i18n/locale";
 import { PageIntro } from "@/components/PageIntro";
@@ -11,14 +11,14 @@ import { QUIZ_INTRO } from "@/lib/quiz-intro";
  * title and appeared identically in search results.
  */
 export const metadata: Metadata = {
-  title: "Part 107 Practice Test",
+  title: pageTitle("Part 107 Quiz: Timed Practice, Answers Explained"),
   description:
-    "Take a free Part 107 practice test. Ten timed questions drawn at random from the full bank, graded instantly with every answer explained. No account required.",
+    "Take a free Part 107 quiz. Ten timed questions drawn at random from the full bank, graded instantly with every answer explained. No account required.",
   alternates: alternatesFor("/quiz", "en"),
   ...linkPreview({
-    title: "Part 107 Practice Test",
+    title: "Part 107 Quiz: Timed Practice, Answers Explained",
     description:
-      "Take a free Part 107 practice test. Ten timed questions drawn at random from the full bank, graded instantly with every answer explained. No account required.",
+      "Take a free Part 107 quiz. Ten timed questions drawn at random from the full bank, graded instantly with every answer explained. No account required.",
     url: "/quiz",
   }),
 };

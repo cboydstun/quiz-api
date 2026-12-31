@@ -12,6 +12,11 @@ vi.mock("@/lib/server/bank", () => ({
   countByDomain: () => countByDomain(),
 }));
 
+const listPostsAbout = vi.fn();
+vi.mock("@/lib/server/blog", () => ({
+  listPostsAbout: (slug: string) => listPostsAbout(slug),
+}));
+
 const notFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
 });
@@ -60,6 +65,7 @@ describe("the published practice pages", () => {
     vi.clearAllMocks();
     listDomains.mockResolvedValue(["Regulations", "Airspace classification"]);
     listPublishedQuestions.mockResolvedValue([QUESTION]);
+    listPostsAbout.mockResolvedValue([]);
     countByDomain.mockResolvedValue({
       Regulations: 12,
       "Airspace classification": 12,
@@ -285,6 +291,33 @@ describe("a topic with more than one page of questions", () => {
     );
   });
 
+  it("points at the posts on its topic that this language has", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    listPostsAbout.mockResolvedValue([
+      {
+        slug: "both",
+        title: "In both",
+        titleEs: "En los dos",
+        descriptionEs: "x",
+      },
+      { slug: "english", title: "English only", titleEs: null },
+    ]);
+    const { unmount } = render(
+      await PracticeDomainView({ slug: "regulations", locale: "es" }),
+    );
+    expect(screen.getByRole("link", { name: "En los dos" })).toHaveAttribute(
+      "href",
+      "/es/blog/both",
+    );
+    expect(screen.queryByText("English only")).not.toBeInTheDocument();
+    unmount();
+
+    // The questions are the page. It stands without the posts.
+    listPostsAbout.mockRejectedValue(new ReadUnavailableError("posts"));
+    render(await PracticeDomainView({ slug: "regulations", locale: "en" }));
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+  });
+
   it("gives the second page an address and a title of its own", async () => {
     // An address with no page must not carry the home page's title.
     expect(await practiceDomainMetadata("nothing", "en")).toEqual({
@@ -295,9 +328,9 @@ describe("a topic with more than one page of questions", () => {
     });
 
     const meta = await practiceDomainMetadata("regulations", "en", 2);
-    expect(meta.title).toBe(
-      "Regulations — Part 107 Practice Questions (Page 2)",
-    );
+    expect(meta.title).toEqual({
+      absolute: "Regulations: Part 107 Questions and Answers (Page 2)",
+    });
     expect(meta.alternates?.canonical).toBe("/practice/regulations/2");
   });
 

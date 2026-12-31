@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
-import { linkPreview } from "@/lib/i18n/metadata";
+import { linkPreview, pageTitle } from "@/lib/i18n/metadata";
 
 /** UTC, so that the server and every browser print the same day. */
 export function formatPostDate(date: Date, locale: Locale = "en"): string {
@@ -56,7 +56,7 @@ export function blogMetadata({
 }): Metadata {
   const url = localePath(path, locale);
   return {
-    title,
+    title: pageTitle(title),
     description,
     alternates: bilingual ? alternatesFor(path, locale) : { canonical: url },
     ...linkPreview({ title, description, url, locale }),

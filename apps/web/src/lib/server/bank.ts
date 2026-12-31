@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { getDb, questions } from "@quiz/db";
-import { dealAnswers } from "@quiz/graphql";
+import { dealAnswers, drawExam, seededRandom } from "@quiz/graphql";
 import { cached, withTimeout, type ReadOptions } from "./cache";
 
 /**
@@ -75,6 +75,41 @@ export function listPublishedQuestions(
         answers: dealAnswers(row.answers, row.id),
       }));
     }, `listPublishedQuestions(${domain})`),
+  );
+}
+
+/**
+ * The questions of /practice-test: one exam in the FAA's mix, and always the same
+ * one, so that a printed copy agrees with the page. Each question's place comes
+ * from its own id, so adding or removing one moves at most one other.
+ */
+export function practiceTest(): Promise<PublishedQuestion[]> {
+  return cached("practiceTest", 60_000, () =>
+    withTimeout(async () => {
+      const rows = await getDb()
+        .select({
+          id: questions.id,
+          domain: questions.domain,
+          questionText: questions.questionText,
+          answers: questions.answers,
+          correctAnswer: questions.correctAnswer,
+          explanation: questions.explanation,
+          hint: questions.hint,
+        })
+        .from(questions)
+        .where(isNotNull(questions.domain));
+      const pool = rows
+        .map((row) => ({ row, place: seededRandom(row.id, "practice-test")() }))
+        .sort((a, b) => a.place - b.place)
+        .map(({ row }) => row);
+      const drawn = new Set(drawExam(pool).drawn.map(({ id }) => id));
+      return pool
+        .filter(({ id }) => drawn.has(id))
+        .map((row) => ({
+          ...row,
+          answers: dealAnswers(row.answers, row.id),
+        }));
+    }, "practiceTest"),
   );
 }
 
