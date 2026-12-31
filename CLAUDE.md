@@ -292,25 +292,32 @@ by the date, and the unique index on `trail_runs` is what enforces the rule. A r
 in progress is kept in `sessionStorage` (`src/lib/trail-session.ts`), because each
 answer is recorded as it is given.
 
-### Spanish
+### Spanish and Chinese
 
-`/es`, with the quiz, exam, trail, shared scores, practice, practice test, study, blog, flash cards, standings, sign-in, registration and profile pages under
-it, are the same components as the English pages; the address is the only thing that says which language it is
-(`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
+`/es` and `/zh` (Simplified), with the quiz, exam, trail, shared scores, practice, practice test, study, flash cards, standings, sign-in, registration and profile pages under
+them, are the same components as the English pages; the address is the only thing that says which language it is
+(`src/lib/i18n/`). Pages every language renders from the server are in `src/views/`. The blog is in English and
+Spanish only: Chinese pages link to the English posts.
 
+- `LOCALES` in `i18n/locale.ts` describes each language. Its key is for addresses;
+  `lang` and `hreflang` take its `lang` (`zh-Hans`).
 - Interface text goes through `t()`, whose keys are the English strings in
-  `i18n/es.ts`, so text without a translation does not compile.
-- The bank is translated in `src/content/bank.es.json`, keyed by exact English
-  text. **Editing a question in English makes it show in English on `/es`** until
-  the file has the new wording.
-- The trail's story is in `src/content/trail.es.json`, keyed the same way by the lines
-  in `packages/graphql/src/trail/narrative.ts`. The terrain name is also a drawing
-  key, so it is translated only where it is printed.
+  `i18n/es.ts`. `i18n/zh.ts` must have the same keys, so text missing from either
+  does not compile.
+- The bank is translated in `src/content/bank.es.json` and `bank.zh.json`, keyed by
+  exact English text. **Editing a question in English makes it show in English on
+  `/es` and `/zh`** until both files have the new wording.
+- The trail's story is in `src/content/trail.es.json` and `trail.zh.json`, keyed the
+  same way by the lines in `packages/graphql/src/trail/narrative.ts`. The terrain name
+  is also a drawing key, so it is translated only where it is printed.
 - Only display is translated. Answers are chosen, stored and graded in English,
   so never pass a `bankText()` result anywhere but the screen.
-- Links go through `path()`, which leaves pages with no Spanish version alone.
+- Links go through `path()`, which leaves pages with no version in this language alone.
 - The server answers in English. `errorText()` translates the reasons listed in
   `es.ts` word for word and shows the page's own fallback for any other.
+- Chinese has no web font. `[lang|="zh"]` in `global.css` names system fonts and
+  enlarges the smallest type; the bank's Chinese has not been read by a pilot who
+  speaks it.
 
 ### Provider chain
 

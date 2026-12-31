@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { Button, buttonClass } from "../core/Button";
 import { Logo } from "../core/Logo";
+import { LOCALES } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "../cn";
 
@@ -29,14 +30,14 @@ export interface NavbarProps {
    * is also the only page that used to advance it.
    */
   streakDays?: number;
-  /** The page in the other language. */
-  language?: {
+  /** The page in each other language. */
+  languages?: {
     href: string;
     code: string;
     name: string;
     lang: string;
     onClick: (event: MouseEvent) => void;
-  };
+  }[];
   /** Without a handler there is no switch. */
   theme?: "dark" | "light";
   onThemeClick?: () => void;
@@ -96,7 +97,7 @@ export function Navbar({
   loggedIn = false,
   onAuthClick,
   streakDays = 0,
-  language,
+  languages = [],
   theme = "dark",
   onThemeClick,
   banner,
@@ -110,7 +111,7 @@ export function Navbar({
 
   return (
     <nav
-      lang={locale}
+      lang={LOCALES[locale].lang}
       className="sticky top-0 z-30 border-b border-line-hairline bg-ink-900 print:hidden"
     >
       <div className="mx-auto flex h-16 w-full max-w-shell items-center justify-between gap-2 px-4 sm:gap-6 sm:px-8">
@@ -122,7 +123,7 @@ export function Navbar({
           <Logo />
         </Link>
 
-        <div className="hidden min-w-0 flex-1 items-center justify-center gap-6 min-[1360px]:flex">
+        <div className="hidden min-w-0 flex-1 items-center justify-center gap-5 min-[1360px]:flex">
           {links.map((l) => (
             <NavLink key={l.href} {...l} active={activeHref === l.href} />
           ))}
@@ -138,22 +139,25 @@ export function Navbar({
               {streakDays}d
             </span>
           )}
-          {language && (
-            <Link
-              href={language.href}
-              lang={language.lang}
-              hrefLang={language.lang}
-              aria-label={`${language.code}: ${language.name}`}
-              title={language.name}
-              onClick={(event) => {
-                close();
-                language.onClick(event);
-              }}
-              className="hidden h-[34px] items-center border border-line-hairline px-2.5 font-mono text-2xs tracking-mono text-mute-400 transition-fast focus-signal hover:text-bone-100 sm:inline-flex"
-            >
-              {language.code}
-            </Link>
-          )}
+          <div className="hidden pl-px sm:flex">
+            {languages.map((language) => (
+              <Link
+                key={language.lang}
+                href={language.href}
+                lang={language.lang}
+                hrefLang={language.lang}
+                aria-label={`${language.code}: ${language.name}`}
+                title={language.name}
+                onClick={(event) => {
+                  close();
+                  language.onClick(event);
+                }}
+                className="-ml-px inline-flex h-[34px] items-center border border-line-hairline px-2 font-mono text-2xs tracking-mono text-mute-400 transition-fast focus-signal hover:text-bone-100 focus-visible:z-10"
+              >
+                {language.code}
+              </Link>
+            ))}
+          </div>
           {onThemeClick && (
             <button
               type="button"
@@ -228,8 +232,9 @@ export function Navbar({
               onNavigate={close}
             />
           )}
-          {language && (
+          {languages.map((language) => (
             <Link
+              key={language.lang}
               href={language.href}
               lang={language.lang}
               hrefLang={language.lang}
@@ -241,7 +246,7 @@ export function Navbar({
             >
               {language.name}
             </Link>
-          )}
+          ))}
           {onThemeClick && (
             <button
               type="button"

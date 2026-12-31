@@ -43,7 +43,7 @@ export async function shareImage(code: string, locale: Locale) {
                   textTransform: "uppercase",
                 }}
               >
-                {stat.unit === "pts" ? `${stat.label} pts` : stat.label}
+                {stat.unit === "pts" ? `${stat.label} ${t("pts")}` : stat.label}
               </div>
               <div
                 style={{

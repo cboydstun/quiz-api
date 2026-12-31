@@ -2,7 +2,12 @@ import type { MetadataRoute } from "next";
 import { countByDomain } from "@/lib/server/bank";
 import { listPosts } from "@/lib/server/blog";
 import { inLocale } from "@/lib/blog";
-import { localePath, type Locale } from "@/lib/i18n/locale";
+import {
+  languagesOf,
+  localePath,
+  otherLocales,
+  type Locale,
+} from "@/lib/i18n/locale";
 import { hasLiveOffers } from "@/lib/offers";
 import {
   domainSlug,
@@ -77,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Each Spanish page beside its English one, as search engines want it.
+  // Each page beside its other languages, as search engines want it.
   const translated = [
     "/",
     "/quiz",
@@ -92,6 +97,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...practice,
   ];
 
+  const languages = (path: string) =>
+    Object.fromEntries(
+      Object.entries(languagesOf(path)).map(([lang, href]) => [
+        lang,
+        origin + href,
+      ]),
+    );
+
   const spanishPosts = posts.filter((post) => inLocale(post, "es"));
   const blog = (locale: Locale): MetadataRoute.Sitemap => {
     const listed = locale === "es" ? spanishPosts : posts;
@@ -101,10 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       ...(bilingual && {
         alternates: {
-          languages: {
-            en: `${origin}${path}`,
-            es: `${origin}${localePath(path, "es")}`,
-          },
+          languages: languages(path),
         },
       }),
     });
@@ -126,17 +136,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...blog("en"),
     ...blog("es"),
-    ...translated.map((path) => ({
-      url: `${origin}${localePath(path, "es")}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-      alternates: {
-        languages: {
-          en: `${origin}${path}`,
-          es: `${origin}${localePath(path, "es")}`,
-        },
-      },
-    })),
+    ...otherLocales("en").flatMap((locale) =>
+      translated.map((path) => ({
+        url: `${origin}${localePath(path, locale)}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+        alternates: { languages: languages(path) },
+      })),
+    ),
     ...practice.map((path) => ({
       url: `${origin}${path}`,
       changeFrequency: "monthly" as const,

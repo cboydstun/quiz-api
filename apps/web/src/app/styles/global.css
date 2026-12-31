@@ -196,6 +196,40 @@
 }
 
 /*
+  Chinese. No web font: one costs megabytes, and every system has its own. The
+  Latin faces stay first, so codes and figures look as they do elsewhere. Small
+  characters need more pixels than capitals do, wide tracking breaks words apart,
+  and tight headings make the strokes touch.
+*/
+[lang|="zh"] {
+  --font-display:
+    var(--font-archivo), "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    "Noto Sans CJK SC", sans-serif;
+  --font-mono:
+    var(--font-jetbrains), "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    "Noto Sans CJK SC", monospace;
+  --text-3xs: 0.6875rem;
+  --text-2xs: 0.75rem;
+  --text-lg--line-height: 1.35;
+  --text-xl--line-height: 1.35;
+  --text-2xl--line-height: 1.25;
+  --text-3xl--line-height: 1.25;
+  --text-4xl--line-height: 1.2;
+  --text-5xl--line-height: 1.2;
+  --text-6xl--line-height: 1.2;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --tracking-tight: 0;
+  --tracking-label: 0.08em;
+  font-family: var(--font-display);
+
+  /* A line may break after any character, which can leave one on its own. */
+  & :is(h1, h2) {
+    text-wrap: balance;
+  }
+}
+
+/*
   On paper: dark on white whatever the theme, since browsers leave backgrounds
   out and the dark theme's type would vanish.
 */

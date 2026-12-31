@@ -24,3 +24,8 @@ it("is English for somebody who never left it", () => {
   rememberLocale("/login");
   expect(returnPath("/quiz")).toBe("/quiz");
 });
+
+it("keeps a Chinese reader in Chinese after a post, which has none", () => {
+  for (const path of ["/zh/quiz", "/blog", "/login"]) rememberLocale(path);
+  expect(returnPath("/quiz")).toBe("/zh/quiz");
+});

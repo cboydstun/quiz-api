@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n/locale";
+import { LOCALES, type Locale } from "@/lib/i18n/locale";
 import { translator } from "@/lib/i18n/translate";
 
 /**
@@ -14,7 +14,7 @@ export const formatDate = (
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return translator(locale)("N/A");
 
-  return date.toLocaleString(locale === "es" ? "es-US" : "en-US", {
+  return date.toLocaleString(LOCALES[locale].dates, {
     year: "numeric",
     month: "long",
     day: "numeric",

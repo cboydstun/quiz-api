@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
+import {
+  alternatesFor,
+  LOCALES,
+  localePath,
+  type Locale,
+} from "@/lib/i18n/locale";
 import { linkPreview, pageTitle } from "@/lib/i18n/metadata";
 
 /** UTC, so that the server and every browser print the same day. */
 export function formatPostDate(date: Date, locale: Locale = "en"): string {
-  return date.toLocaleDateString(locale === "es" ? "es-US" : "en-US", {
+  return date.toLocaleDateString(LOCALES[locale].dates, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -32,7 +37,7 @@ export function inLocale<
       description: post.description,
       body: post.body ?? "",
     };
-  if (!post.titleEs || !post.descriptionEs) return null;
+  if (locale !== "es" || !post.titleEs || !post.descriptionEs) return null;
   return {
     title: post.titleEs,
     description: post.descriptionEs,

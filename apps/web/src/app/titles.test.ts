@@ -16,6 +16,9 @@ import { practiceTestMetadata } from "@/views/PracticeTestView";
 import { metadata as esExam } from "./es/exam/layout";
 import { metadata as esHome } from "./es/page";
 import { metadata as esQuiz } from "./es/quiz/layout";
+import { metadata as zhExam } from "./zh/exam/layout";
+import { metadata as zhHome } from "./zh/page";
+import { metadata as zhQuiz } from "./zh/quiz/layout";
 import { metadata as exam } from "./exam/layout";
 import { metadata as home } from "./layout";
 import { metadata as practice } from "./practice/page";
@@ -39,11 +42,16 @@ it("gives each page people search for a title of its own, short enough to show",
     esQuiz,
     esExam,
     practiceTestMetadata("es"),
+    zhHome,
+    zhQuiz,
+    zhExam,
+    practiceTestMetadata("zh"),
   ];
   for (const domain of DOMAINS) {
     const slug = domain.toLowerCase().replace(/[^a-z]+/g, "-");
     pages.push(await practiceDomainMetadata(slug, "en"));
     pages.push(await practiceDomainMetadata(slug, "es"));
+    pages.push(await practiceDomainMetadata(slug, "zh"));
   }
   const titles = pages.map(shown);
   expect(new Set(titles).size).toBe(titles.length);

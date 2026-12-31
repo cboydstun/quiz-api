@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { buttonClass, Label } from "@/components/ds";
-import { localeOf, localePath } from "@/lib/i18n/locale";
+import { LOCALES, localeOf, localePath } from "@/lib/i18n/locale";
 import { translator, type Message } from "@/lib/i18n/translate";
 
 const never = () => () => {};
@@ -35,7 +35,10 @@ export function DeadEnd({
   const t = translator(locale);
 
   return (
-    <div lang={locale} className="mx-auto max-w-mid px-4 py-16 sm:px-8">
+    <div
+      lang={LOCALES[locale].lang}
+      className="mx-auto max-w-mid px-4 py-16 sm:px-8"
+    >
       <Label tag="///" className="mb-6">
         {t(kicker)}
       </Label>

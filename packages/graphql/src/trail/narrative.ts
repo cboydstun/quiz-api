@@ -6,8 +6,9 @@
  * the story is part of the same one. Pure, like route.ts: the date is an
  * argument and nothing here reads a clock or a database.
  *
- * `apps/web/src/content/trail.es.json` holds the Spanish, keyed by these exact
- * lines, and a test there fails when one has no translation.
+ * `apps/web/src/content/trail.es.json` and `trail.zh.json` hold the Spanish and
+ * Chinese, keyed by these exact lines, and a test there fails when one has no
+ * translation.
  *
  * The voice is the design system's: flat, technical, operational. A quiz is a
  * run and a user is an operator, so a leg is a crossing and the client is

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { buttonClass, Label } from "@/components/ds";
 import Markdown from "@/components/Markdown";
 import { blogMetadata, formatPostDate, inLocale } from "@/lib/blog";
-import { localePath, type Locale } from "@/lib/i18n/locale";
+import { LOCALES, localePath, type Locale } from "@/lib/i18n/locale";
 import { translator } from "@/lib/i18n/translate";
 import { publisher, serializeJsonLd } from "@/lib/json-ld";
 import { findPost } from "@/lib/server/blog";
@@ -54,7 +54,7 @@ export async function BlogPostView({
     "@type": "BlogPosting",
     headline: text.title,
     description: text.description,
-    inLanguage: locale,
+    inLanguage: LOCALES[locale].lang,
     datePublished: post.publishAt.toISOString(),
     // Written ahead of time, so the last edit is usually before it came out.
     dateModified: new Date(
