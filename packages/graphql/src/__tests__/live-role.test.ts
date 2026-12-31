@@ -14,7 +14,6 @@ import { resetRateLimits } from "../rate-limit";
 
 const LOGS_OUT = /unauthorized|unauthenticated/i;
 const ID = "00000000-0000-4000-8000-000000000000";
-const QUESTION_INPUT = `{ prompt: "p", questionText: "q", answers: ["a", "b"], correctAnswer: "a" }`;
 
 const register = (role: Role) => `mutation {
   register(input: { username: "made-by-admin", email: "made@example.com", password: "password123", role: ${role} }) {
@@ -38,17 +37,6 @@ const GUARDED: [string, Role, string][] = [
     "ADMIN",
     `mutation { updateLoginStreak(userId: "${ID}") { id } }`,
   ],
-  [
-    "createQuestion",
-    "EDITOR",
-    `mutation { createQuestion(input: ${QUESTION_INPUT}) { id } }`,
-  ],
-  [
-    "updateQuestion",
-    "EDITOR",
-    `mutation { updateQuestion(id: "${ID}", input: ${QUESTION_INPUT}) { id } }`,
-  ],
-  ["deleteQuestion", "EDITOR", `mutation { deleteQuestion(id: "${ID}") }`],
   ["the answer key", "EDITOR", "{ questions { id correctAnswer } }"],
 ];
 

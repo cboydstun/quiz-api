@@ -40,28 +40,6 @@ it("does not show a bank that failed to load as an empty one", async () => {
   expect(screen.queryByText("No questions match.")).not.toBeInTheDocument();
 });
 
-it("tells the admin why the server refused", async () => {
-  renderPage((operation) =>
-    /create/i.test(operation)
-      ? {
-          data: null,
-          errors: [{ message: "Correct answer must be one of the answers." }],
-        }
-      : { data: { questions: [], users: [] } },
-  );
-  const type = userEvent.setup();
-  await type.type(await screen.findByLabelText("Prompt"), "AC 107-2A");
-  await type.type(screen.getByLabelText("Question Text"), "Which one?");
-  await type.type(screen.getByLabelText("Answers"), "A{Enter}B");
-  await type.type(screen.getByLabelText("Correct Answer"), "C");
-  await type.clear(screen.getByLabelText("Points"));
-  await type.type(screen.getByLabelText("Points"), "1");
-  await type.click(screen.getByRole("button", { name: "Create Question" }));
-  expect(
-    await screen.findByText(/must be one of the answers/),
-  ).toBeInTheDocument();
-});
-
 it("names who and what before changing a role or deleting", async () => {
   const sent: string[] = [];
   const zara = {

@@ -6,15 +6,12 @@ import type { Resolvers } from "../generated/types";
 import {
   claimedUserId,
   requireAuth,
-  requireRole,
   requireWithinRateLimit,
-  QUESTION_EDITOR_ROLES,
 } from "../auth/guards";
 import { dealAnswers } from "../answer-order";
 import { examRecord } from "../exam-estimate";
 import { drawExam, EXAM_MINUTES, EXAM_PASS_PERCENT } from "../exam";
 import { PUBLIC_RULE } from "../rate-limit";
-import { badInput, notFound } from "../errors";
 import type { QuestionModel } from "../models";
 
 /** Matches the ten-item run the landing page offers. */
@@ -27,31 +24,6 @@ const MAX_PUBLISHED_SIZE = 100;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-/**
- * The answer list must actually contain the correct answer, or the question is
- * unanswerable and `submitAnswer` can never return isCorrect: true.
- */
-function assertAnswerable({
-  answers,
-  correctAnswer,
-  points,
-}: {
-  answers: string[];
-  correctAnswer: string;
-  points?: number | null;
-}): void {
-  // At 0 a correct answer earns nothing, and an emptied box sends 0.
-  if (points != null && points < 1) {
-    throw badInput("Points must be at least 1");
-  }
-  if (answers.length < 2) {
-    throw badInput("A question needs at least two answers");
-  }
-  if (!answers.includes(correctAnswer)) {
-    throw badInput("The correct answer must be one of the answers");
-  }
 }
 
 /** One row per question a user has answered: how it went the last time. */
@@ -343,72 +315,6 @@ export const questionResolvers: Resolvers = {
         .limit(1);
 
       return row ? { ...row.question, creator: row.creator } : null;
-    },
-  },
-
-  Mutation: {
-    createQuestion: async (_parent, { input }, context) => {
-      const viewer = await requireRole(context, QUESTION_EDITOR_ROLES);
-      assertAnswerable(input);
-
-      const [created] = await context.db
-        .insert(questions)
-        .values({
-          prompt: input.prompt,
-          questionText: input.questionText,
-          answers: input.answers,
-          correctAnswer: input.correctAnswer,
-          // The client sends "" for an empty hint; store that as absent.
-          hint: input.hint?.trim() ? input.hint.trim() : null,
-          explanation: input.explanation?.trim()
-            ? input.explanation.trim()
-            : null,
-          points: input.points ?? 1,
-          domain: input.domain?.trim() ? input.domain.trim() : null,
-          createdBy: viewer.id,
-        })
-        .returning();
-
-      if (!created) throw new Error("Failed to create question");
-      return created;
-    },
-
-    updateQuestion: async (_parent, { id, input }, context) => {
-      await requireRole(context, QUESTION_EDITOR_ROLES);
-      assertAnswerable(input);
-
-      const [updated] = await context.db
-        .update(questions)
-        .set({
-          prompt: input.prompt,
-          questionText: input.questionText,
-          answers: input.answers,
-          correctAnswer: input.correctAnswer,
-          hint: input.hint?.trim() ? input.hint.trim() : null,
-          explanation: input.explanation?.trim()
-            ? input.explanation.trim()
-            : null,
-          points: input.points ?? 1,
-          domain: input.domain?.trim() ? input.domain.trim() : null,
-          updatedAt: new Date(),
-        })
-        .where(eq(questions.id, id))
-        .returning();
-
-      if (!updated) throw notFound("Question not found");
-      return updated;
-    },
-
-    deleteQuestion: async (_parent, { id }, context) => {
-      await requireRole(context, QUESTION_EDITOR_ROLES);
-
-      const deleted = await context.db
-        .delete(questions)
-        .where(eq(questions.id, id))
-        .returning({ id: questions.id });
-
-      if (deleted.length === 0) throw notFound("Question not found");
-      return true;
     },
   },
 };

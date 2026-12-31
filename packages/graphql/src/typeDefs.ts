@@ -400,28 +400,6 @@ export const typeDefs = /* GraphQL */ `
     role: Role
   }
 
-  input CreateQuestionInput {
-    prompt: String!
-    questionText: String!
-    answers: [String!]!
-    correctAnswer: String!
-    hint: String
-    explanation: String
-    points: Int
-    domain: String
-  }
-
-  input UpdateQuestionInput {
-    prompt: String!
-    questionText: String!
-    answers: [String!]!
-    correctAnswer: String!
-    hint: String
-    explanation: String
-    points: Int
-    domain: String
-  }
-
   type Query {
     me: User
     "limit defaults to 200 and is capped at 200; offset pages through the rest."
@@ -519,10 +497,6 @@ export const typeDefs = /* GraphQL */ `
     register(input: CreateUserInput!): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
     authenticateWithGoogle(code: String!): AuthPayload!
-
-    createQuestion(input: CreateQuestionInput!): Question!
-    updateQuestion(id: ID!, input: UpdateQuestionInput!): Question!
-    deleteQuestion(id: ID!): Boolean!
 
     submitAnswer(
       questionId: ID!

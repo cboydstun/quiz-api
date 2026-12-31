@@ -1,11 +1,12 @@
 /**
  * Applies a reviewed set of corrections to questions already in the bank.
  *
- *   pnpm correct:questions scripts/corrections-2026-12-30.json
- *   pnpm correct:questions scripts/corrections-2026-12-30.json --apply
+ *   pnpm correct:questions scripts/bank-changes.json
+ *   pnpm correct:questions scripts/bank-changes.json --apply
  *
- * Without --apply it only reports. `seed:questions --update` cannot do this
- * job: it matches on the question's wording, and some of these change it.
+ * Without --apply it only reports. This is the only way to change a question
+ * that is live, and every change needs the words of its source (see bank.ts).
+ * An added question is inserted by `seed:questions` instead.
  *
  * Each correction carries the text it expects to replace. A row that differs,
  * because somebody has edited it since, is left alone and named. The rows as
@@ -17,22 +18,18 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { and, eq } from "drizzle-orm";
 import { questions } from "../packages/db/src/schema.js";
+import {
+  missingEvidence,
+  same,
+  type BankChange,
+  type BankQuestion,
+} from "./bank.js";
 
-interface Fields {
-  prompt?: string;
-  questionText?: string;
-  answers?: string[];
-  correctAnswer?: string;
-  hint?: string | null;
-  explanation?: string | null;
-}
-interface Correction {
-  before: Fields & { questionText: string };
-  after: Fields;
-}
+type Correction = Required<Pick<BankChange, "before" | "after">>;
 
-const same = (a: unknown, b: unknown) =>
-  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Written before quotes were asked for, or by this script to undo a change. */
+const EXEMPT =
+  /(^|\/)corrections-2026-12-30(\.undo-\d+)?\.json$|\.undo-\d+\.json$/;
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2).filter((arg) => arg !== "--");
@@ -42,15 +39,37 @@ async function main(): Promise<void> {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
 
-  const corrections = JSON.parse(readFileSync(file, "utf8")) as Correction[];
+  const changes = JSON.parse(readFileSync(file, "utf8")) as BankChange[];
+  if (!EXEMPT.test(file))
+    for (const change of changes) {
+      const lacking = missingEvidence(change);
+      if (lacking.length > 0)
+        throw new Error(
+          `No ${lacking.join(", ")} for: ${(change.before ?? change.after)?.questionText}`,
+        );
+    }
+  const corrections = changes.filter(
+    (change): change is Correction => !!change.before && !!change.after,
+  );
   const db = drizzle(neon(url));
   const bank = await db.select().from(questions);
+
+  for (const { before, after } of changes) {
+    const live = bank.some(
+      (row) => row.questionText === (before ?? after)?.questionText,
+    );
+    if (!before && !live)
+      console.warn(`  ! add with seed:questions: ${after?.questionText}`);
+    // Deleting takes every answer given to it along, so that is done by hand.
+    if (!after && live)
+      console.warn(`  ! still live, delete by hand: ${before?.questionText}`);
+  }
 
   const todo: { id: string; correction: Correction }[] = [];
   let done = 0;
   for (const correction of corrections) {
     const { before, after } = correction;
-    const fields = Object.keys(after) as (keyof Fields)[];
+    const fields = Object.keys(after) as (keyof BankQuestion)[];
     const name = before.questionText.slice(0, 80);
 
     const finished = bank.find(
@@ -95,7 +114,7 @@ async function main(): Promise<void> {
     undo,
     JSON.stringify(
       todo.map(({ correction: { before, after } }) => {
-        const fields = Object.keys(after) as (keyof Fields)[];
+        const fields = Object.keys(after) as (keyof BankQuestion)[];
         return {
           before: { questionText: before.questionText, ...after },
           after: Object.fromEntries(fields.map((f) => [f, before[f] ?? null])),

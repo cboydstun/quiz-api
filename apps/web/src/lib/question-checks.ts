@@ -44,8 +44,8 @@ function standsOut({ answers, correctAnswer }: Question): boolean {
 }
 
 /**
- * What an editor should look at again. These are advice, not rules: a question
- * with a note can still be saved.
+ * What may be worth another look. Advice about wording, not a sign that a
+ * question is wrong: the bank is locked, and only its sources reopen it.
  */
 export function questionNotes(question: Question): string[] {
   const notes: string[] = [];

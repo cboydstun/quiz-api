@@ -18,7 +18,7 @@ import {
  * to the database. A failed read throws rather than rendering: on a refresh
  * Next keeps serving the last good page, and with no page yet the visitor gets
  * a 500 a crawler will retry, not a 404 it will act on. The cost is that an
- * edit made in /management shows here only after the ten minutes are up and
+ * correction to the bank shows here only after the ten minutes are up and
  * one more visitor has been served the old page, which triggers the refresh.
  */
 export const revalidate = 600;

@@ -14,7 +14,6 @@ import { AccountUnavailable } from "@/components/AccountUnavailable";
 import { useAuth } from "@/contexts/AuthContext";
 import Banner, { type BannerKind } from "@/components/Banner";
 import { Alert, Label, Spinner } from "@/components/ds";
-import { cleanAnswers, splitAnswers } from "@/lib/questions";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
   USER_ADMIN_ROLES,
@@ -58,57 +57,6 @@ const GET_ALL_QUESTIONS: TypedDocumentNode<AllQuestionsResult> = gql`
         username
       }
     }
-  }
-`;
-
-const CREATE_QUESTION: TypedDocumentNode<
-  CreateQuestionResult,
-  CreateQuestionVars
-> = gql`
-  mutation CreateQuestion($input: CreateQuestionInput!) {
-    createQuestion(input: $input) {
-      id
-      prompt
-      questionText
-      answers
-      correctAnswer
-      hint
-      explanation
-      points
-      domain
-    }
-  }
-`;
-
-const UPDATE_QUESTION: TypedDocumentNode<
-  UpdateQuestionResult,
-  UpdateQuestionVars
-> = gql`
-  mutation UpdateQuestion($questionId: ID!, $input: UpdateQuestionInput!) {
-    updateQuestion(id: $questionId, input: $input) {
-      id
-      prompt
-      questionText
-      answers
-      correctAnswer
-      hint
-      explanation
-      points
-      domain
-      createdBy {
-        id
-        username
-      }
-    }
-  }
-`;
-
-const DELETE_QUESTION: TypedDocumentNode<
-  DeleteQuestionResult,
-  DeleteQuestionVars
-> = gql`
-  mutation DeleteQuestion($questionId: ID!) {
-    deleteQuestion(id: $questionId)
   }
 `;
 
@@ -157,39 +105,6 @@ interface AllQuestionsResult {
   questions: Question[] | null;
 }
 
-interface QuestionInput {
-  prompt: string;
-  questionText: string;
-  answers: string[];
-  correctAnswer: string;
-  hint: string;
-  explanation: string;
-  points: number;
-  domain: string;
-}
-
-interface CreateQuestionResult {
-  createQuestion: Question | null;
-}
-interface CreateQuestionVars {
-  input: QuestionInput;
-}
-
-interface UpdateQuestionResult {
-  updateQuestion: Question | null;
-}
-interface UpdateQuestionVars {
-  questionId: string;
-  input: QuestionInput;
-}
-
-interface DeleteQuestionResult {
-  deleteQuestion: boolean | null;
-}
-interface DeleteQuestionVars {
-  questionId: string;
-}
-
 interface RegisterUserResult {
   register: { user: User; token: string } | null;
 }
@@ -230,11 +145,6 @@ interface MainContentProps {
   questionsError?: ErrorLike;
   handleChangeUserRole: (userId: string, newRole: Role) => void;
   handleDeleteUser: (userId: string) => void;
-  handleCreateQuestion: (event: React.FormEvent<HTMLFormElement>) => void;
-  handleUpdateQuestion: (id: string, updatedQuestion: Question) => void;
-  handleDeleteQuestion: (id: string) => void;
-  editingQuestion: Question | null;
-  setEditingQuestion: (question: Question | null) => void;
   handleRegisterUser: (newUser: NewUser) => Promise<string | null>;
 }
 
@@ -277,7 +187,6 @@ const MainContent: React.FC<MainContentProps> = ({
             </Alert>
           )}
           <QuestionManagement
-            user={user}
             questionsData={questionsData}
             unavailable={
               questionsData?.questions
@@ -286,7 +195,6 @@ const MainContent: React.FC<MainContentProps> = ({
                   ? "Loading questions."
                   : questionsError && "Questions could not be loaded."
             }
-            {...props}
           />
         </>
       );
@@ -308,7 +216,6 @@ const ManagementPage: React.FC = () => {
   const router = useRouter();
   const { user, loading: authLoading, error: authError, retry } = useAuth();
   const [activeTab, setActiveTab] = useState<string>("questions");
-  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const [feedback, setFeedback] = useState<{
     kind: BannerKind;
     text: string;
@@ -335,116 +242,11 @@ const ManagementPage: React.FC = () => {
     data: questionsData,
     loading: questionsLoading,
     error: questionsError,
-    refetch: refetchQuestions,
   } = useQuery(GET_ALL_QUESTIONS, { fetchPolicy: "network-only" });
 
-  const [createQuestion] = useMutation(CREATE_QUESTION);
-  const [updateQuestion] = useMutation(UPDATE_QUESTION);
-  const [deleteQuestion] = useMutation(DELETE_QUESTION);
   const [registerUser] = useMutation(REGISTER_USER);
   const [changeUserRole] = useMutation(CHANGE_USER_ROLE);
   const [deleteUser] = useMutation(DELETE_USER);
-
-  const handleCreateQuestion = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const readField = (name: string) =>
-      (form.elements.namedItem(name) as HTMLInputElement).value;
-
-    const points = parseInt(readField("points"), 10);
-    if (Number.isNaN(points)) {
-      notify("error", "Points must be a number");
-      return;
-    }
-
-    try {
-      const { data, error } = await createQuestion({
-        variables: {
-          input: {
-            prompt: readField("prompt"),
-            questionText: readField("questionText"),
-            answers: splitAnswers(readField("answers")),
-            correctAnswer: readField("correctAnswer"),
-            hint: readField("hint"),
-            explanation: readField("explanation"),
-            points,
-            domain: readField("domain"),
-          },
-        },
-      });
-      if (!data?.createQuestion) {
-        notify("error", messageFrom(error, "Error adding question"));
-        return;
-      }
-      notify("success", "Question added successfully");
-      form.reset();
-      refetchQuestions();
-    } catch (err) {
-      notify("error", "Error adding question");
-      console.error(err);
-    }
-  };
-
-  const handleUpdateQuestion = async (
-    questionId: string,
-    updatedQuestion: Question,
-  ) => {
-    try {
-      const { data, error } = await updateQuestion({
-        variables: {
-          questionId,
-          input: {
-            prompt: updatedQuestion.prompt,
-            questionText: updatedQuestion.questionText,
-            answers: cleanAnswers(updatedQuestion.answers),
-            correctAnswer: updatedQuestion.correctAnswer,
-            hint: updatedQuestion.hint ?? "",
-            explanation: updatedQuestion.explanation ?? "",
-            points: updatedQuestion.points,
-            domain: updatedQuestion.domain ?? "",
-          },
-        },
-      });
-      if (!data?.updateQuestion) {
-        notify("error", messageFrom(error, "Failed to update question"));
-        return;
-      }
-      notify("success", "Question updated successfully");
-      setEditingQuestion(null);
-      refetchQuestions();
-    } catch (err) {
-      console.error("Error updating question:", err);
-      notify("error", "Failed to update question");
-    }
-  };
-
-  const handleDeleteQuestion = (questionId: string) => {
-    const question = questionsData?.questions?.find((q) => q.id === questionId);
-    setConfirmation({
-      title: "Delete question",
-      message: `"${question?.questionText ?? "This question"}" will be deleted, along with every answer anybody has given to it. Points already earned stay; accuracy by topic will change. This cannot be undone.`,
-      confirmLabel: "Delete question",
-      onConfirm: async () => {
-        setConfirmation(null);
-        try {
-          const { data, error } = await deleteQuestion({
-            variables: { questionId },
-          });
-          if (data?.deleteQuestion) {
-            refetchQuestions();
-            notify("success", "Question deleted successfully");
-          } else {
-            notify("error", messageFrom(error, "Failed to delete question"));
-          }
-        } catch (err) {
-          console.error("Error deleting question:", err);
-          notify("error", "Error deleting question");
-        }
-      },
-    });
-  };
 
   /** Resolves to why it was refused, for the dialog to show, or to null. */
   const handleRegisterUser = async (
@@ -578,11 +380,6 @@ const ManagementPage: React.FC = () => {
             questionsError={questionsError}
             handleChangeUserRole={handleChangeUserRole}
             handleDeleteUser={handleDeleteUser}
-            handleCreateQuestion={handleCreateQuestion}
-            handleUpdateQuestion={handleUpdateQuestion}
-            handleDeleteQuestion={handleDeleteQuestion}
-            editingQuestion={editingQuestion}
-            setEditingQuestion={setEditingQuestion}
             handleRegisterUser={handleRegisterUser}
           />
         </div>

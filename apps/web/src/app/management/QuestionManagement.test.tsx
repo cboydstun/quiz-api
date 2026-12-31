@@ -1,16 +1,8 @@
-import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Question, User } from "@/types";
+import type { Question } from "@/types";
 import QuestionManagement from "./QuestionManagement";
-
-const editor: User = {
-  id: "u1",
-  username: "amelia",
-  email: "amelia@example.com",
-  role: "EDITOR",
-};
 
 const makeQuestion = (overrides: Partial<Question>): Question => ({
   id: "q1",
@@ -54,26 +46,9 @@ const questions: Question[] = [
   }),
 ];
 
-const noop = () => {};
-
 const renderTable = (
   props: Partial<Parameters<typeof QuestionManagement>[0]> = {},
-) => {
-  const handleUpdateQuestion = vi.fn();
-  render(
-    <QuestionManagement
-      user={editor}
-      questionsData={{ questions }}
-      handleCreateQuestion={noop}
-      handleUpdateQuestion={handleUpdateQuestion}
-      handleDeleteQuestion={noop}
-      editingQuestion={null}
-      setEditingQuestion={noop}
-      {...props}
-    />,
-  );
-  return { handleUpdateQuestion };
-};
+) => render(<QuestionManagement questionsData={{ questions }} {...props} />);
 
 /** First cell of each body row, in render order. */
 const promptColumn = () =>
@@ -152,72 +127,20 @@ describe("QuestionManagement search", () => {
   });
 
   it("tolerates a null questions list", () => {
-    render(
-      <QuestionManagement
-        user={editor}
-        questionsData={{ questions: null }}
-        handleCreateQuestion={noop}
-        handleUpdateQuestion={noop}
-        handleDeleteQuestion={noop}
-        editingQuestion={null}
-        setEditingQuestion={noop}
-      />,
-    );
+    renderTable({ questionsData: { questions: null } });
     // The design system renders an explicit empty-state row rather than an
     // empty body, so the assertion is on the message rather than a row count.
     expect(screen.getByText("No questions match.")).toBeInTheDocument();
   });
 });
 
-describe("QuestionManagement editing", () => {
-  it("passes the edited question to the save handler", async () => {
-    const user = userEvent.setup();
-    const editing = questions[1];
-    const { handleUpdateQuestion } = renderTable({ editingQuestion: editing });
-
-    await user.click(screen.getByRole("button", { name: "Save" }));
-
-    expect(handleUpdateQuestion).toHaveBeenCalledWith(editing.id, editing);
-  });
-});
-
-describe("QuestionManagement editing", () => {
-  it("leaves commas and line breaks as they are, and lets one be added", async () => {
-    const user = userEvent.setup();
-    const question = makeQuestion({
-      prompt: "The rule.\n\nSource: x",
-      answers: ["Yes, at night", "No"],
-    });
-    const save = vi.fn();
-    function Table() {
-      const [editing, setEditing] = useState<Question | null>(question);
-      return (
-        <QuestionManagement
-          user={{ ...editor, role: "ADMIN" }}
-          questionsData={{ questions: [question] }}
-          handleCreateQuestion={noop}
-          handleUpdateQuestion={save}
-          handleDeleteQuestion={noop}
-          editingQuestion={editing}
-          setEditingQuestion={setEditing}
-        />
-      );
-    }
-    render(<Table />);
-    expect(screen.getByRole("textbox", { name: "prompt" })).toHaveValue(
-      question.prompt,
-    );
-    await user.type(
-      screen.getByRole("textbox", { name: "answers" }),
-      "{Enter}Yes, in Class G",
-    );
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(save.mock.calls[0]![1].answers).toEqual([
-      "Yes, at night",
-      "No",
-      "Yes, in Class G",
-    ]);
-  });
+it("shows the bank and offers no way to change it", () => {
+  renderTable();
+  expect(screen.getByText(/locked to its cited sources/)).toBeVisible();
+  // Sorting is all the table's buttons do.
+  for (const button of screen.getAllByRole("button"))
+    expect(button.closest("th")).not.toBeNull();
+  expect(screen.getAllByRole("textbox")).toHaveLength(1);
 });
 
 describe("QuestionManagement with gaps in the bank", () => {
@@ -273,41 +196,5 @@ describe("QuestionManagement with gaps in the bank", () => {
     );
     expect(screen.getByText("Yankee question")).toBeInTheDocument();
     expect(screen.queryByText("Zulu question")).not.toBeInTheDocument();
-  });
-
-  it("keeps the note in step with the edit, and the row until it is saved", async () => {
-    const user = userEvent.setup();
-    const question = makeQuestion({
-      hint: "The answer is fog.",
-      answers: ["Fog", "Haze"],
-      correctAnswer: "Fog",
-      explanation: "Because.",
-      domain: "Weather",
-    });
-    function Editing() {
-      const [editing, setEditing] = useState<Question | null>(question);
-      return (
-        <QuestionManagement
-          user={editor}
-          questionsData={{ questions: [question] }}
-          handleCreateQuestion={noop}
-          handleUpdateQuestion={noop}
-          handleDeleteQuestion={noop}
-          editingQuestion={editing}
-          setEditingQuestion={setEditing}
-        />
-      );
-    }
-    render(<Editing />);
-    await user.click(
-      screen.getByRole("checkbox", {
-        name: "Only questions worth another look",
-      }),
-    );
-    const hint = screen.getByRole("textbox", { name: "hint" });
-    await user.clear(hint);
-    await user.type(hint, "Look down.");
-    expect(screen.queryByText("Hint gives the answer")).not.toBeInTheDocument();
-    expect(hint).toHaveValue("Look down.");
   });
 });

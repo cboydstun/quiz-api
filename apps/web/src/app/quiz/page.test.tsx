@@ -1026,8 +1026,8 @@ describe.each([
       en.endsWith("?"),
     )!;
     const answers = [
-      "To provide entertainment for aspiring pilots",
-      "To replace formal flight training",
+      "Heavy commercial air traffic",
+      "Artillery firing or aerial gunnery",
     ];
     const user = userEvent.setup();
     const { Provider, operations } = createRecordingClient((op) => {

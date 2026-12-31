@@ -16,7 +16,8 @@
  *
  * Safe to re-run. There is no unique constraint on `question_text` and these
  * rows carry no `legacy_mongo_id`, so the script reads what is already there
- * and inserts only what is missing. A second run inserts nothing.
+ * and inserts only what is missing. A second run inserts nothing, and a question
+ * that is already live is never changed: that is `correct-questions.ts`.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -158,8 +159,6 @@ function validate(questions: SeedQuestion[]): void {
       seen.add(question.questionText);
     }
 
-    // Mirrors `assertAnswerable` in the createQuestion resolver, so a seeded
-    // row is one the API would also have accepted.
     if (!Array.isArray(question.answers) || question.answers.length < 2) {
       problems.push(`${where}: needs at least two answers`);
     } else if (!question.answers.includes(question.correctAnswer)) {
@@ -176,8 +175,7 @@ function validate(questions: SeedQuestion[]): void {
     }
 
     // An explanation is optional, but an empty string is not a value — it
-    // would overwrite a real one on --update with something that renders as
-    // nothing. A copy of the hint is likewise not an explanation: the hint
+    // would be shown as one and render as nothing. A copy of the hint is likewise not an explanation: the hint
     // points at the answer beforehand, the explanation justifies it after.
     if (question.explanation !== undefined && question.explanation !== null) {
       if (!question.explanation.trim()) {
@@ -214,12 +212,14 @@ async function main(): Promise<void> {
     .filter((arg) => arg && arg !== "--");
 
   const dryRun = args.includes("--dry-run");
-  const update = args.includes("--update");
+  // It overwrote live questions without asking for a source.
+  if (args.includes("--update"))
+    throw new Error("--update is gone: use pnpm correct:questions");
   const email = args.find((arg) => !arg.startsWith("--"));
 
   if (!email) {
     throw new Error(
-      "Usage: pnpm seed:questions owner@example.com [--dry-run] [--update]\n" +
+      "Usage: pnpm seed:questions owner@example.com [--dry-run]\n" +
         "The owner must already have registered through the app.",
     );
   }
@@ -264,20 +264,9 @@ async function main(): Promise<void> {
   }
 
   const existing = await db
-    .select({
-      id: questions.id,
-      prompt: questions.prompt,
-      questionText: questions.questionText,
-      answers: questions.answers,
-      correctAnswer: questions.correctAnswer,
-      hint: questions.hint,
-      explanation: questions.explanation,
-      points: questions.points,
-      domain: questions.domain,
-    })
+    .select({ questionText: questions.questionText })
     .from(questions);
   const known = new Set(existing.map((row) => row.questionText));
-  const byText = new Map(seed.map((q) => [q.questionText, q]));
 
   // `known` grows as the filter runs. Without that a questionText repeated
   // across two seed files would pass the check twice and insert twice — there
@@ -313,56 +302,10 @@ async function main(): Promise<void> {
     console.log(`  ${String(count).padStart(4)}  ${domain}`);
   }
 
-  // --update carries corrections back to rows that are already in the bank.
-  // Matching is on `question_text`, the same key the insert path dedupes on,
-  // so the question wording itself is the one field an update cannot change.
-  const stale = update
-    ? existing
-        .map((row) => {
-          const q = byText.get(row.questionText);
-          if (!q) return null;
-          const next = {
-            prompt: q.prompt,
-            answers: q.answers,
-            correctAnswer: q.correctAnswer,
-            hint: q.hint?.trim() ? q.hint.trim() : null,
-            explanation: q.explanation?.trim() ? q.explanation.trim() : null,
-            points: q.points,
-            domain: resolveDomain(q),
-          };
-          const same =
-            row.prompt === next.prompt &&
-            row.correctAnswer === next.correctAnswer &&
-            row.hint === next.hint &&
-            row.explanation === next.explanation &&
-            row.points === next.points &&
-            row.domain === next.domain &&
-            row.answers.length === next.answers.length &&
-            row.answers.every((a, i) => a === next.answers[i]);
-          return same ? null : { id: row.id, ...next };
-        })
-        .filter((row) => row !== null)
-    : [];
-
-  if (update)
-    console.log(`${stale.length} existing rows differ from the seed.`);
-
   if (dryRun) {
-    console.log(
-      `\nDry run complete. ${rows.length} would be inserted` +
-        (update ? `, ${stale.length} updated.` : "."),
-    );
+    console.log(`\nDry run complete. ${rows.length} would be inserted.`);
     return;
   }
-
-  for (const row of stale) {
-    const { id, ...values } = row;
-    await db
-      .update(questions)
-      .set({ ...values, updatedAt: new Date() })
-      .where(eq(questions.id, id));
-  }
-  if (stale.length > 0) console.log(`Updated ${stale.length} rows.`);
 
   if (rows.length === 0) {
     console.log("Nothing to insert.");

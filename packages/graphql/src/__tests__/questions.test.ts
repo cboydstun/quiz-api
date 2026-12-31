@@ -34,20 +34,6 @@ const QUIZ_LIST = /* GraphQL */ `
   }
 `;
 
-const CREATE = /* GraphQL */ `
-  mutation CreateQuestion($input: CreateQuestionInput!) {
-    createQuestion(input: $input) {
-      id
-      prompt
-      questionText
-      answers
-      correctAnswer
-      hint
-      points
-    }
-  }
-`;
-
 const VALID_INPUT = {
   prompt: "Airspace",
   questionText: "What is the ceiling of Class G airspace?",
@@ -146,82 +132,20 @@ describe("questions", () => {
     expect(res.data?.question.id).toBe(seeded.id);
   });
 
-  it("lets an editor create a question and stores an empty hint as null", async () => {
-    const editor = await h.createUser({ role: "EDITOR" });
-
-    const res = await h.execute<{
-      createQuestion: { id: string; hint: string | null; points: number };
-    }>(CREATE, {
-      token: h.tokenFor(editor),
-      variables: { input: VALID_INPUT },
-    });
-
-    expect(res.errors).toEqual([]);
-    // The management form always sends "" rather than omitting the field.
-    expect(res.data?.createQuestion.hint).toBeNull();
-    expect(res.data?.createQuestion.points).toBe(2);
-  });
-
-  it("refuses question writes from an ordinary user without logging them out", async () => {
-    const plain = await h.createUser({ role: "USER" });
-
-    const res = await h.execute(CREATE, {
-      token: h.tokenFor(plain),
-      variables: { input: VALID_INPUT },
-    });
-
-    expect(res.errors[0]?.message).toMatch(/forbidden/i);
-    expect(res.errors[0]?.message).not.toMatch(/unauthorized|unauthenticated/i);
-  });
-
-  it("rejects a question whose correct answer is not among the answers", async () => {
-    const editor = await h.createUser({ role: "EDITOR" });
-
-    const res = await h.execute(CREATE, {
-      token: h.tokenFor(editor),
-      variables: {
-        input: { ...VALID_INPUT, correctAnswer: "Not in the list" },
-      },
-    });
-    expect(res.errors[0]?.message).toMatch(/must be one of the answers/i);
-  });
-
-  it("rejects a question worth nothing", async () => {
-    const editor = await h.createUser({ role: "EDITOR" });
-    const res = await h.execute(CREATE, {
-      token: h.tokenFor(editor),
-      variables: { input: { ...VALID_INPUT, points: 0 } },
-    });
-    expect(res.errors[0]?.message).toBe("Points must be at least 1");
-  });
-
-  it("updates and deletes a question", async () => {
-    const editor = await h.createUser({ role: "EDITOR", username: "author4" });
-    const seeded = await seedQuestion(h, editor.id);
-
-    const updated = await h.execute<{ updateQuestion: { prompt: string } }>(
-      `mutation UpdateQuestion($questionId: ID!, $input: UpdateQuestionInput!) {
-         updateQuestion(id: $questionId, input: $input) {
-           id prompt questionText answers correctAnswer hint points
-           createdBy { id username }
-         }
-       }`,
-      {
-        token: h.tokenFor(editor),
-        variables: {
-          questionId: seeded.id,
-          input: { ...VALID_INPUT, prompt: "Revised prompt" },
-        },
-      },
-    );
-    expect(updated.data?.updateQuestion.prompt).toBe("Revised prompt");
-
-    const deleted = await h.execute<{ deleteQuestion: boolean }>(
-      `mutation DeleteQuestion($questionId: ID!) { deleteQuestion(id: $questionId) }`,
-      { token: h.tokenFor(editor), variables: { questionId: seeded.id } },
-    );
-    expect(deleted.data?.deleteQuestion).toBe(true);
-  });
+  /**
+   * The bank is locked to its sources: a question changes through
+   * scripts/bank-changes.json, where the source has to be quoted.
+   */
+  it.each(["createQuestion", "updateQuestion", "deleteQuestion"])(
+    "offers nobody %s",
+    async (mutation) => {
+      const owner = await h.createUser({ role: "SUPER_ADMIN" });
+      const res = await h.execute(`mutation { ${mutation} }`, {
+        token: h.tokenFor(owner),
+      });
+      expect(res.errors[0]?.message).toMatch(/cannot query field/i);
+    },
+  );
 
   it("will not delete a user who still owns questions", async () => {
     const admin = await h.createUser({ role: "ADMIN" });

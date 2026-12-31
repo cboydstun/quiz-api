@@ -33,6 +33,12 @@ const seeds = ["seed-questions.json", "seed-questions-authored.json"].flatMap(
     }[],
 );
 
+/**
+ * Old wording kept while a correction reaches the live bank, so that its page
+ * is never without a translation. Empty again once the correction is live.
+ */
+const ROLLING_OUT: string[] = [];
+
 describe("addresses", () => {
   it.each([
     ["/", "/es"],
@@ -163,6 +169,24 @@ describe.each(banks)("the bank in %s", (language, bank) => {
       ),
     );
     expect(missing).toEqual([]);
+  });
+
+  // A wording left behind reads like a live question that is wrong.
+  it("holds nothing the bank no longer says", () => {
+    const said = new Set(
+      seeds.flatMap((q) => [
+        q.prompt,
+        q.questionText,
+        q.hint,
+        q.explanation,
+        ...q.answers,
+      ]),
+    );
+    expect(
+      Object.keys(bank).filter(
+        (text) => !said.has(text) && !ROLLING_OUT.includes(text),
+      ),
+    ).toEqual([]);
   });
 
   it("keeps the answers to a question apart", () => {
