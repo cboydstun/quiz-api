@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { countByDomain } from "@/lib/server/bank";
 import { listPosts } from "@/lib/server/blog";
-import { localePath } from "@/lib/i18n/locale";
+import { inLocale } from "@/lib/blog";
+import { localePath, type Locale } from "@/lib/i18n/locale";
 import { hasLiveOffers } from "@/lib/offers";
 import {
   domainSlug,
@@ -85,24 +86,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...practice,
   ];
 
+  const spanishPosts = posts.filter((post) => inLocale(post, "es"));
+  const blog = (locale: Locale): MetadataRoute.Sitemap => {
+    const listed = locale === "es" ? spanishPosts : posts;
+    if (!listed[0]) return [];
+    const entry = (path: string, bilingual: boolean) => ({
+      url: `${origin}${localePath(path, locale)}`,
+      priority: 0.7,
+      ...(bilingual && {
+        alternates: {
+          languages: {
+            en: `${origin}${path}`,
+            es: `${origin}${localePath(path, "es")}`,
+          },
+        },
+      }),
+    });
+    return [
+      {
+        ...entry("/blog", spanishPosts.length > 0),
+        lastModified: listed[0].publishAt,
+        changeFrequency: "weekly",
+      },
+      ...listed.map((post) => ({
+        ...entry(`/blog/${post.slug}`, spanishPosts.includes(post)),
+        lastModified:
+          post.updatedAt > post.publishAt ? post.updatedAt : post.publishAt,
+      })),
+    ];
+  };
+
   return [
     ...staticRoutes,
-    ...(posts[0]
-      ? [
-          {
-            url: `${origin}/blog`,
-            lastModified: posts[0].publishAt,
-            changeFrequency: "weekly" as const,
-            priority: 0.7,
-          },
-        ]
-      : []),
-    ...posts.map((post) => ({
-      url: `${origin}/blog/${post.slug}`,
-      lastModified:
-        post.updatedAt > post.publishAt ? post.updatedAt : post.publishAt,
-      priority: 0.7,
-    })),
+    ...blog("en"),
+    ...blog("es"),
     ...translated.map((path) => ({
       url: `${origin}${localePath(path, "es")}`,
       changeFrequency: "weekly" as const,

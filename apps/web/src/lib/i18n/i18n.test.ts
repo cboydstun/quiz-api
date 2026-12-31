@@ -34,6 +34,8 @@ describe("addresses", () => {
     ["/quiz", "/es/quiz"],
     ["/quiz?domain=Regulations", "/es/quiz?domain=Regulations"],
     ["/practice/regulations", "/es/practice/regulations"],
+    ["/blog", "/es/blog"],
+    ["/blog/remote-id-basics", "/es/blog/remote-id-basics"],
     // Not translated, so the link leads to the English page.
     ["/gear", "/gear"],
     ["/login", "/es/login"],

@@ -276,6 +276,12 @@ future is queued, the past is live. The weekly drip is only a date: queueing giv
 a post the first Tuesday no post holds, and no job has to run. Bodies are Markdown, rendered
 by `src/components/Markdown.tsx`, which must never allow raw HTML.
 
+A post's Spanish is on the same row (`title_es`, `description_es`, `body_es`: all or
+none), so it comes out with the English at the same address under `/es`. Without it
+the post is left out of `/es/blog` and its `/es` address redirects to the English.
+Links in either text are written as English addresses. Editing the English does not
+touch the Spanish; Control says so when they may have drifted apart.
+
 `/trail` is a daily run, one attempt per user per UTC day. The route is seeded
 by the date, and the unique index on `trail_runs` is what enforces the rule. A run
 in progress is kept in `sessionStorage` (`src/lib/trail-session.ts`), because each
@@ -283,7 +289,7 @@ answer is recorded as it is given.
 
 ### Spanish
 
-`/es`, with the quiz, exam, trail, shared scores, practice, study, flash cards, standings, sign-in, registration and profile pages under
+`/es`, with the quiz, exam, trail, shared scores, practice, study, blog, flash cards, standings, sign-in, registration and profile pages under
 it, are the same components as the English pages; the address is the only thing that says which language it is
 (`src/lib/i18n/`). Pages both languages render from the server are in `src/views/`.
 
@@ -334,7 +340,7 @@ from `@apollo/client/react`; `MockedProvider` from `@apollo/client/testing/react
 only in browser storage, so there is no cookie and no server-side auth. Reach it through
 `src/lib/token.ts` alone: it is in `localStorage`, or in `sessionStorage` when
 "Remember this device" was unticked. The page reloads only when
-another tab signs somebody *else* in or presses Sign Out: a reload loses a quiz in
+another tab signs somebody _else_ in or presses Sign Out: a reload loses a quiz in
 progress, so a session that ran out elsewhere keeps its unfinished runs, which carry
 their owner's id. A refused request drops only the token it was sent with (`dropToken`). The `me`
 query is skipped until the token is read in a mount effect, so `loading` is

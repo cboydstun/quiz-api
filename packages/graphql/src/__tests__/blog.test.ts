@@ -3,7 +3,8 @@ import { blogPosts, type UserRow } from "@quiz/db";
 import { nextSlot, slugify } from "../resolvers/blog";
 import { createHarness, type TestHarness } from "./harness";
 
-const FIELDS = "id slug title description body publishAt";
+const FIELDS =
+  "id slug title description body titleEs descriptionEs bodyEs publishAt";
 interface Post {
   id: string;
   slug: string;
@@ -189,6 +190,42 @@ describe("blog posts", () => {
     [{ id: "nope" }, /not found/],
   ])("refuses %j", async (input, message) => {
     expect((await save(input)).errors[0]!.message).toMatch(message);
+  });
+
+  describe("in Spanish", () => {
+    const es = {
+      titleEs: "Título",
+      descriptionEs: "Descripción",
+      bodyEs: "Texto",
+    };
+    const none = { titleEs: null, descriptionEs: null, bodyEs: null };
+
+    it("is optional", async () => {
+      expect(await draft()).toMatchObject(none);
+      expect(await draft({ title: "Both", ...es })).toMatchObject(es);
+    });
+
+    it("stays when a save leaves it out, and goes when it is emptied", async () => {
+      const { id } = await draft(es);
+      expect(
+        (await save({ id, title: "Edited" })).data!.saveBlogPost,
+      ).toMatchObject({ title: "Edited", ...es });
+      expect(
+        (await save({ id, titleEs: "", descriptionEs: null, bodyEs: " " }))
+          .data!.saveBlogPost,
+      ).toMatchObject(none);
+    });
+
+    it.each([
+      [{ ...es, bodyEs: "" }, "The Spanish body is empty"],
+      [{ titleEs: "Solo esto" }, "The Spanish description is empty"],
+      [
+        { ...es, titleEs: "x".repeat(121) },
+        "The Spanish title is over 120 characters",
+      ],
+    ])("refuses %j", async (input, message) => {
+      expect((await save(input)).errors[0]!.message).toBe(message);
+    });
   });
 
   it("deletes a post", async () => {

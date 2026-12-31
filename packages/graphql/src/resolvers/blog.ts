@@ -1,7 +1,7 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { blogPosts, type BlogPostRow, type Role } from "@quiz/db";
 import type { GraphQLContext } from "../context";
-import type { Resolvers } from "../generated/types";
+import type { BlogPostInput, Resolvers } from "../generated/types";
 import { requireRole } from "../auth/guards";
 import { badInput, notFound } from "../errors";
 import { isUniqueViolation, toIso } from "../shared";
@@ -113,13 +113,39 @@ async function takeNextSlot(
   }
 }
 
-function required(value: string, field: "title" | "description" | "body") {
+function required(
+  value: string,
+  field: "title" | "description" | "body",
+  name: string = field,
+) {
   const text = value.trim();
-  if (!text) throw badInput(`The ${field} is empty`);
+  if (!text) throw badInput(`The ${name} is empty`);
   if (text.length > LIMITS[field]) {
-    throw badInput(`The ${field} is over ${LIMITS[field]} characters`);
+    throw badInput(`The ${name} is over ${LIMITS[field]} characters`);
   }
   return text;
+}
+
+/**
+ * The Spanish columns to write. None when the input leaves all three out: a page
+ * opened before they existed must not erase them.
+ */
+function spanish(input: BlogPostInput) {
+  const { titleEs, descriptionEs, bodyEs } = input;
+  const given = [titleEs, descriptionEs, bodyEs];
+  if (given.every((value) => value === undefined)) return {};
+  if (given.every((value) => !value?.trim())) {
+    return { titleEs: null, descriptionEs: null, bodyEs: null };
+  }
+  return {
+    titleEs: required(titleEs ?? "", "title", "Spanish title"),
+    descriptionEs: required(
+      descriptionEs ?? "",
+      "description",
+      "Spanish description",
+    ),
+    bodyEs: required(bodyEs ?? "", "body", "Spanish body"),
+  };
 }
 
 export const blogResolvers: Resolvers = {
@@ -168,6 +194,7 @@ export const blogResolvers: Resolvers = {
         title,
         description: required(input.description, "description"),
         body: required(input.body, "body"),
+        ...spanish(input),
         updatedAt: new Date(),
       };
 

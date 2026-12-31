@@ -11,6 +11,7 @@ const TRANSLATED = [
   "/quiz",
   "/exam",
   "/practice",
+  "/blog",
   "/trail",
   "/study-materials",
   "/flash-cards",
@@ -25,7 +26,7 @@ export function localeOf(pathname: string): Locale {
 }
 
 const isTranslated = (path: string) =>
-  TRANSLATED.includes(path) || /^\/(practice|share)\//.test(path);
+  TRANSLATED.includes(path) || /^\/(practice|share|blog)\//.test(path);
 
 /** An English address, as this language's version of it if there is one. */
 export function localePath(href: string, locale: Locale): string {

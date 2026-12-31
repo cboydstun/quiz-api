@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { alternatesFor, localePath, type Locale } from "@/lib/i18n/locale";
 import { linkPreview } from "@/lib/i18n/metadata";
 
 /** UTC, so that the server and every browser print the same day. */
-export function formatPostDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
+export function formatPostDate(date: Date, locale: Locale = "en"): string {
+  return date.toLocaleDateString(locale === "es" ? "es-US" : "en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -11,15 +12,53 @@ export function formatPostDate(date: Date): string {
   });
 }
 
-export function blogMetadata(
-  path: string,
-  title: string,
-  description: string,
-): Metadata {
+/**
+ * A post's title, description and text in one language, or null when it has not
+ * been translated. The three are written together or not at all.
+ */
+export function inLocale<
+  T extends {
+    title: string;
+    description: string;
+    titleEs: string | null;
+    descriptionEs: string | null;
+    body?: string;
+    bodyEs?: string | null;
+  },
+>(post: T, locale: Locale) {
+  if (locale === "en")
+    return {
+      title: post.title,
+      description: post.description,
+      body: post.body ?? "",
+    };
+  if (!post.titleEs || !post.descriptionEs) return null;
+  return {
+    title: post.titleEs,
+    description: post.descriptionEs,
+    body: post.bodyEs ?? "",
+  };
+}
+
+export function blogMetadata({
+  path,
+  title,
+  description,
+  locale,
+  bilingual,
+}: {
+  path: string;
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Whether the page exists in both languages. If not, none is announced. */
+  bilingual: boolean;
+}): Metadata {
+  const url = localePath(path, locale);
   return {
     title,
     description,
-    alternates: { canonical: path },
-    ...linkPreview({ title, description, url: path }),
+    alternates: bilingual ? alternatesFor(path, locale) : { canonical: url },
+    ...linkPreview({ title, description, url, locale }),
   };
 }

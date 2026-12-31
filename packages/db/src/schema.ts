@@ -221,6 +221,10 @@ export const blogPosts = pgTable(
     description: text("description").notNull(),
     /** Markdown. */
     body: text("body").notNull(),
+    /** The same three in Spanish: all of them, or none and it is English only. */
+    titleEs: text("title_es"),
+    descriptionEs: text("description_es"),
+    bodyEs: text("body_es"),
     publishAt: timestamp("publish_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

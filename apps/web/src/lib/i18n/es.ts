@@ -302,6 +302,21 @@ export const ES = {
   "Scores are recorded once you sign in.":
     "Los puntajes se guardan cuando inicia sesión.",
 
+  // Blog
+  "Part 107 Blog: Drone Rules and Test Prep":
+    "Blog de la Parte 107: reglas para drones y examen",
+  "Plain explanations of the FAA's Part 107 drone rules, and how to study for the remote pilot knowledge test.":
+    "Explicaciones claras de las reglas de la Parte 107 de la FAA para drones, y cómo estudiar para el examen de conocimientos de piloto remoto.",
+  "Part 107 rules and test prep":
+    "Reglas de la Parte 107 y preparación para el examen",
+  "The drone rules in plain words, and how to study for the test.":
+    "Las reglas para drones en palabras sencillas, y cómo estudiar para el examen.",
+  "No posts yet.": "Todavía no hay artículos.",
+  "Test yourself on it": "Póngase a prueba",
+  "Free Part 107 practice, no account needed.":
+    "Práctica gratis de la Parte 107, sin necesidad de una cuenta.",
+  "Questions by Topic": "Preguntas por tema",
+
   // Practice pages
   "Part 107 practice questions by knowledge area":
     "Preguntas de práctica de la Parte 107 por tema",

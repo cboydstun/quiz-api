@@ -114,6 +114,10 @@ export const typeDefs = /* GraphQL */ `
     description: String!
     "Markdown."
     body: String!
+    "The Spanish version. All three are null when there is none."
+    titleEs: String
+    descriptionEs: String
+    bodyEs: String
     "ISO 8601. Null is a draft; in the future it is queued; otherwise live."
     publishAt: String
     updatedAt: String!
@@ -126,6 +130,13 @@ export const typeDefs = /* GraphQL */ `
     title: String!
     description: String!
     body: String!
+    """
+    The Spanish version: all three, or all empty to remove it. Left out, it stays
+    as it is.
+    """
+    titleEs: String
+    descriptionEs: String
+    bodyEs: String
   }
 
   type AuthPayload {
