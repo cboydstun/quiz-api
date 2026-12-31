@@ -19,6 +19,7 @@
     "migrate:mongo": "dotenv -e .env -- tsx scripts/migrate-mongo.ts",
     "seed:questions": "dotenv -e .env.local -- tsx scripts/seed-questions.ts",
     "correct:questions": "dotenv -e .env.local -- tsx scripts/correct-questions.ts",
+    "check:bank": "dotenv -e .env.local -- tsx scripts/check-bank.ts",
     "typecheck:scripts": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {

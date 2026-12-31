@@ -63,17 +63,6 @@ export type BlogPostInput = {
   titleEs?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type CreateQuestionInput = {
-  answers: Array<Scalars['String']['input']>;
-  correctAnswer: Scalars['String']['input'];
-  domain?: InputMaybe<Scalars['String']['input']>;
-  explanation?: InputMaybe<Scalars['String']['input']>;
-  hint?: InputMaybe<Scalars['String']['input']>;
-  points?: InputMaybe<Scalars['Int']['input']>;
-  prompt: Scalars['String']['input'];
-  questionText: Scalars['String']['input'];
-};
-
 export type CreateUserInput = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
@@ -213,14 +202,12 @@ export type Mutation = {
   __typename?: 'Mutation';
   authenticateWithGoogle: AuthPayload;
   changeUserRole: User;
-  createQuestion: Question;
   deleteBlogPost: Scalars['Boolean']['output'];
   /**
    * Deletes the caller's own account and its answer history. confirmation is
    * their password, or their email address if they sign in with Google.
    */
   deleteMyAccount: Scalars['Boolean']['output'];
-  deleteQuestion: Scalars['Boolean']['output'];
   deleteUser: Scalars['Boolean']['output'];
   /**
    * Grades a run without recording it. Public, and writes nothing: it exists so
@@ -277,7 +264,6 @@ export type Mutation = {
   submitAnswer: SubmitAnswerResponse;
   updateLoginStreak: User;
   updatePassword: UpdatePasswordResponse;
-  updateQuestion: Question;
   updateUsername: User;
 };
 
@@ -293,11 +279,6 @@ export type MutationChangeUserRoleArgs = {
 };
 
 
-export type MutationCreateQuestionArgs = {
-  input: CreateQuestionInput;
-};
-
-
 export type MutationDeleteBlogPostArgs = {
   id: Scalars['ID']['input'];
 };
@@ -305,11 +286,6 @@ export type MutationDeleteBlogPostArgs = {
 
 export type MutationDeleteMyAccountArgs = {
   confirmation: Scalars['String']['input'];
-};
-
-
-export type MutationDeleteQuestionArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -391,12 +367,6 @@ export type MutationUpdateLoginStreakArgs = {
 export type MutationUpdatePasswordArgs = {
   currentPassword: Scalars['String']['input'];
   newPassword: Scalars['String']['input'];
-};
-
-
-export type MutationUpdateQuestionArgs = {
-  id: Scalars['ID']['input'];
-  input: UpdateQuestionInput;
 };
 
 
@@ -744,17 +714,6 @@ export type UpdatePasswordResponse = {
   token?: Maybe<Scalars['String']['output']>;
 };
 
-export type UpdateQuestionInput = {
-  answers: Array<Scalars['String']['input']>;
-  correctAnswer: Scalars['String']['input'];
-  domain?: InputMaybe<Scalars['String']['input']>;
-  explanation?: InputMaybe<Scalars['String']['input']>;
-  hint?: InputMaybe<Scalars['String']['input']>;
-  points?: InputMaybe<Scalars['Int']['input']>;
-  prompt: Scalars['String']['input'];
-  questionText: Scalars['String']['input'];
-};
-
 export type User = {
   __typename?: 'User';
   consecutiveLoginDays: Scalars['Int']['output'];
@@ -870,7 +829,6 @@ export type ResolversTypes = ResolversObject<{
   BlogPost: ResolverTypeWrapper<BlogPostModel>;
   BlogPostInput: BlogPostInput;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
-  CreateQuestionInput: CreateQuestionInput;
   CreateUserInput: CreateUserInput;
   DailyTrail: ResolverTypeWrapper<DailyTrail>;
   DomainAccuracy: ResolverTypeWrapper<DomainAccuracy>;
@@ -901,7 +859,6 @@ export type ResolversTypes = ResolversObject<{
   TrailLeg: ResolverTypeWrapper<TrailLeg>;
   TrailRun: ResolverTypeWrapper<TrailRun>;
   UpdatePasswordResponse: ResolverTypeWrapper<UpdatePasswordResponse>;
-  UpdateQuestionInput: UpdateQuestionInput;
   User: ResolverTypeWrapper<UserModel>;
 }>;
 
@@ -912,7 +869,6 @@ export type ResolversParentTypes = ResolversObject<{
   BlogPost: BlogPostModel;
   BlogPostInput: BlogPostInput;
   Boolean: Scalars['Boolean']['output'];
-  CreateQuestionInput: CreateQuestionInput;
   CreateUserInput: CreateUserInput;
   DailyTrail: DailyTrail;
   DomainAccuracy: DomainAccuracy;
@@ -941,7 +897,6 @@ export type ResolversParentTypes = ResolversObject<{
   TrailLeg: TrailLeg;
   TrailRun: TrailRun;
   UpdatePasswordResponse: UpdatePasswordResponse;
-  UpdateQuestionInput: UpdateQuestionInput;
   User: UserModel;
 }>;
 
@@ -1023,10 +978,8 @@ export type LeaderboardUserResolvers<ContextType = GraphQLContext, ParentType ex
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = ResolversObject<{
   authenticateWithGoogle?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationAuthenticateWithGoogleArgs, 'code'>>;
   changeUserRole?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationChangeUserRoleArgs, 'newRole' | 'userId'>>;
-  createQuestion?: Resolver<ResolversTypes['Question'], ParentType, ContextType, RequireFields<MutationCreateQuestionArgs, 'input'>>;
   deleteBlogPost?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteBlogPostArgs, 'id'>>;
   deleteMyAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMyAccountArgs, 'confirmation'>>;
-  deleteQuestion?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteQuestionArgs, 'id'>>;
   deleteUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteUserArgs, 'userId'>>;
   gradeAnswers?: Resolver<Array<ResolversTypes['GradedAnswer']>, ParentType, ContextType, RequireFields<MutationGradeAnswersArgs, 'answers'>>;
   login?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'email' | 'password'>>;
@@ -1042,7 +995,6 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   submitAnswer?: Resolver<ResolversTypes['SubmitAnswerResponse'], ParentType, ContextType, RequireFields<MutationSubmitAnswerArgs, 'questionId' | 'selectedAnswer'>>;
   updateLoginStreak?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateLoginStreakArgs, 'userId'>>;
   updatePassword?: Resolver<ResolversTypes['UpdatePasswordResponse'], ParentType, ContextType, RequireFields<MutationUpdatePasswordArgs, 'currentPassword' | 'newPassword'>>;
-  updateQuestion?: Resolver<ResolversTypes['Question'], ParentType, ContextType, RequireFields<MutationUpdateQuestionArgs, 'id' | 'input'>>;
   updateUsername?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateUsernameArgs, 'username'>>;
 }>;
 

@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
 
 import { useBankText } from "./use-locale";
 
-const TEXT = "To replace formal flight training";
+const TEXT = "A clear night with little or no wind";
 
 function Shown() {
   const { ready, bankText } = useBankText();

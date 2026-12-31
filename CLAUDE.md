@@ -35,7 +35,8 @@ pnpm typecheck      # all packages
 pnpm db:generate    # drizzle-kit generate after a schema change
 pnpm db:migrate     # apply migrations to whatever DATABASE_URL points at
 pnpm migrate:mongo  # one-off Mongo import
-pnpm correct:questions <file.json>   # reviewed fixes to live questions; reports only without --apply
+pnpm correct:questions scripts/bank-changes.json   # applies recorded changes to live questions; reports only without --apply
+pnpm check:bank     # compares the live bank with the reviewed files; only reads
 
 pnpm --filter @quiz/graphql codegen   # regenerate resolver types after an SDL change
 pnpm --filter @quiz/graphql test      # backend tests only
@@ -119,12 +120,28 @@ with an empty `selected_answer`, which is what keeps it off the windowed boards.
 `questions.domain` is nullable and nothing backfilled it — the bank predates
 the column and no value is guessed for the rows that came over from MongoDB.
 An unclassified question is left out of `User.domainAccuracy` entirely rather
-than bucketed as "Uncategorized"; editors assign domains through /management.
+than bucketed as "Uncategorized"; a topic is part of a question and changes the same way (see below).
 Two things about that breakdown are deliberate and easy to misread as bugs:
 `answered` counts submissions rather than distinct questions (there is no
 unique constraint on `(user_id, question_id)` and `submitAnswer` always
 inserts), and every pre-cutover user starts empty because the Mongo import
 skipped `user_responses`.
+
+**The question bank is locked to its cited sources.** Every question was checked
+against its source, and `scripts/bank-lock.json` holds a hash of each. The cited
+source decides, not memory, style or another reading of the rule.
+
+- Reopen a question only when its source has changed, or when words quoted from
+  that source contradict it. Otherwise leave it alone and do not report it.
+- Check a suspicion against the seed files in `scripts/`, never against the
+  translation files or an old commit.
+- A change edits the seed file and adds an entry to `scripts/bank-changes.json`
+  with `source`, `quote`, `reason`, `before` and `after`. `scripts/bank.ts` checks
+  that undoing the entries leads back to the lock. Never regenerate the lock.
+- Nothing else writes questions: the API has no mutation for them, and Control only
+  shows them. `correct:questions` applies the entries and `seed:questions` inserts
+  an added question.
+- Nothing here notices when the FAA changes a rule.
 
 Migrations are `drizzle-kit generate` (never `push` — the test suite replays
 the generated SQL, and `push` produces no files, so the two would silently
@@ -306,7 +323,8 @@ Spanish only: Chinese pages link to the English posts.
   does not compile.
 - The bank is translated in `src/content/bank.es.json` and `bank.zh.json`, keyed by
   exact English text. **Editing a question in English makes it show in English on
-  `/es` and `/zh`** until both files have the new wording.
+  `/es` and `/zh`** until both files have the new wording. They hold no old wording:
+  list it in `ROLLING_OUT` (`i18n.test.ts`) only until a correction is live.
 - The trail's story is in `src/content/trail.es.json` and `trail.zh.json`, keyed the
   same way by the lines in `packages/graphql/src/trail/narrative.ts`. The terrain name
   is also a drawing key, so it is translated only where it is printed.

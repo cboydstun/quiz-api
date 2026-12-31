@@ -70,6 +70,7 @@ needed; its only consumer is the retired Mongo import.
 | `pnpm db:generate`                    | Generate a migration after editing the Drizzle schema   |
 | `pnpm db:migrate`                     | Apply migrations to `DATABASE_URL` — see the note above |
 | `pnpm seed:questions <email>`         | Seed the question bank, owned by an existing user       |
+| `pnpm check:bank`                     | Compare the live bank with the reviewed files           |
 | `pnpm migrate:mongo`                  | **Retired** — the source cluster no longer resolves     |
 | `pnpm --filter @quiz/graphql codegen` | Regenerate resolver types after an SDL change           |
 

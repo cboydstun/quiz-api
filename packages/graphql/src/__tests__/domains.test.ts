@@ -2,24 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { questions, userResponses } from "@quiz/db";
 import { createHarness, type TestHarness } from "./harness";
 
-const CREATE = /* GraphQL */ `
-  mutation CreateQuestion($input: CreateQuestionInput!) {
-    createQuestion(input: $input) {
-      id
-      domain
-    }
-  }
-`;
-
-const UPDATE = /* GraphQL */ `
-  mutation UpdateQuestion($id: ID!, $input: UpdateQuestionInput!) {
-    updateQuestion(id: $id, input: $input) {
-      id
-      domain
-    }
-  }
-`;
-
 const LIST_BY_DOMAIN = /* GraphQL */ `
   query Questions($domain: String) {
     questions(domain: $domain) {
@@ -58,15 +40,6 @@ const THEIR_ACCURACY = /* GraphQL */ `
     }
   }
 `;
-
-const VALID_INPUT = {
-  prompt: "Airspace",
-  questionText: "What is the ceiling of Class G airspace?",
-  answers: ["700 ft AGL", "1,200 ft AGL", "14,500 ft MSL", "It varies"],
-  correctAnswer: "It varies",
-  hint: "",
-  points: 2,
-};
 
 interface Accuracy {
   domain: string;
@@ -111,45 +84,6 @@ describe("question domains", () => {
       isCorrect,
     });
   }
-
-  describe("as a field on the question", () => {
-    it("round-trips through create and update", async () => {
-      const editor = await h.createUser({ role: "EDITOR" });
-      const token = h.tokenFor(editor);
-
-      const created = await h.execute<{
-        createQuestion: { id: string; domain: string };
-      }>(CREATE, {
-        variables: { input: { ...VALID_INPUT, domain: "Regulations" } },
-        token,
-      });
-      expect(created.data?.createQuestion.domain).toBe("Regulations");
-
-      const updated = await h.execute<{ updateQuestion: { domain: string } }>(
-        UPDATE,
-        {
-          variables: {
-            id: created.data!.createQuestion.id,
-            input: { ...VALID_INPUT, domain: "Weather" },
-          },
-          token,
-        },
-      );
-      expect(updated.data?.updateQuestion.domain).toBe("Weather");
-    });
-
-    it("stores a blank domain as absent, the way it treats a blank hint", async () => {
-      const editor = await h.createUser({ role: "EDITOR" });
-
-      const res = await h.execute<{
-        createQuestion: { domain: string | null };
-      }>(CREATE, {
-        variables: { input: { ...VALID_INPUT, domain: "   " } },
-        token: h.tokenFor(editor),
-      });
-      expect(res.data?.createQuestion.domain).toBeNull();
-    });
-  });
 
   describe("filtering the bank", () => {
     it("narrows to one domain, and returns everything when unfiltered", async () => {
